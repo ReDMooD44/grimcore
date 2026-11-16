@@ -1,0 +1,150 @@
+# Mimari
+
+Bu belge **neden** böyle yazıldığını anlatıyor. Ne olduğunu kodun
+kendisi söylüyor; burada yalnızca kolayca geri alınabilecek kararlar ve
+kaçındığımız tuzaklar var.
+
+## Amaç ve sınırlar
+
+Hedef: Grimvalor ve Swordigo'nun hissini veren hareket ve kılıç
+çekirdeği. Bu oyunlar 3B görünür ama tek düzlemde oynanır, bu yüzden
+mekanik 2D (`CharacterBody2D`).
+
+Kapsam dışı, bilinçli olarak: RPG sistemleri, envanter, düşman yapay
+zekâsı, can/ölüm ekonomisi, ses, gerçek sanat. Kukla bile ölmüyor.
+
+Başarısız sayılacağı yer: mekanik "doğru" çalışsa bile hareket ağır ya
+da kombo gecikmeli hissediliyorsa. Bu yüzden akıcılık ayrıntıları
+(tamponlar, coyote time, hit stop) en baştan içeride.
+
+## Üç durum makinesi yaklaşımı ve seçilen
+
+1. **`_physics_process` içinde tek `match` bloğu.** En hızlı yazılan,
+   altı durumda spagettiye dönen yol. İstenmedi.
+2. **Betik içi durumlar (`RefCounted`).** Hafif, test etmesi kolay, ama
+   editörde görünmez ve her durum kendi sayılarını Inspector'da
+   taşıyamaz.
+3. **Düğüm tabanlı durumlar — seçilen.** Her durum `StateMachine`
+   altında bir `Node`. Editörde görünür, Godot'nun kendi araçlarıyla
+   (sinyal, `@export`, sahne) uyumlu, yeni durum eklemek eski dosyalara
+   dokunmayı gerektirmiyor.
+
+## Üç kural
+
+**Durumlar birbirini tanımaz.** Bir durum sadece hedefin *adını*
+söyler (`transition_requested.emit(&"Dash", {})`); hangi düğüm olduğunu
+`StateMachine` çözer. `Jump` içinde `FallState` diye bir şey geçmez.
+Bunun bedeli: hedef adı yazım hatası çalışma anında yakalanır, derleme
+anında değil. `StateMachine.transition_to` bu durumda `push_error`
+atıyor.
+
+**Ortak iş tek yerde.** Yerçekimi, yatay ivme, sürtünme, yön çevirme
+`Player`'da. Durumlar "benim için yerçekimi şu çarpanla geçerli" der.
+Aksi halde aynı yerçekimi satırı altı dosyada durur ve biri
+güncellenmeyi kaçırır.
+
+**Hitbox'ın tek sahibi var.** Yalnızca `Attack` durumu (ve dash'in
+iptali) hitbox'ı açıp kapatır. İki yerden yönetilen bir hitbox, açık
+kalıp dash sırasında hasar veren hitbox'tır.
+
+## Zamanlama neden AnimationPlayer'da
+
+Vuruşun **ne zaman** olduğu `resources/animations/player_anims.tres`
+içindeki method track'lerinde; **ne kadar** olduğu
+`resources/attacks/*.tres` içinde.
+
+Method track'ler `Player` üzerindeki kancaları çağırıyor:
+
+| Çağrı | İş |
+|---|---|
+| `anim_lunge()` | vuruşla birlikte öne kayma |
+| `anim_hitbox_on()` / `anim_hitbox_off()` | kılıcın hasar penceresi |
+| `anim_combo_window(bool)` | sonraki vuruşa bağlanma penceresi |
+
+Bunun kazancı: animasyonu değiştirdiğinde zamanlama onunla kayıyor,
+koda dönmen gerekmiyor. Bedeli: zamanlama iki yere dağılıyor, ve bir
+animasyonu yeniden oluştururken method anahtarlarını da taşımayı
+hatırlaman gerekiyor.
+
+`AnimationPlayer.callback_mode_process` **PHYSICS**'e alındı
+(varsayılan IDLE). Sebep: `anim_lunge` doğrudan `velocity`'ye yazıyor ve
+hitbox penceresi fizik karelerinde ölçülüyor. IDLE'da kalsaydı vuruş
+zamanlaması kare hızına göre kayardı — 144 Hz'de farklı, 30 Hz'de
+farklı.
+
+## Akıcılık nereden geliyor
+
+Bu dört şey olmasa mekanik "doğru" ama sert hissedilir:
+
+- **Coyote time** (0.10 s): kenardan düştükten sonra kısa süre zıplama
+  hakkı açık kalır.
+- **Zıplama tamponu** (0.12 s): yere inmeden hemen önce basılan zıplama
+  yutulmaz, iniş anında tetiklenir. Tampon harcanmazsa duruyor, bu
+  yüzden `Fall` durumunda önce hak kontrol edilip sonra tampon
+  harcanıyor.
+- **Saldırı tamponu** (0.18 s): kombo penceresi açılmadan hemen önce
+  basmak da sayılır. Pencere kapandıktan sonra basmak sayılmaz — kombo
+  böylece ritme bağlanıyor, tuş yığmaya değil.
+- **Hit stop** (vuruş başına 40–90 ms): vuruş anında oyuncu ve animasyon
+  kısa süre donuyor. Darbeye ağırlık veren şey bu. `Engine.time_scale`
+  kullanmıyoruz; donma `Player`'ın kendi içinde, çünkü global zaman
+  ölçeği menüleri ve tween'leri de etkiler.
+
+## Bilerek verilmiş kararlar
+
+**Çift zıplama ayrı durum değil.** `Jump` içinde `msg["air"]` bayrağı ve
+`air_jumps_left` sayacı. Ayrı durum yapmak aynı dosyanın neredeyse
+birebir kopyası olurdu. `max_air_jumps = 2` yazmak üçlü zıplama veriyor,
+kod değişmiyor.
+
+**Üç vuruş tek durum.** `Attack` bir indeks tutuyor; vuruşlar arasındaki
+fark koddan değil, `AttackData` kaynaklarından ve animasyonlardan
+geliyor. Dördüncü vuruş = diziye bir `.tres` daha.
+
+**Dash iptal edilemez, ama saldırıyı iptal eder.** Dash süresince
+yerçekimi ve yatay kontrol kapalı: atılma bir taahhüt, keskinliği
+buradan geliyor. Buna karşılık saldırının ortasında dash'e basmak
+saldırıyı kesiyor — oyuncunun kaçış hakkı her zaman açık kalmalı.
+
+**Animasyon bitişi anında geçiş yapılmıyor.** `animation_finished`
+sinyali bir bayrak bırakıyor, geçiş bir sonraki fizik karesinde
+oluyor. Böylece durum değişimi her zaman aynı, öngörülebilir anda
+gerçekleşiyor.
+
+## Kaçındığımız iki tuzak
+
+**`area_entered` kullanmıyoruz.** İki sebeple, ve ikisi de yaygın:
+
+1. Hitbox hedefle **zaten çakışırken** açılırsa `area_entered` hiç
+   gelmez. Düşmana yapışıkken saldırınca vuruşun boşa gitmesi tam
+   olarak budur.
+2. Aynı alan tek bir vuruş içinde birden fazla sinyal üretebilir;
+   3'lü komboda bu çift hasar olarak geri döner.
+
+Yerine `Hitbox` penceresi açıkken her fizik karesinde
+`get_overlapping_areas()` tarıyor ve `_already_hit` kümesinde olmayanı
+vuruyor. Küme her `activate()`'te temizleniyor: bir vuruş bir hedefe
+bir kez giriyor. Bedeli: pencere açıldıktan bir fizik karesi sonra
+tarama başlıyor (fizik sunucusu senkronize olana kadar). 0.08 s'lik bir
+pencerede bu ~5 kareden biri, fark edilmiyor.
+
+**`@onready` ve `_ready` sırası.** Çocukların `_ready`'si ebeveynden
+**önce** çalışır, `@onready` alanları ise düğümün kendi `_ready`'sinden
+hemen önce atanır. `StateMachine` başlangıç durumuna kendi
+`_ready`'sinde girse, ilk `enter()` sırasında `player.anim` henüz null
+olurdu. Bu yüzden `StateMachine.start()` ayrı bir fonksiyon ve onu
+`Player._ready` çağırıyor.
+
+## Buradan sonrası
+
+Çekirdeğin üzerine gelecek şeyler için hazır olan yerler:
+
+- Gerçek animasyonlar: `player_anims.tres` yerine `AnimatedSprite2D` +
+  aynı method track'ler. Kancaların adı değişmiyor.
+- Oyuncunun hasar alması: `Player`'a bir `Hurtbox` ve bir `Hurt`
+  durumu. `Hurtbox` zaten saldırandan bağımsız.
+- Gerçek düşman: `Dummy`'nin yerine aynı `Hurtbox`'ı taşıyan, kendi
+  `StateMachine`'i olan bir düğüm. Durum makinesinde oyuncuya özel
+  hiçbir şey yok.
+- Havada saldırı farkı: `AttackData`'ya `air_variant` alanı ve
+  `Attack.enter`'da seçim.

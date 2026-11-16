@@ -1,0 +1,7 @@
+# Godot dosyalarını LF ile tut. Editör zaten LF yazıyor; CRLF'e
+# çevirmek her kaydetmede dosyanın tamamını değişmiş gösterir.
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary
+*.ogg binary
+*.wav binary

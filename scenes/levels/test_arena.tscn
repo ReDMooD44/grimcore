@@ -1,0 +1,66 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2_dummy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1800, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(260, 24)
+
+[node name="TestArena" type="Node2D"]
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="World"]
+
+[node name="Visual" type="Polygon2D" parent="World/Floor"]
+color = Color(0.164706, 0.180392, 0.247059, 1)
+polygon = PackedVector2Array(-900, 0, 900, 0, 900, 120, -900, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor"]
+position = Vector2(0, 60)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="PlatformLeft" type="StaticBody2D" parent="World"]
+position = Vector2(-330, -150)
+
+[node name="Visual" type="Polygon2D" parent="World/PlatformLeft"]
+color = Color(0.215686, 0.235294, 0.313726, 1)
+polygon = PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformLeft"]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="PlatformRight" type="StaticBody2D" parent="World"]
+position = Vector2(340, -250)
+
+[node name="Visual" type="Polygon2D" parent="World/PlatformRight"]
+color = Color(0.215686, 0.235294, 0.313726, 1)
+polygon = PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformRight"]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-120, -10)
+
+[node name="Dummy" parent="." instance=ExtResource("2_dummy")]
+position = Vector2(200, 0)
+
+[node name="DummyOnPlatform" parent="." instance=ExtResource("2_dummy")]
+position = Vector2(-330, -150)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hints" type="Label" parent="UI"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 520.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.792157, 0.819608, 0.882353, 1)
+theme_override_font_sizes/font_size = 15
+text = "A / D  ·  ← →      hareket\nSPACE / K            zıpla  (havada tekrar: çift zıplama)\nSHIFT / L             dash\nJ / X                      saldır  (peş peşe bas: 3'lü kombo)"

@@ -1,0 +1,63 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/health_bar.gd" id="3_health_bar"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(28, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(36, 58)
+
+[node name="Dummy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_dummy")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.439216, 0.337255, 0.247059, 1)
+polygon = PackedVector2Array(-14, -56, 14, -56, 14, 0, -14, 0)
+
+[node name="Band" type="Polygon2D" parent="Visual"]
+color = Color(0.701961, 0.572549, 0.4, 1)
+polygon = PackedVector2Array(-14, -42, 14, -42, 14, -32, -14, -32)
+
+[node name="Base" type="Polygon2D" parent="Visual"]
+color = Color(0.286275, 0.219608, 0.160784, 1)
+polygon = PackedVector2Array(-20, -6, 20, -6, 20, 0, -20, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_hurt")
+debug_color = Color(0.368627, 0.839216, 0.517647, 0.282353)
+
+[node name="HealthBar" type="Node2D" parent="."]
+position = Vector2(0, -72)
+
+[node name="Back" type="ColorRect" parent="HealthBar"]
+offset_left = -31.0
+offset_top = -5.0
+offset_right = 31.0
+offset_bottom = 3.0
+color = Color(0.0784314, 0.0862745, 0.129412, 0.74902)
+
+[node name="Fill" type="ColorRect" parent="HealthBar"]
+offset_left = -30.0
+offset_top = -4.0
+offset_right = 30.0
+offset_bottom = 2.0
+color = Color(0.886275, 0.321569, 0.329412, 1)
+script = ExtResource("3_health_bar")
