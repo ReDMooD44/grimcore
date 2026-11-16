@@ -87,6 +87,21 @@ func _test_stat_table() -> void:
 	_check("katalogda boş ya da tekrar eden eşya kimliği yok",
 		problems.is_empty(), ", ".join(problems))
 
+	# Bugün bütün yükseltmeler tablo kullanıyor; tablosuz formül yolu
+	# yine de çalışmalı, yeni bir stat ona dayanabilir.
+	var formula := StatDef.new()
+	formula.upgradable = true
+	formula.base = 0.0
+	formula.cap = 0.5
+	formula.per_level = 0.03
+	formula.cost_base = 60
+	formula.cost_growth = 1.4
+	_check("tablosuz statta seviye sayısını tavan, fiyatı formül belirliyor",
+		formula.max_level() == 16 and formula.cost_for_next(0) == 60
+			and formula.cost_for_next(1) == 84,
+		"en üst=%d, fiyatlar=%d, %d" % [
+			formula.max_level(), formula.cost_for_next(0), formula.cost_for_next(1)])
+
 
 func _test_upgrades() -> void:
 	section("Tapınakta stat yükseltme")
@@ -118,11 +133,13 @@ func _test_upgrades() -> void:
 			and not GameState.upgrade_stat(StatId.LIFESTEAL))
 
 	GameState.add_souls(1_000_000)
+	var crit_def := GameState.STAT_TABLE.find(StatId.CRIT_CHANCE)
 	var levels := 0
 	while GameState.upgrade_stat(StatId.CRIT_CHANCE) and levels < 100:
 		levels += 1
-	_check("tavana varınca yükseltme satılmıyor",
-		levels == 16 and GameState.stats.value(StatId.CRIT_CHANCE) <= 0.5
+	_check("tablonun sonuna varınca yükseltme satılmıyor",
+		levels == crit_def.max_level()
+			and is_equal_approx(GameState.stats.value(StatId.CRIT_CHANCE), crit_def.value_at(levels))
 			and GameState.upgrade_cost(StatId.CRIT_CHANCE) == -1,
 		"alınan seviye=%d, değer=%.2f" % [levels, GameState.stats.value(StatId.CRIT_CHANCE)])
 	GameState.exit_shrine(&"test")
@@ -423,7 +440,7 @@ func _test_combat_math() -> void:
 ## kontroller, değişikliğin tasarımı sessizce bozup bozmadığını söylüyor.
 func _test_content_balance() -> void:
 	section("İçerik ve denge")
-	for stat in [StatId.MAX_HEALTH, StatId.DAMAGE]:
+	for stat in [StatId.MAX_HEALTH, StatId.DAMAGE, StatId.CRIT_CHANCE]:
 		var def := GameState.STAT_TABLE.find(stat)
 		var label := StatId.display_name(stat)
 		var ratios := PackedStringArray()
@@ -493,6 +510,13 @@ func _test_content_balance() -> void:
 	var wind_gain := _mod_sum(wind, StatId.ATTACK_SPEED)
 	var edge_gain := _mod_sum(edge, StatId.CRIT_CHANCE) \
 		* (mult_base + _mod_sum(edge, StatId.CRIT_MULTIPLIER) - 1.0)
+	# Tapınakta kritik sonuna kadar + iki Keskinlik Tılsımı: tavana çarpıp
+	# tılsımın bir kısmının boşa gitmemesi gerekiyor.
+	var crit_def := GameState.STAT_TABLE.find(StatId.CRIT_CHANCE)
+	var crit_full := crit_def.value_at(crit_def.max_level()) + 2.0 * _mod_sum(edge, StatId.CRIT_CHANCE)
+	_check("tapınakta kritik sonuna kadar + iki Keskinlik Tılsımı tavana çarpmıyor",
+		crit_full <= crit_def.cap + 0.0001, "%%%d / tavan %%%d" % [
+			roundi(crit_full * 100.0), roundi(crit_def.cap * 100.0)])
 	_check("aksesuar fiyatları hasar artışına göre sıralı (Rüzgar > Keskinlik > Vampir)",
 		wind_gain > edge_gain and wind.price > edge.price and edge.price > vampire.price,
 		"Rüzgar +%%%d / %d altın, Keskinlik +%%%d / %d altın, Vampir can çalma / %d altın" % [

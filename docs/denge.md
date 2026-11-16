@@ -57,8 +57,8 @@ Hepsi kendi tavanının altında, aksesuarlar iki tane takılsa bile: iki Vampir
 - **Rüzgar** ortalama hasarı hemen %20 artırıyor, en pahalısı o. Bedeli elde:
   kombo penceresi de %20 daralıyor.
 - **Keskinlik** tek başına %15 veriyor (%12 × 1.25 fazladan çarpan). Değeri,
-  tapınakta kritik şansı yükseldikçe artıyor; şu an tavana en yakın stat da
-  kritik (aşağıdaki not).
+  tapınakta kritik şansı yükseldikçe artıyor; tapınağın kritik tavanı (%20)
+  tam da iki tılsıma yer bırakacak kadar.
 - **Vampir** hasar vermiyor, ayakta tutuyor. En ucuzu.
 
 ### Kılıçlar: bir yükseltme, bir yan seçim
@@ -102,15 +102,34 @@ statın 10. seviyesi oyunun sonuna doğru.
 25–45 ruh, 10–20 altın veriyorlar; sınırsız bir test çiftliği. Dengeyi
 oynayarak değerlendirmek için gerçek bir bölge gerekiyor.
 
-## Açık bir karar: tapınaktaki kritik yükseltmesi
+## Kritik şansı
 
-İkinci aşamada kritik şansı da tapınakta yükseltilebilir yapılmıştı:
-formülle, 16 seviye, %48'e kadar. Bu aşamanın isteğinde yalnızca Can ve
-Hasar vardı, o yüzden dokunulmadı. Ama Keskinlik Tılsımı'yla etkileşiyor:
-tapınakta 13 seviyeden sonra tılsımın kritik şansı tavana (%50) çarpıp kısmen
-boşa gidiyor. Seçenekler:
+Kritik de 10 seviyelik bir tabloda: her seviye +%2, tapınakta en fazla %20.
+Statın kendi tavanı %50'de kalıyor; aradaki boşluk Keskinlik Tılsımı'nın.
+Tapınak sonuna kadar + iki tılsım = %44, yani tılsımın hiçbir kısmı tavana
+çarpıp boşa gitmiyor.
 
-- Kritik yükseltmesini kaldırmak: kritik yalnızca eşyadan gelir.
-- Onu da 10 seviyelik, daha sığ bir tabloya almak (örneğin her seviye +%2,
-  en fazla %20).
-- Olduğu gibi bırakmak.
+| Seviye | Kritik | Fiyat | Toplam |
+|---|---|---|---|
+| 1 | %2 | 20 | 20 |
+| 2 | %4 | 30 | 50 |
+| 3 | %6 | 40 | 90 |
+| 4 | %8 | 60 | 150 |
+| 5 | %10 | 85 | 235 |
+| 6 | %12 | 120 | 355 |
+| 7 | %14 | 165 | 520 |
+| 8 | %16 | 230 | 750 |
+| 9 | %18 | 325 | 1075 |
+| 10 | %20 | 455 | 1530 |
+
+Fiyatlar hasar tablosunun yaklaşık yarısı, çünkü bir kritik seviyesi ortalama
+hasarı %1.5 artırıyor (Keskinlik Tılsımı'yla %2.5), bir hasar seviyesi %7.
+Kritiğin kendine ait değeri hissinde: kritik vuruşun donması %60 daha uzun
+ve kukla altın rengine patlıyor.
+
+Üç statı birden sonuna kadar çıkarmak **6880 ruh**.
+
+İkinci aşamadaki eski kritik yükseltmesi formülle 16 seviye, %48'e kadar
+gidiyordu; tapınakta 13 seviyeden sonra tılsımın kritik şansı tavana
+çarpıyordu. Kayıt seviyeyi tuttuğu için eski kayıtlar yeni değeri alıyor:
+2. seviye artık %6 değil %4.

@@ -83,7 +83,7 @@ test.cmd
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek.
-- **`tests/rpg_test.tscn`** (74 kontrol): içerik ve denge (10 seviyelik
+- **`tests/rpg_test.tscn`** (79 kontrol): içerik ve denge (10 seviyelik
   tablolar, eşyaların tavan altında kalması, kılıç ve aksesuar sıralaması),
   yükseltme maliyetleri ve tavanlar,
   düz toplama, kuşanma kuralları, dükkân ve sandık yazmalarının atomikliği,
@@ -139,7 +139,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. İki test paketinin
-124 kontrolü geçiyor.
+129 kontrolü geçiyor.
 
 Henüz olmayanlar: tapınak ve dükkân **arayüzü** (şimdilik rakam tuşları),
 **oda geçişleri**, ölebilen gerçek bir düşman, oyuncunun hasar alınca

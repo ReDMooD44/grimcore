@@ -27,9 +27,8 @@ id = "crit_chance"
 base = 0.0
 cap = 0.5
 upgradable = true
-per_level = 0.03
-cost_base = 60
-cost_growth = 1.4
+per_level = 0.02
+level_costs = PackedInt32Array(20, 30, 40, 60, 85, 120, 165, 230, 325, 455)
 
 [sub_resource type="Resource" id="StatDef_crit_multiplier"]
 script = ExtResource("2_def")

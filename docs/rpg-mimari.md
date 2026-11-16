@@ -148,17 +148,21 @@ vuruşa taşınıyor; yoksa %6 ile 18 hasar her seferinde 1.08 değil 1 verirdi.
 
 **Ölüm cezası**: `floor(ruh × 0.30)`.
 
-### Başlangıç değerleri
+### Statlar
 
-| Stat | Taban | Tavan | Tapınak | Seviye başı | İlk maliyet |
-|---|---|---|---|---|---|
-| Can | 100 | 400 | ✓ | +15 | 40 ruh (×1.3) |
-| Hasar | ×1.00 | ×3.00 | ✓ | +0.08 | 50 ruh (×1.35) |
-| Kritik şansı | %0 | %50 | ✓ | +%3 | 60 ruh (×1.4) |
-| Kritik çarpanı | ×1.75 | ×3.00 | — | | |
-| Can çalma | %0 | %25 | — | | |
-| Zırh delme | %0 | %60 | — | | |
-| Saldırı hızı | +%0 | +%50 | — | | |
+| Stat | Taban | Tavan | Tapınakta |
+|---|---|---|---|
+| Can | 100 | 400 | 10 seviye, +20 |
+| Hasar | ×1.00 | ×3.00 | 10 seviye, +0.07 |
+| Kritik şansı | %0 | %50 | 10 seviye, +%2 |
+| Kritik çarpanı | ×1.75 | ×3.00 | — |
+| Can çalma | %0 | %25 | — |
+| Zırh delme | %0 | %60 | — |
+| Saldırı hızı | +%0 | +%50 | — |
+
+Tapınak tabloları, fiyatlar ve eşyalar: [denge.md](denge.md). Yükseltme
+sınırı (`StatDef.level_costs`) ile statın tavanı ayrı: tapınak hiçbir statı
+tavana taşımıyor, aradaki boşluk eşyaların.
 
 **Saldırı hızının tavanı bir sınır değil, bir garanti.** Hızlandıkça hitbox
 penceresi gerçek zamanda daralıyor; hitbox'ın çakışma taraması açıldıktan bir
