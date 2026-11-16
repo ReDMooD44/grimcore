@@ -1,13 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2_dummy"]
+[ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="3_respawn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1800, 120)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
 size = Vector2(260, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_killzone"]
+size = Vector2(6000, 300)
 
 [node name="TestArena" type="Node2D"]
 
@@ -24,7 +28,7 @@ position = Vector2(0, 60)
 shape = SubResource("RectangleShape2D_floor")
 
 [node name="PlatformLeft" type="StaticBody2D" parent="World"]
-position = Vector2(-330, -150)
+position = Vector2(-330, -120)
 
 [node name="Visual" type="Polygon2D" parent="World/PlatformLeft"]
 color = Color(0.215686, 0.235294, 0.313726, 1)
@@ -35,7 +39,7 @@ position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_platform")
 
 [node name="PlatformRight" type="StaticBody2D" parent="World"]
-position = Vector2(340, -250)
+position = Vector2(340, -230)
 
 [node name="Visual" type="Polygon2D" parent="World/PlatformRight"]
 color = Color(0.215686, 0.235294, 0.313726, 1)
@@ -45,6 +49,16 @@ polygon = PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_platform")
 
+[node name="KillZone" type="Area2D" parent="World"]
+position = Vector2(0, 700)
+collision_layer = 0
+collision_mask = 6
+script = ExtResource("3_respawn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/KillZone"]
+shape = SubResource("RectangleShape2D_killzone")
+debug_color = Color(0.886275, 0.321569, 0.329412, 0.14902)
+
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-120, -10)
 
@@ -52,7 +66,7 @@ position = Vector2(-120, -10)
 position = Vector2(200, 0)
 
 [node name="DummyOnPlatform" parent="." instance=ExtResource("2_dummy")]
-position = Vector2(-330, -150)
+position = Vector2(-330, -120)
 
 [node name="UI" type="CanvasLayer" parent="."]
 

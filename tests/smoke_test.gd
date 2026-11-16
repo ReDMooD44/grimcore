@@ -10,21 +10,28 @@ extends Node
 
 const ARENA := "res://scenes/levels/test_arena.tscn"
 
+var _arena: Node = null
 var _player: Player = null
 var _dummy: Dummy = null
+## Oyuncunun sahnedeki başlangıç konumu, hiçbir test onu oynatmadan önce.
+var _spawn: Vector2 = Vector2.ZERO
 
 var _checks: int = 0
 var _fails: int = 0
 ## Kuklanın beyazlamasının tepe noktası. Her fizik karesinde örnekliyoruz,
 ## çünkü tween onu 0.09 saniyede geri alıyor.
 var _max_flash: float = 0.0
+## Oyuncunun ulaştığı en yüksek nokta (y küçüldükçe yukarı).
+var _min_y: float = INF
 
 
 func _ready() -> void:
-	var arena: Node = load(ARENA).instantiate()
-	add_child(arena)
-	_player = arena.get_node(^"Player") as Player
-	_dummy = arena.get_node(^"Dummy") as Dummy
+	_arena = load(ARENA).instantiate()
+	add_child(_arena)
+	_player = _arena.get_node(^"Player") as Player
+	_dummy = _arena.get_node(^"Dummy") as Dummy
+	if _player != null:
+		_spawn = _player.global_position
 
 	if _player == null or _dummy == null:
 		push_error("duman testi: Player veya Dummy bulunamadı")
@@ -38,8 +45,11 @@ func _ready() -> void:
 	await _test_ground()
 	await _test_run()
 	await _test_double_jump()
+	await _test_jump_reach()
 	await _test_dash()
 	await _test_combo()
+	await _test_attack_hold()
+	await _test_fall_respawn()
 
 	print("")
 	print("%d kontrol, %d kaldı" % [_checks, _fails])
@@ -124,6 +134,48 @@ func _test_double_jump() -> void:
 	_check("yere indi", _player.is_on_floor())
 
 
+## Platformlar çift zıplamanın erişiminde mi? Eskiden 150 ve 250 piksel
+## yükseklikteydiler, erişim ise 126'ydı: üstteki kuklalara çıkmak
+## imkânsızdı.
+##
+## Ölçerken tuşu BASILI TUTMAK şart. Bırakmak jump_cut'ı devreye sokup
+## yükselişi %45'e kesiyor, o yüzden dokunarak zıplamak erişimin yarısını
+## bile vermiyor.
+func _test_jump_reach() -> void:
+	await _wait_until(func() -> bool: return _player.is_on_floor(), 180)
+	await _step(10)
+
+	var floor_y := _player.global_position.y
+	_min_y = floor_y
+
+	Input.action_press(&"jump")
+	await _step(3)
+	await _wait_until(func() -> bool: return _player.velocity.y >= 0.0, 120)
+
+	# Tepede bırak ve hemen tekrar bas. Dikey hız sıfıra yakın olduğu için
+	# kesme de kayba yol açmıyor; ikinci zıplama tam yükseklikten başlıyor.
+	Input.action_release(&"jump")
+	await _step(1)
+	Input.action_press(&"jump")
+	await _step(3)
+	await _wait_until(func() -> bool: return _player.velocity.y >= 0.0, 120)
+	Input.action_release(&"jump")
+
+	var reach := floor_y - _min_y
+	var left := _arena.get_node(^"World/PlatformLeft") as Node2D
+	var right := _arena.get_node(^"World/PlatformRight") as Node2D
+	var need_left := floor_y - left.global_position.y
+	var need_right := left.global_position.y - right.global_position.y
+	_check("çift zıplama zeminden soldaki platforma yetiyor",
+		reach > need_left,
+		"erişim=%.0f piksel, gereken=%.0f" % [reach, need_left])
+	_check("soldaki platformdan sağdakine de yetiyor",
+		reach > need_right,
+		"erişim=%.0f piksel, gereken=%.0f" % [reach, need_right])
+
+	await _wait_until(func() -> bool: return _player.is_on_floor(), 180)
+
+
 func _test_dash() -> void:
 	await _step(35)
 	await _tap(&"dash")
@@ -154,8 +206,14 @@ func _test_combo() -> void:
 	var hp_start := _dummy.health
 	var dummy_x := _dummy.global_position.x
 	# Her hasar olayını ayrı ayrı sayıyoruz: çift hasar buradan yakalanır.
+	# Vuruş anındaki konumu da not ediyoruz; aradaki farklar her vuruşun
+	# kuklayı ne kadar ittiğini veriyor.
 	var hit_count := [0]
-	_dummy.health_changed.connect(func(_c: int, _m: int) -> void: hit_count[0] += 1)
+	var push_x: Array[float] = []
+	var on_hit := func(_c: int, _m: int) -> void:
+		hit_count[0] += 1
+		push_x.append(_dummy.global_position.x)
+	_dummy.health_changed.connect(on_hit)
 
 	var expected := 0
 	for a in _player.attacks:
@@ -205,6 +263,85 @@ func _test_combo() -> void:
 		_dummy.global_position.x - dummy_x > 5.0,
 		"x kayması=%.1f piksel" % (_dummy.global_position.x - dummy_x))
 
+	# Eskiden ilk iki vuruşun savrulması o kadar zayıftı ki kukla yerinde
+	# duruyor, sadece finiş onu itiyordu; karakter de vuruş kaymasıyla
+	# içinden geçiyordu.
+	_dummy.health_changed.disconnect(on_hit)
+	var gaps := PackedStringArray()
+	var every_hit_pushes := push_x.size() >= 2
+	for i in range(1, push_x.size()):
+		var moved := push_x[i] - push_x[i - 1]
+		gaps.append("%.1f" % moved)
+		if moved < 3.0:
+			every_hit_pushes = false
+	_check("her vuruş kuklayı itiyor, sadece finiş değil",
+		every_hit_pushes,
+		"vuruşlar arası kayma: %s piksel" % ", ".join(gaps))
+
+
+func _test_attack_hold() -> void:
+	# Canı yükseltiyoruz: bu test kombonun kaç kez döndüğüne bakıyor,
+	# kuklanın can dolum döngüsüne girmesi sayımı bozardı.
+	_dummy.health = 100000
+	_player.velocity = Vector2.ZERO
+	_player.global_position = _dummy.global_position + Vector2(-40.0, 0.0)
+	await _step(20)
+
+	var hits := [0]
+	var on_hit := func(_c: int, _m: int) -> void: hits[0] += 1
+	_dummy.health_changed.connect(on_hit)
+
+	# current_attack önceki testten attack_3 kalıyor, bu yüzden "animasyon
+	# attack_3 oldu mu" diye beklemek ilk karede doğru döner ve hiçbir şey
+	# ölçmez. Onun yerine basılı tutarken üç saniye boyunca hangi
+	# animasyonları gördüğümüzü topluyoruz.
+	var seen := {}
+	Input.action_press(&"attack")
+	for _i in 180:
+		await _step(1)
+		if _state() == &"Attack":
+			seen[String(_player.current_attack.animation)] = true
+	Input.action_release(&"attack")
+	_dummy.health_changed.disconnect(on_hit)
+
+	var names := PackedStringArray(seen.keys())
+	names.sort()
+	_check("tuş basılı tutulunca üç vuruşun hepsi oynuyor",
+		seen.has("attack_1") and seen.has("attack_2") and seen.has("attack_3"),
+		"görülen: %s" % ", ".join(names))
+	# Kombo üç vuruş; dörtten fazla hasar olayı, zincirin bitip baştan
+	# başladığı anlamına geliyor.
+	_check("kombo bitince basılı tuş onu baştan başlatıyor", hits[0] > 3,
+		"hasar olayı=%d" % hits[0])
+
+	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
+
+
+func _test_fall_respawn() -> void:
+	_player.velocity = Vector2.ZERO
+	# Zemin 900'de bitiyor; ötesine ışınlayıp boşluğa bırakıyoruz.
+	_player.global_position = Vector2(1200.0, -200.0)
+	await _step(15)
+	_check("haritanın dışında düşmeye başladı",
+		_player.global_position.y > -200.0 and _player.velocity.y > 0.0,
+		"y=%.0f vy=%.0f" % [_player.global_position.y, _player.velocity.y])
+
+	# Kill zone olmadan bu düşüş hiç bitmiyordu: ne ölüm ne geri dönüş.
+	var back := await _wait_until(func() -> bool:
+		return absf(_player.global_position.x - _spawn.x) < 5.0 \
+			and _player.global_position.y < 50.0, 400)
+	_check("düşen oyuncu başlangıç noktasına geri doğdu", back,
+		"konum=(%.0f, %.0f), başlangıç=(%.0f, %.0f)" % [
+			_player.global_position.x, _player.global_position.y,
+			_spawn.x, _spawn.y])
+
+	# İnişten sonra durum bir sonraki karede geçiyor, o yüzden hemen değil.
+	await _wait_until(func() -> bool: return _player.is_on_floor(), 120)
+	await _step(2)
+	_check("geri doğduktan sonra yeniden kontrol edilebilir",
+		_player.is_on_floor() and _state() != &"Fall",
+		"durum=%s" % _state())
+
 
 # ---------------------------------------------------------------------------
 # Yardımcılar
@@ -219,6 +356,7 @@ func _step(frames: int = 1) -> void:
 	for _i in frames:
 		await get_tree().physics_frame
 		_max_flash = maxf(_max_flash, _dummy.visual.modulate.r)
+		_min_y = minf(_min_y, _player.global_position.y)
 
 
 ## Tuşa basıp birkaç kare sonra bırakır. İki kare, Player'ın

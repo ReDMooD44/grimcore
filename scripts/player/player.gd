@@ -22,7 +22,9 @@ extends CharacterBody2D
 @export var attack_friction: float = 1600.0
 
 @export_group("Zıplama")
-@export var jump_velocity: float = -470.0
+## Yükseklik = jump_velocity² / (2 * gravity). Şu değerlerle ~77 piksel,
+## çift zıplamayla ~154. Platformlar buna göre yerleştirildi.
+@export var jump_velocity: float = -520.0
 ## 1 = çift zıplama. 2 yaparsan üç zıplama olur, kod değişmez.
 @export var max_air_jumps: int = 1
 ## Yerçekimi ve zıplama hızı birlikte yükseltildi: zıplama yüksekliği
@@ -49,6 +51,10 @@ extends CharacterBody2D
 @export var attacks: Array[AttackData] = []
 ## Kombo penceresinden hemen önce basılan saldırının hatırlanma süresi.
 @export_range(0.0, 0.4, 0.01) var attack_buffer_time: float = 0.18
+## Açıkken saldırı tuşunu basılı tutmak komboyu kendiliğinden sürdürür
+## ve bittiğinde baştan başlatır. Kapatırsan her vuruş için ayrı basmak
+## gerekir.
+@export var attack_hold_repeats: bool = true
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var hitbox: Hitbox = $Hitbox
@@ -128,11 +134,14 @@ func consume_jump() -> bool:
 	return true
 
 
+## Tampondaki basma harcanır. Tuş basılı tutuluyorsa tampon olmadan da
+## sayılır: tek yerde durduğu için bu hem komboyu sürdürmeye hem de
+## kombo bitince baştan başlatmaya yetiyor.
 func consume_attack() -> bool:
-	if _attack_buffer <= 0.0:
-		return false
-	_attack_buffer = 0.0
-	return true
+	if _attack_buffer > 0.0:
+		_attack_buffer = 0.0
+		return true
+	return attack_hold_repeats and Input.is_action_pressed(&"attack")
 
 
 func consume_dash() -> bool:

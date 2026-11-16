@@ -37,9 +37,11 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 
 `tests/smoke_test.tscn` girişleri `Input` üzerinden taklit edip mekaniği
 ekransız doğruluyor: koşma, çift zıplamanın sayacı, üçüncü zıplamanın
-engellenmesi, dash hızı ve bekleme süresi, kombonun üç vuruşa bağlanması,
-toplam hasarın birebir tutması, hiçbir vuruşun iki kez saymaması, hit
-flash ve knockback.
+engellenmesi, **çift zıplamanın platformlara yetmesi**, dash hızı ve
+bekleme süresi, kombonun üç vuruşa bağlanması, toplam hasarın birebir
+tutması, hiçbir vuruşun iki kez saymaması, **her vuruşun kuklayı itmesi**,
+hit flash, **saldırı tuşunu basılı tutmanın komboyu sürdürmesi** ve
+**haritadan düşenin geri doğması**.
 
 ```
 test.cmd
@@ -52,7 +54,10 @@ Hata varsa çıkış kodu 1 olur, yani CI'ya olduğu gibi takılabilir.
 | `A` / `D` · `←` `→` | hareket |
 | `Space` / `K` | zıpla — havada tekrar basınca çift zıplama |
 | `Shift` / `L` | dash |
-| `J` / `X` | saldır — peş peşe basınca 3'lü kombo |
+| `J` / `X` | saldır — peş peşe bas ya da basılı tut, 3'lü kombo |
+
+Haritadan düşersen başlangıç noktasına geri doğarsın; kuklalar da kendi
+yerlerine döner.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 Kırmızı dikdörtgen kılıcın hasar penceresi, yeşil olan kuklanın
@@ -102,11 +107,11 @@ Mimarinin neden böyle olduğu ve hangi tuzaklardan kaçındığı:
 ## Durum
 
 Godot 4.7.2'de içe aktarıldı ve çalıştırıldı: hata ve uyarı yok. Duman
-testindeki 28 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
+testindeki 36 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
 doğrulanmış durumda — üç vuruşun toplam hasarı tam tuttu (80) ve üç
 hasar olayı kaydedildi, yani çift sayma yok.
 
-Sayılar bir tur oynandıktan sonra bir kez ayarlandı: hareket ve kombo
-hızlandırıldı, knockback altıya bölündü, kuklanın canı iki komboda
-bitecek şekilde düşürüldü. Daha fazla ayar gerekirse yerleri yukarıdaki
-tabloda.
+Sayılar iki tur oynandıktan sonra ayarlandı: hareket ve kombo
+hızlandırıldı, knockback üç vuruşa dengeli dağıtıldı, zıplama
+platformlara yetecek kadar yükseltildi. Daha fazla ayar gerekirse
+yerleri yukarıdaki tabloda.
