@@ -19,7 +19,7 @@ func physics_update(delta: float) -> void:
 		transition_requested.emit(&"Fall", {})
 		return
 
-	if player.consume_jump():
+	if wants_jump():
 		transition_requested.emit(&"Jump", {})
 		return
 

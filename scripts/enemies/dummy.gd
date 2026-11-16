@@ -2,18 +2,20 @@ class_name Dummy
 extends CharacterBody2D
 
 ## Test kuklası. Yapay zekâsı yok, yürümez, saldırmaz. Tek işi vuruşu
-## algılamak ve bunu görünür kılmak: beyaza patlar, ezilip geri açılır,
-## geriye savrulur.
+## algılamak ve bunu görünür kılmak: zırhını uygular, beyaza patlar
+## (kritikte altın rengine), ezilip geri açılır, geriye savrulur.
 ##
-## Ölmüyor. Canı bitince kısa bir süre sonra dolup ayakta kalıyor,
-## böylece komboyu yeniden denemek için sahneyi tekrar başlatman
-## gerekmiyor.
+## Ölmüyor. Canı bitince `defeated` yayınlıyor (ödülü DefeatReward
+## veriyor), kısa süre sonra canı dolup ayakta kalıyor. Böylece komboyu ve
+## ekonomiyi yeniden denemek için sahneyi tekrar başlatman gerekmiyor.
 
 signal health_changed(current: int, maximum: int)
-signal broke
+## Canı sıfırlandığı an. DefeatReward bunu dinleyip ruhu ve altını
+## Defter'e geçiriyor.
+signal defeated(data: EnemyData)
 
-## Üç vuruşluk kombo 80 hasar veriyor, yani iki kombo barı bitiriyor.
-@export var max_health: int = 160
+## Can, zırh ve ödül. Boş bırakılırsa ödülsüz, zırhsız 160 canlık kukla.
+@export var data: EnemyData
 @export var gravity: float = 1750.0
 ## Savrulmanın sönme hızı. Düşürürsen daha uzağa kayar.
 @export var knockback_friction: float = 2000.0
@@ -23,6 +25,8 @@ signal broke
 @export_range(0.01, 0.5, 0.01) var flash_duration: float = 0.09
 ## 1'in üzerindeki değerler beyaza kırpılır; "hit flash" bu demek.
 @export var flash_color: Color = Color(5.0, 5.0, 5.0, 1.0)
+## Kritik vuruşta beyaz yerine bu renk.
+@export var crit_flash_color: Color = Color(5.0, 3.6, 0.8, 1.0)
 ## Vuruşta gövdenin ezilme miktarı.
 @export var squash: Vector2 = Vector2(0.8, 1.2)
 @export_range(0.05, 1.0, 0.05) var squash_recover: float = 0.35
@@ -33,6 +37,7 @@ signal broke
 @onready var hurtbox: Hurtbox = $Hurtbox
 
 var health: int = 0
+var max_health: int = 0
 
 var _flash_tween: Tween = null
 var _squash_tween: Tween = null
@@ -40,6 +45,9 @@ var _refilling: bool = false
 
 
 func _ready() -> void:
+	if data == null:
+		data = EnemyData.new()
+	max_health = data.max_health
 	health = max_health
 	hurtbox.hit_taken.connect(_on_hit_taken)
 	health_changed.emit(health, max_health)
@@ -52,26 +60,30 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-func _on_hit_taken(attack: AttackData, from_direction: int) -> void:
-	health = maxi(health - attack.damage, 0)
+func _on_hit_taken(packet: DamagePacket) -> void:
+	# Gerçekten düşen can: zırhtan sonra, kalan canla sınırlı. Can çalma
+	# bu sayıyı kullanıyor; kalan 5 cana 40 vurup 40 can çalmak olmasın.
+	var dealt := mini(CombatMath.mitigate(packet.amount, data.armor, packet.armor_pen), health)
+	packet.dealt = dealt
+	health -= dealt
 	health_changed.emit(health, max_health)
 
 	# Savrulma yönü saldıranın baktığı yöne bağlı, kuklanın yerine değil.
-	velocity = Vector2(attack.knockback.x * from_direction, attack.knockback.y)
+	velocity = packet.knockback
 
-	_flash()
+	_flash(crit_flash_color if packet.is_crit else flash_color)
 	_squash()
 
 	if health == 0 and not _refilling:
 		_refilling = true
-		broke.emit()
+		defeated.emit(data)
 		_refill()
 
 
-func _flash() -> void:
+func _flash(color: Color) -> void:
 	if _flash_tween != null and _flash_tween.is_running():
 		_flash_tween.kill()
-	visual.modulate = flash_color
+	visual.modulate = color
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(visual, ^"modulate", Color.WHITE, flash_duration)
 
@@ -85,11 +97,15 @@ func _squash() -> void:
 	_squash_tween.tween_property(visual, ^"scale", Vector2.ONE, squash_recover)
 
 
+## Sahneye bağlı bir tween ile bekliyoruz, SceneTree zamanlayıcısıyla
+## değil: kukla bu arada silinirse (ölüp oda yeniden yüklendi) tween de
+## onunla gider. Zamanlayıcı ise silinmiş bir nesnede devam etmeye
+## çalışıp hata basardı.
 func _refill() -> void:
-	var timer := get_tree().create_timer(respawn_delay)
-	await timer.timeout
-	if not is_inside_tree():
-		return
+	create_tween().tween_callback(_finish_refill).set_delay(respawn_delay)
+
+
+func _finish_refill() -> void:
 	health = max_health
 	health_changed.emit(health, max_health)
 	_refilling = false

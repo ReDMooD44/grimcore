@@ -12,12 +12,16 @@ extends Area2D
 ##      3'lü komboda bu, çift hasar olarak geri döner.
 ## Yerine her karede tarayıp "daha vurmadıklarımı" vuruyoruz.
 
-signal hit_landed(attack: AttackData, target: Node)
+## Hasar paketi alıcıdan döndükten sonra yayınlanır: packet.dealt artık
+## zırhtan sonra gerçekten düşen canı taşıyor.
+signal hit_landed(packet: DamagePacket, target: Node)
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
 var _attack: AttackData = null
 var _facing: int = 1
+var _stats: PlayerStats = null
+var _rng: RandomNumberGenerator = null
 ## Bu vuruşta çarptığımız hurtbox'ların kimlikleri. Her activate'te
 ## temizlenir: aynı vuruş bir hedefe bir kez girer.
 var _already_hit: Array[int] = []
@@ -34,9 +38,13 @@ func _ready() -> void:
 		_shape.shape = _shape.shape.duplicate()
 
 
-func activate(attack: AttackData, facing: int) -> void:
+## stats null ise (statı olmayan bir saldıran) çarpan ve kritik yok.
+func activate(attack: AttackData, facing: int, stats: PlayerStats = null,
+		rng: RandomNumberGenerator = null) -> void:
 	_attack = attack
 	_facing = facing
+	_stats = stats
+	_rng = rng
 	_already_hit.clear()
 
 	var rect := _shape.shape as RectangleShape2D
@@ -67,5 +75,7 @@ func _physics_process(_delta: float) -> void:
 		if _already_hit.has(id):
 			continue
 		_already_hit.append(id)
-		hurtbox.take_hit(_attack, _facing)
-		hit_landed.emit(_attack, hurtbox.owner)
+		# Kritik zarı her hedef için ayrı atılır.
+		var packet := CombatMath.make_packet(_attack, _stats, _facing, _rng)
+		hurtbox.take_hit(packet)
+		hit_landed.emit(packet, hurtbox.owner)

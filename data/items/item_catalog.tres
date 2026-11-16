@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemCatalog" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_catalog.gd" id="1_catalog"]
+[ext_resource type="Resource" path="res://data/items/demir_kilic.tres" id="2_demir_kilic"]
+[ext_resource type="Resource" path="res://data/items/kan_yuzugu.tres" id="3_kan_yuzugu"]
+[ext_resource type="Resource" path="res://data/items/delici_tilsim.tres" id="4_delici_tilsim"]
+[ext_resource type="Resource" path="res://data/items/cevik_bilezik.tres" id="5_cevik_bilezik"]
+
+[resource]
+script = ExtResource("1_catalog")
+items = Array[ItemData]([ExtResource("2_demir_kilic"), ExtResource("3_kan_yuzugu"), ExtResource("4_delici_tilsim"), ExtResource("5_cevik_bilezik")])

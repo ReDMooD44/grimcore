@@ -1,0 +1,515 @@
+extends Node
+
+## Oyunun kalıcı sahibi (Autoload: GameState). Sahne değişince yok olmayan
+## her şey burada durur; Player, kuklalar, sandıklar veriyi sahiplenmez,
+## buradan okur ve buraya bildirir.
+##
+## Üç katman, ne zaman yazıldıklarına göre:
+##     ledger      Defter            değiştiği an diske
+##     checkpoint  Kontrol noktası   yalnızca tapınakta dinlenince
+##     session     Oturum            hiç yazılmaz
+##
+## Tasarım kuralları (docs/rpg-mimari.md):
+##   - Ruh ve altın kazanıldığı an Defter'e geçer.
+##   - Dükkân ve stat yükseltmesi yalnızca tapınakta.
+##   - Ölüm cezalı bir dinlenmedir: ruhların %30'u silinir, son tapınakta
+##     doğulur, can dolar, geçici düşmanlar yeniden doğar.
+##   - Oyunu kapatıp açmak kabul edilmiş bir kaçış yolu: ceza yok,
+##     son tapınakta doğulur.
+##
+## Bilerek bir sınıf adı (class_name) yok: Autoload adıyla çakışırdı.
+
+signal souls_changed(souls: int)
+signal gold_changed(gold: int)
+signal health_changed(current: int, maximum: int)
+signal stats_changed
+signal inventory_changed
+signal flag_set(flag_id: String)
+signal player_died(souls_lost: int)
+signal rested(shrine_id: StringName)
+## Dinlenme ve ölümden sonra. auto_change_scene açıksa sahneyi kendisi
+## değiştirir; değilse yalnızca bu sinyali yayınlar.
+signal respawn_requested(scene_path: String, spawn_id: StringName)
+## Ekranda kısa süre gösterilecek bir satır ("Öldün: 36 ruh kaybedildi").
+signal event_logged(text: String)
+
+const STAT_TABLE: StatTable = preload("res://data/stat_table.tres")
+const ITEM_CATALOG: ItemCatalog = preload("res://data/items/item_catalog.tres")
+const DEFAULT_SCENE := "res://scenes/levels/test_arena.tscn"
+const DEFAULT_SHRINE := &"arena_start"
+## Ölünce kaybedilen ruh oranı.
+const DEATH_SOUL_LOSS := 0.30
+## Doğma noktaları (tapınaklar) bu gruba girer; place_player buradan arar.
+const SPAWN_GROUP := &"spawn_points"
+
+## Kapalıyken dinlenme ve ölüm sahneyi yeniden yüklemez. Testler kendi
+## sahnelerini kaybetmesin diye.
+var auto_change_scene: bool = true
+
+var ledger: Ledger = null
+var checkpoint: Checkpoint = null
+var session: Session = null
+var stats: PlayerStats = null
+## Kritik zarları buradan atılır; testler tohumlayıp tekrarlanabilir kılar.
+var rng := RandomNumberGenerator.new()
+
+## Oyuncunun içinde durduğu tapınak. Dükkân ve yükseltme kuralı arayüzde
+## değil burada, veri katmanında uygulanıyor: tapınak dışından çağrılan
+## buy_item ya da upgrade_stat sessizce reddedilir.
+var current_shrine: StringName = &""
+## En son olay satırı. HUD sahneyle birlikte yeniden oluştuğunda (ölüm,
+## dinlenme) son olayı buradan okuyabilsin diye.
+var last_event: String = ""
+
+var _pending_spawn: StringName = &""
+var _flush_queued: bool = false
+var _respawning: bool = false
+
+
+func _ready() -> void:
+	rng.randomize()
+	stats = PlayerStats.new(STAT_TABLE, ITEM_CATALOG)
+	load_game()
+
+
+## Kare sonunu beklemeyen bir yazma bekliyorsa oyun kapanırken kaybolmasın.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		if _flush_queued:
+			flush_now()
+
+
+# ---------------------------------------------------------------------------
+# Oyun yaşam döngüsü
+# ---------------------------------------------------------------------------
+
+## Var olan kaydı siler ve sıfırdan başlar. Diske hemen bir şey yazmaz;
+## ilk kazanılan ruhla birlikte Defter oluşur.
+func new_game() -> void:
+	SaveManager.delete_all()
+	ledger = Ledger.new()
+	checkpoint = _default_checkpoint()
+	_start_session()
+
+
+## Diskteki kaydı okur. Kayıt yoksa yeni bir oyun gibi başlar ama hiçbir
+## şey silmez. Oyunu yüklemek dinlenmekle aynı sonucu verir: can dolu,
+## geçici düşmanlar yerinde, oyuncu son tapınakta.
+func load_game() -> void:
+	# Bu karede kazanılıp henüz yazılmamış bir şey varsa önce onu diske al;
+	# yüklemek, bellekte duran ilerlemeyi hiçbir zaman silmemeli.
+	if _flush_queued:
+		flush_now()
+	var saved_ledger := SaveManager.read(SaveManager.LEDGER)
+	ledger = Ledger.from_dict(saved_ledger) if not saved_ledger.is_empty() else Ledger.new()
+
+	var saved_checkpoint := SaveManager.read(SaveManager.CHECKPOINT)
+	checkpoint = Checkpoint.from_dict(saved_checkpoint)
+	if not checkpoint.is_valid():
+		checkpoint = _default_checkpoint()
+
+	_start_session()
+
+
+func _default_checkpoint() -> Checkpoint:
+	var fresh := Checkpoint.new()
+	fresh.scene_path = DEFAULT_SCENE
+	fresh.shrine_id = DEFAULT_SHRINE
+	return fresh
+
+
+func _start_session() -> void:
+	_flush_queued = false
+	_respawning = false
+	current_shrine = &""
+	_pending_spawn = checkpoint.shrine_id
+	stats.rebuild(ledger)
+	_reset_session()
+	souls_changed.emit(ledger.souls)
+	gold_changed.emit(ledger.gold)
+	stats_changed.emit()
+	inventory_changed.emit()
+
+
+func _reset_session() -> void:
+	session = Session.new()
+	session.health = stats.max_health()
+	health_changed.emit(session.health, stats.max_health())
+
+
+# ---------------------------------------------------------------------------
+# Para birimleri (Defter, anında)
+# ---------------------------------------------------------------------------
+
+func souls() -> int:
+	return ledger.souls
+
+
+func gold() -> int:
+	return ledger.gold
+
+
+func add_souls(amount: int) -> void:
+	if amount == 0:
+		return
+	ledger.souls = maxi(ledger.souls + amount, 0)
+	souls_changed.emit(ledger.souls)
+	_mark_dirty()
+
+
+func add_gold(amount: int) -> void:
+	if amount == 0:
+		return
+	ledger.gold = maxi(ledger.gold + amount, 0)
+	gold_changed.emit(ledger.gold)
+	_mark_dirty()
+
+
+# ---------------------------------------------------------------------------
+# Kalıcı dünya bayrakları ve tek seferlik ödüller (Defter, anında)
+# ---------------------------------------------------------------------------
+
+func has_flag(flag_id: String) -> bool:
+	return ledger.has_flag(flag_id)
+
+
+## Tek seferlik bir ödülü alır: sandık, yerdeki eşya, boss. Bayrak ve
+## içerik aynı yazmaya girer; biri yazılıp diğeri yazılmadan oyun
+## çökemez, yani eşya ne kaybolur ne kopyalanır. Zaten alınmışsa hiçbir
+## şey vermez ve false döner.
+func collect(flag_id: String, souls_reward: int = 0, gold_reward: int = 0,
+		item_id: StringName = &"") -> bool:
+	if flag_id.is_empty():
+		push_error("GameState.collect: persist_id boş.")
+		return false
+	if has_flag(flag_id):
+		return false
+	if item_id != &"" and ITEM_CATALOG.find(item_id) == null:
+		push_error("GameState.collect: '%s' eşyası katalogda yok." % item_id)
+		return false
+
+	ledger.flags[flag_id] = true
+	if item_id != &"":
+		_add_item(item_id)
+	add_souls(souls_reward)
+	add_gold(gold_reward)
+	flag_set.emit(flag_id)
+	_mark_dirty()
+	return true
+
+
+## İçeriği olmayan kalıcı bayrak: kesilen boss, açılan kapı.
+func set_flag(flag_id: String) -> bool:
+	return collect(flag_id)
+
+
+# ---------------------------------------------------------------------------
+# Envanter ve kuşanma (Defter, anında)
+# ---------------------------------------------------------------------------
+
+func item_count(item_id: StringName) -> int:
+	return ledger.count(item_id)
+
+
+func equipped_in(slot: StringName) -> ItemData:
+	return ITEM_CATALOG.find(ledger.equipped_in(slot))
+
+
+## Eşyayı kuşanır. Yuva verilmezse uygun ilk boş yuva, o da yoksa ilk
+## uygun yuva (içindekinin yerine) kullanılır. Aynı eşyayı iki aksesuar
+## yuvasına takmak için iki tanesine sahip olmak gerekir.
+func equip(item_id: StringName, slot: StringName = &"") -> bool:
+	var item := ITEM_CATALOG.find(item_id)
+	if item == null or ledger.count(item_id) == 0:
+		return false
+	if slot == &"":
+		slot = _free_slot_for(item)
+		if slot == &"":
+			slot = _first_slot_for(item)
+	if not _slot_accepts(slot, item):
+		return false
+	if _equipped_elsewhere(item_id, slot) >= ledger.count(item_id):
+		return false
+	ledger.equipped[slot] = item_id
+	_loadout_changed()
+	return true
+
+
+## Yalnızca uygun boş bir yuva varsa kuşanır; dolu yuvadaki eşyayı
+## yerinden etmez.
+func equip_if_free(item_id: StringName) -> bool:
+	var item := ITEM_CATALOG.find(item_id)
+	if item == null:
+		return false
+	var slot := _free_slot_for(item)
+	return slot != &"" and equip(item_id, slot)
+
+
+func unequip(slot: StringName) -> void:
+	if ledger.equipped_in(slot) == &"":
+		return
+	ledger.equipped[slot] = &""
+	_loadout_changed()
+
+
+func _add_item(item_id: StringName) -> void:
+	ledger.inventory[item_id] = ledger.count(item_id) + 1
+	inventory_changed.emit()
+
+
+func _slot_accepts(slot: StringName, item: ItemData) -> bool:
+	if item.slot == ItemData.Slot.WEAPON:
+		return slot == Ledger.SLOT_WEAPON
+	return slot in Ledger.ACCESSORY_SLOTS
+
+
+func _free_slot_for(item: ItemData) -> StringName:
+	for slot in Ledger.SLOTS:
+		if _slot_accepts(slot, item) and ledger.equipped_in(slot) == &"":
+			return slot
+	return &""
+
+
+func _first_slot_for(item: ItemData) -> StringName:
+	for slot in Ledger.SLOTS:
+		if _slot_accepts(slot, item):
+			return slot
+	return &""
+
+
+func _equipped_elsewhere(item_id: StringName, except_slot: StringName) -> int:
+	var total := 0
+	for slot in Ledger.SLOTS:
+		if slot != except_slot and ledger.equipped_in(slot) == item_id:
+			total += 1
+	return total
+
+
+## Kuşanılanlar ya da seviyeler değişti: statları yeniden hesapla. Maksimum
+## can arttıysa artış anlık cana da eklenir; azaldıysa can yeni tavana kesilir.
+func _loadout_changed() -> void:
+	var old_max := stats.max_health()
+	stats.rebuild(ledger)
+	var new_max := stats.max_health()
+	session.health = clampi(session.health + maxi(new_max - old_max, 0), 0, new_max)
+	stats_changed.emit()
+	inventory_changed.emit()
+	health_changed.emit(session.health, new_max)
+	_mark_dirty()
+
+
+# ---------------------------------------------------------------------------
+# Tapınak: stat yükseltme ve dükkân (yalnızca tapınakta)
+# ---------------------------------------------------------------------------
+
+func enter_shrine(shrine_id: StringName) -> void:
+	current_shrine = shrine_id
+
+
+func exit_shrine(shrine_id: StringName) -> void:
+	if current_shrine == shrine_id:
+		current_shrine = &""
+
+
+func is_at_shrine() -> bool:
+	return current_shrine != &""
+
+
+## Bir sonraki seviyenin ruh maliyeti; yükseltilemiyorsa ya da tavandaysa -1.
+func upgrade_cost(stat: StringName) -> int:
+	var def := STAT_TABLE.find(stat)
+	if def == null or not def.upgradable:
+		return -1
+	var current := ledger.level(stat)
+	if current >= def.max_level():
+		return -1
+	return def.cost_for_next(current)
+
+
+func can_upgrade(stat: StringName) -> bool:
+	var cost := upgrade_cost(stat)
+	return is_at_shrine() and cost >= 0 and ledger.souls >= cost
+
+
+## Ruhu harcayıp seviyeyi artırır. İkisi aynı yazmaya girer.
+func upgrade_stat(stat: StringName) -> bool:
+	if not can_upgrade(stat):
+		return false
+	var cost := upgrade_cost(stat)
+	ledger.souls -= cost
+	ledger.stat_levels[stat] = ledger.level(stat) + 1
+	souls_changed.emit(ledger.souls)
+	_loadout_changed()
+	_log("%s yükseltildi: %d ruh" % [StatId.display_name(stat), cost])
+	return true
+
+
+## Altını harcayıp eşyayı envantere koyar. İkisi aynı yazmaya girer:
+## eşyayı alıp oyunu kapatınca altının geri gelmesi mümkün değil.
+func buy_item(item_id: StringName) -> bool:
+	if not is_at_shrine():
+		return false
+	var item := ITEM_CATALOG.find(item_id)
+	if item == null or ledger.gold < item.price:
+		return false
+	ledger.gold -= item.price
+	_add_item(item_id)
+	gold_changed.emit(ledger.gold)
+	_mark_dirty()
+	_log("%s alındı: %d altın" % [item.display_name, item.price])
+	return true
+
+
+# ---------------------------------------------------------------------------
+# Can (Oturum)
+# ---------------------------------------------------------------------------
+
+func max_health() -> int:
+	return stats.max_health()
+
+
+func health() -> int:
+	return session.health
+
+
+## Gerçekten düşen canı döndürür. Can sıfırlanırsa ölüm burada tetiklenir.
+func damage_player(amount: int) -> int:
+	if _respawning or amount <= 0 or session.health <= 0:
+		return 0
+	var dealt := mini(amount, session.health)
+	session.health -= dealt
+	health_changed.emit(session.health, max_health())
+	if session.health == 0:
+		die()
+	return dealt
+
+
+func heal_player(amount: int) -> int:
+	if _respawning or amount <= 0:
+		return 0
+	var healed := mini(amount, max_health() - session.health)
+	if healed <= 0:
+		return 0
+	session.health += healed
+	health_changed.emit(session.health, max_health())
+	return healed
+
+
+## Can çalma. Zırhtan sonra gerçekten düşen hasar üzerinden hesaplanır;
+## yuvarlanmayan artık bir sonraki vuruşa taşınır.
+func apply_lifesteal(damage_dealt: int) -> int:
+	var rate := stats.value(StatId.LIFESTEAL)
+	if rate <= 0.0 or damage_dealt <= 0:
+		return 0
+	var total := damage_dealt * rate + session.lifesteal_carry
+	var whole := floori(total)
+	session.lifesteal_carry = total - whole
+	return heal_player(whole)
+
+
+# ---------------------------------------------------------------------------
+# Geçici düşmanlar (Oturum)
+# ---------------------------------------------------------------------------
+
+## Geçici bir düşman öldü. Oda yeniden açılınca bu kimlik atlanır;
+## dinlenince, ölünce ve oyun yüklenince liste temizlenir.
+func register_kill(spawn_id: String) -> void:
+	session.killed[spawn_id] = true
+
+
+func is_killed(spawn_id: String) -> bool:
+	return session.killed.has(spawn_id)
+
+
+# ---------------------------------------------------------------------------
+# Dinlenme ve ölüm
+# ---------------------------------------------------------------------------
+
+## Tapınakta dinlen: kontrol noktasını yaz, canı doldur, geçici düşmanları
+## geri getir (oda yeniden yüklenir).
+func rest_at(shrine_id: StringName, scene_path: String) -> void:
+	if _respawning:
+		return
+	checkpoint.shrine_id = shrine_id
+	checkpoint.scene_path = scene_path
+	SaveManager.write(SaveManager.CHECKPOINT, checkpoint.to_dict())
+	flush_now()
+	_reset_session()
+	_log("Dinlendin. Düşmanlar geri döndü.")
+	rested.emit(shrine_id)
+	_respawn_at_checkpoint()
+
+
+## Cezalı dinlenme: ruhların %30'u silinir (aşağı yuvarlanır), son
+## tapınakta doğulur, can dolar, geçici düşmanlar yeniden doğar. Ceza
+## Defter'e hemen yazılır; ölüp oyunu kapatmak cezayı geri almaz.
+func die() -> void:
+	if _respawning:
+		return
+	var lost := floori(ledger.souls * DEATH_SOUL_LOSS)
+	ledger.souls -= lost
+	souls_changed.emit(ledger.souls)
+	flush_now()
+	_reset_session()
+	_log("Öldün: %d ruh kaybedildi." % lost)
+	player_died.emit(lost)
+	_respawn_at_checkpoint()
+
+
+func _respawn_at_checkpoint() -> void:
+	_pending_spawn = checkpoint.shrine_id
+	current_shrine = &""
+	var scene_path := checkpoint.scene_path
+	if not ResourceLoader.exists(scene_path):
+		push_error("GameState: kontrol noktası sahnesi '%s' yok, varsayılana dönülüyor." % scene_path)
+		scene_path = DEFAULT_SCENE
+	respawn_requested.emit(scene_path, checkpoint.shrine_id)
+	if auto_change_scene and is_inside_tree():
+		_respawning = true
+		get_tree().change_scene_to_file.call_deferred(scene_path)
+
+
+## Player her odada yeniden oluşuyor ve _ready'sinde bunu çağırıyor:
+## bekleyen bir doğma noktası varsa (oyun yüklendi, dinlenildi, ölündü)
+## oyuncu oraya yerleşir. Yoksa sahnedeki yerinde kalır.
+func place_player(player: Node2D) -> void:
+	_respawning = false
+	if _pending_spawn == &"":
+		return
+	var target := _pending_spawn
+	_pending_spawn = &""
+	for node in get_tree().get_nodes_in_group(SPAWN_GROUP):
+		var point := node as Node2D
+		if point != null and point.get(&"spawn_id") == target:
+			player.global_position = point.global_position
+			return
+
+
+# ---------------------------------------------------------------------------
+# Kaydetme
+# ---------------------------------------------------------------------------
+
+## "Anında kaydet" her olayda diske yazmak demek değil. Boss ölür, eşya
+## düşürür, altın verir: aynı karede üç olay. Defter kirli diye işaretlenir
+## ve kare sonunda tek seferde yazılır; ilgili değişiklikler böylece
+## kendiliğinden aynı yazmaya girer.
+func _mark_dirty() -> void:
+	if _flush_queued:
+		return
+	_flush_queued = true
+	_flush_deferred.call_deferred()
+
+
+func _flush_deferred() -> void:
+	if _flush_queued:
+		flush_now()
+
+
+func flush_now() -> void:
+	_flush_queued = false
+	SaveManager.write(SaveManager.LEDGER, ledger.to_dict())
+
+
+func _log(text: String) -> void:
+	last_event = text
+	event_logged.emit(text)

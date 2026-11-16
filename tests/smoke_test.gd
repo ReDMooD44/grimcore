@@ -1,4 +1,4 @@
-extends Node
+extends TestKit
 
 ## Mekaniği oynamadan doğrulayan duman testi. Girişleri Input üzerinden
 ## taklit eder, fizik karelerini tek tek bekler ve sonucu yazdırır.
@@ -16,8 +16,6 @@ var _dummy: Dummy = null
 ## Oyuncunun sahnedeki başlangıç konumu, hiçbir test onu oynatmadan önce.
 var _spawn: Vector2 = Vector2.ZERO
 
-var _checks: int = 0
-var _fails: int = 0
 ## Kuklanın beyazlamasının tepe noktası. Her fizik karesinde örnekliyoruz,
 ## çünkü tween onu 0.09 saniyede geri alıyor.
 var _max_flash: float = 0.0
@@ -26,6 +24,9 @@ var _min_y: float = INF
 
 
 func _ready() -> void:
+	# Kayıttaki eşyalar ve seviyeler hasar sayılarını değiştirirdi; temiz
+	# bir oyunla, ayrı bir kayıt klasöründe başlıyoruz.
+	isolate_save()
 	_arena = load(ARENA).instantiate()
 	add_child(_arena)
 	_player = _arena.get_node(^"Player") as Player
@@ -50,11 +51,13 @@ func _ready() -> void:
 	await _test_combo()
 	await _test_attack_hold()
 	await _test_fall_respawn()
+	await _test_input_queue_chains_combo()
+	await _test_lifesteal()
+	await _test_attack_speed()
+	await _test_hazard_death()
 
-	print("")
-	print("%d kontrol, %d kaldı" % [_checks, _fails])
 	await _step(1)
-	get_tree().quit(1 if _fails > 0 else 0)
+	finish()
 
 
 # ---------------------------------------------------------------------------
@@ -343,9 +346,193 @@ func _test_fall_respawn() -> void:
 		"durum=%s" % _state())
 
 
+## Girdi kuyruğunun gerçekten işe yaradığını göstermenin dürüst yolu: aynı
+## zamanlamayı bir kez kuyruksuz, bir kez kuyrukla denemek. Pencere
+## açılmadan basılıp bırakılan saldırı kuyruksuz kaybolmalı, kuyrukla
+## bir sonraki vuruşa bağlanmalı.
+func _test_input_queue_chains_combo() -> void:
+	var queue := _player.state_machine.input_queue
+	var normal := queue.window(&"attack")
+
+	queue.set_window(&"attack", 0.0)
+	var without: Array = await _early_press_chains()
+	queue.set_window(&"attack", normal)
+	var with_queue: Array = await _early_press_chains()
+
+	_check("ikinci basma gerçekten pencere açılmadan yapıldı",
+		without[1] and with_queue[1])
+	_check("kuyruk kapalıyken pencereden önce basılan saldırı kayboluyor",
+		not without[0])
+	_check("kuyrukla aynı basma bir sonraki vuruşa bağlanıyor",
+		with_queue[0], "kuyruk=%.2f sn" % normal)
+
+
+## Saldırıyı başlatır, kombo penceresi açılmadan bir kez daha basıp bırakır.
+## [ikinci vuruşa bağlandı mı, basma pencere açılmadan mı bitti] döndürür.
+func _early_press_chains() -> Array:
+	await _reset_near_dummy()
+	await _tap(&"attack")
+	await _wait_until(func() -> bool: return _state() == &"Attack", 10)
+	var closed_at_press := not _player.combo_window_open
+	await _tap(&"attack", 1)
+	var closed_at_release := not _player.combo_window_open
+	var chained := await _wait_until(func() -> bool:
+		return _player.current_attack != null \
+			and _player.current_attack.animation == &"attack_2", 60)
+	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
+	return [chained, closed_at_press and closed_at_release]
+
+
+func _test_lifesteal() -> void:
+	await _reset_near_dummy()
+	GameState.collect("test/lifesteal_ring", 0, 0, &"kan_yuzugu")
+	GameState.equip(&"kan_yuzugu", Ledger.SLOT_ACCESSORY_1)
+	var rate := GameState.stats.value(StatId.LIFESTEAL)
+	GameState.damage_player(50)
+	var hp_before := GameState.health()
+
+	var dealt := [0]
+	var on_landed := func(packet: DamagePacket, _target: Node) -> void:
+		dealt[0] += packet.dealt
+	_player.hitbox.hit_landed.connect(on_landed)
+	Input.action_press(&"attack")
+	await _wait_until(func() -> bool:
+		return _player.current_attack != null \
+			and _player.current_attack.animation == &"attack_3", 120)
+	Input.action_release(&"attack")
+	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
+	_player.hitbox.hit_landed.disconnect(on_landed)
+
+	var healed := GameState.health() - hp_before
+	var expected := floori(dealt[0] * rate)
+	_check("can çalma, zırhtan sonra düşen hasarın oranı kadar can veriyor",
+		rate > 0.0 and dealt[0] > 0 and healed == expected,
+		"düşen hasar=%d, oran=%%%d, iyileşme=%d, beklenen=%d" % [
+			dealt[0], roundi(rate * 100.0), healed, expected])
+
+	GameState.unequip(Ledger.SLOT_ACCESSORY_1)
+	GameState.heal_player(GameState.max_health())
+
+
+func _test_attack_speed() -> void:
+	var slow := await _measure_combo_cycle()
+
+	GameState.collect("test/bracelet_1", 0, 0, &"cevik_bilezik")
+	GameState.collect("test/bracelet_2", 0, 0, &"cevik_bilezik")
+	GameState.equip(&"cevik_bilezik", Ledger.SLOT_ACCESSORY_1)
+	GameState.equip(&"cevik_bilezik", Ledger.SLOT_ACCESSORY_2)
+	var speed := _player.attack_speed_scale()
+	var fast := await _measure_combo_cycle()
+
+	_check("iki bilezik saldırı hızını tavana getiriyor",
+		is_equal_approx(speed, 1.5), "×%.2f" % speed)
+	_check("en yüksek hızda bir kombo turu kısalıyor",
+		fast.frames > 0 and fast.frames < slow.frames * 0.85,
+		"%d kare -> %d kare" % [slow.frames, fast.frames])
+	# Pencereler hızla birlikte daralıyor; tavanın sebebi hitbox penceresinin
+	# taramaya yetecek kadar karede açık kalması.
+	_check("en yüksek hızda üç vuruşun üçü de isabet ediyor",
+		fast.hits == 3, "isabet=%d" % fast.hits)
+	# Hit stop eskiden animasyonu 1.0'a geri koyuyordu; her isabet saldırı
+	# hızını sıfırlardı.
+	_check("hit stop bitince animasyon saldırı hızına dönüyor, 1.0'a değil",
+		fast.speeds == [1.5], "görülen hızlar: %s" % str(fast.speeds))
+	_check("bilezik yokken saldırılar normal hızda",
+		slow.speeds == [1.0], "görülen hızlar: %s" % str(slow.speeds))
+
+	GameState.unequip(Ledger.SLOT_ACCESSORY_1)
+	GameState.unequip(Ledger.SLOT_ACCESSORY_2)
+
+
+## Saldırı tuşunu basılı tutup bir tam kombo turunu (1. vuruşun başından
+## bir sonraki 1. vuruşun başına kadar) ölçer.
+func _measure_combo_cycle() -> Dictionary:
+	await _reset_near_dummy()
+	var hits := [0]
+	var on_hit := func(_c: int, _m: int) -> void: hits[0] += 1
+	_dummy.health_changed.connect(on_hit)
+
+	var speeds := {}
+	var frames := -1
+	var cycle_hits := -1
+	var saw_third := false
+	var start := Engine.get_physics_frames()
+	Input.action_press(&"attack")
+	for _i in 300:
+		await _step(1)
+		if _state() != &"Attack" or _player.current_attack == null:
+			continue
+		var anim_name := _player.current_attack.animation
+		if anim_name == &"attack_3":
+			saw_third = true
+		elif saw_third and anim_name == &"attack_1":
+			frames = Engine.get_physics_frames() - start
+			cycle_hits = hits[0]
+			break
+		if _player._hit_stop <= 0.0:
+			speeds[snappedf(_player.anim.speed_scale, 0.01)] = true
+	Input.action_release(&"attack")
+	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
+	_dummy.health_changed.disconnect(on_hit)
+
+	var seen := speeds.keys()
+	seen.sort()
+	return {"frames": frames, "hits": cycle_hits, "speeds": seen}
+
+
+func _test_hazard_death() -> void:
+	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
+	GameState.add_souls(1000 - GameState.souls())
+	var lost := [-1]
+	var spawn := [&""]
+	var on_died := func(amount: int) -> void: lost[0] = amount
+	var on_respawn := func(_path: String, spawn_id: StringName) -> void: spawn[0] = spawn_id
+	GameState.player_died.connect(on_died)
+	GameState.respawn_requested.connect(on_respawn)
+
+	var spikes := _arena.get_node(^"World/Spikes") as Node2D
+	_player.velocity = Vector2.ZERO
+	_player.global_position = spikes.global_position
+	var died := await _wait_until(func() -> bool: return lost[0] >= 0, 400)
+	# Testte sahne değişmiyor: oyuncu hâlâ dikenin üstünde, hemen çekiyoruz.
+	_player.global_position = _spawn
+	_player.velocity = Vector2.ZERO
+	GameState.player_died.disconnect(on_died)
+	GameState.respawn_requested.disconnect(on_respawn)
+
+	_check("diken canı bitirip ölümü tetikliyor", died)
+	_check("ölüm ruhların %30'unu siliyor",
+		lost[0] == 300 and GameState.souls() == 700,
+		"kaybedilen=%d, kalan=%d" % [lost[0], GameState.souls()])
+	_check("ölünce can doluyor",
+		GameState.health() == GameState.max_health(),
+		"can=%d/%d" % [GameState.health(), GameState.max_health()])
+	_check("ölünce son tapınakta doğma isteniyor",
+		spawn[0] == GameState.checkpoint.shrine_id, "istenen=%s" % spawn[0])
+	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
+	_check("ceza diske hemen yazıldı: ölüp oyunu kapatmak geri almıyor",
+		on_disk.souls == 700, "diskteki ruh=%d" % on_disk.souls)
+
+
 # ---------------------------------------------------------------------------
 # Yardımcılar
 # ---------------------------------------------------------------------------
+
+## Kuklayı arenadaki yerine, oyuncuyu da onun 40 piksel soluna koyar.
+## Kuklanın canını bol tutuyoruz: dolma döngüsüne girip sayımı bozmasın.
+## Önceki testlerin savrulmaları kuklayı dikenlere kadar itmesin diye her
+## seferinde yerine geri alıyoruz.
+func _reset_near_dummy() -> void:
+	await _wait_until(func() -> bool:
+		return _state() != &"Attack" and _state() != &"Dash", 120)
+	_dummy.velocity = Vector2.ZERO
+	_dummy.global_position = Vector2(200.0, 0.0)
+	_dummy.health = 100000
+	_player.velocity = Vector2.ZERO
+	_player.set_facing(1)
+	_player.current_attack = null
+	_player.global_position = _dummy.global_position + Vector2(-40.0, 0.0)
+	await _step(20)
 
 func _state() -> StringName:
 	var current := _player.state_machine.current_state
@@ -373,13 +560,3 @@ func _wait_until(predicate: Callable, max_frames: int) -> bool:
 			return true
 		await _step(1)
 	return predicate.call()
-
-
-func _check(label: String, ok: bool, detail: String = "") -> void:
-	_checks += 1
-	var suffix := "  (%s)" % detail if detail != "" else ""
-	if ok:
-		print("  gecti   %s%s" % [label, suffix])
-	else:
-		_fails += 1
-		print("  KALDI   %s%s" % [label, suffix])

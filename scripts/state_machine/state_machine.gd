@@ -17,6 +17,10 @@ signal state_changed(from: StringName, to: StringName)
 
 var current_state: State = null
 
+## Bu makinenin girdi kuyruğu. Sahibi (Player ya da bir yapay zekâ)
+## basmaları buraya iter, durumlar buradan harcar.
+var input_queue: InputQueue = InputQueue.new()
+
 var _states: Dictionary = {}
 
 
@@ -27,6 +31,7 @@ func _ready() -> void:
 			push_warning("StateMachine: '%s' bir State değil, atlandı." % child.name)
 			continue
 		_states[StringName(child.name)] = state
+		state.machine = self
 		state.transition_requested.connect(_on_transition_requested)
 
 	if initial_state == null and get_child_count() > 0:

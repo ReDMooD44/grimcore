@@ -1,17 +1,20 @@
 # Grimcore
 
-Grimvalor / Swordigo tarzı bir aksiyon-platform oyununun **çekirdek
-mekaniği**. RPG sistemi, envanter, düşman yapay zekâsı yok — sadece
-hareketin ve kılıcın hissi.
+Grimvalor / Swordigo tarzı bir aksiyon-platform oyununun çekirdeği:
+hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 
 - Akıcı koşma, zıplama, **çift zıplama**, **dash**
-- Peş peşe **3 vuruşluk kılıç kombosu**; hitbox animasyonun doğru
-  karesinde açılıp kapanıyor, vuruşla birlikte karakter öne kayıyor
-- Vuruşu algılayan, beyazlayıp geriye savrulan bir **test kuklası**
-- Hepsi spagetti değil, **durum makinesi** üzerinde
+- Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
+  açılıp kapanıyor, vuruşla birlikte karakter öne kayıyor.
+- **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik) ve
+  **dükkân**
+- **Eşyalar**: 1 silah + 2 aksesuar. Can çalma, zırh delme, saldırı hızı
+  verebiliyorlar; değerler düz toplanıyor ve her statın bir tavanı var.
+- **İki katmanlı kayıt**: kalıcı olan anında yazılıyor, kontrol noktası
+  tapınakta. Ölüm cezalı bir dinlenme.
+- Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
-Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller; mekaniği
-hissetmek için yeterli, sanat beklemeden çalışır.
+Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
 
 ## Çalıştırma
 
@@ -28,40 +31,66 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | duman testini ekransız çalıştırır |
+| `test.cmd` | iki test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 `scenes/levels/test_arena.tscn`.
 
-## Test
+| Tuş | İş |
+|---|---|
+| `A` / `D` · `←` `→` | hareket |
+| `Space` / `K` | zıpla; havada tekrar basınca çift zıplama |
+| `Shift` / `L` | dash |
+| `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
+| `E` / `↑` | tapınakta dinlen, sandık aç |
 
-`tests/smoke_test.tscn` girişleri `Input` üzerinden taklit edip mekaniği
-ekransız doğruluyor: koşma, çift zıplamanın sayacı, üçüncü zıplamanın
-engellenmesi, **çift zıplamanın platformlara yetmesi**, dash hızı ve
-bekleme süresi, kombonun üç vuruşa bağlanması, toplam hasarın birebir
-tutması, hiçbir vuruşun iki kez saymaması, **her vuruşun kuklayı itmesi**,
-hit flash, **saldırı tuşunu basılı tutmanın komboyu sürdürmesi** ve
-**haritadan düşenin geri doğması**.
+**Tapınakta** (arena başlangıcı), arayüz gelene kadar rakam tuşları:
+`1` Can, `2` Hasar, `3` Kritik yükselt (ruh); `4`–`7` dükkândan eşya al
+(altın); `0` aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
+kuşanılıyor.
+
+Arenada: iki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı; zırh delme
+orada anlam kazanıyor), biri yerde biri yüksek platformda iki sandık, ve
+ölümü denemek için sağ uçta diken. Kuklalar ölmüyor ama canları bitince ruh
+ve altın veriyor. Haritadan düşersen başlangıç noktasına geri doğarsın.
+
+Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
+
+## Kayıt
+
+Kayıt `%APPDATA%\Godot\app_userdata\Grimcore\saves\` altında, iki JSON
+dosyası:
+
+| Dosya | Ne zaman yazılır | İçinde |
+|---|---|---|
+| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar |
+| `checkpoint.json` | tapınakta dinlenince | son tapınak |
+
+Sıfırdan başlamak için o klasörü sil. Testler gerçek kayda dokunmuyor,
+kendi `test_saves\` klasörlerini kullanıyorlar.
+
+## Test
 
 ```
 test.cmd
 ```
 
+İki paket var, ikisi de girişleri taklit edip ekransız çalışıyor:
+
+- **`tests/smoke_test.tscn`** (50 kontrol): hareket, kombo, isabet, savrulma,
+  düşüp geri doğma; **girdi kuyruğunun** pencereden önce basılan saldırıyı
+  bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
+  en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
+  hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek.
+- **`tests/rpg_test.tscn`** (61 kontrol): yükseltme maliyetleri ve tavanlar,
+  düz toplama, kuşanma kuralları, dükkân ve sandık yazmalarının atomikliği,
+  **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
+  ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
+  kalıcı kimliklerin tekilliği.
+
 Hata varsa çıkış kodu 1 olur, yani CI'ya olduğu gibi takılabilir.
-
-| Tuş | İş |
-|---|---|
-| `A` / `D` · `←` `→` | hareket |
-| `Space` / `K` | zıpla — havada tekrar basınca çift zıplama |
-| `Shift` / `L` | dash |
-| `J` / `X` | saldır — peş peşe bas ya da basılı tut, 3'lü kombo |
-
-Haritadan düşersen başlangıç noktasına geri doğarsın; kuklalar da kendi
-yerlerine döner.
-
-Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
-Kırmızı dikdörtgen kılıcın hasar penceresi, yeşil olan kuklanın
-hurtbox'ı.
+`rpg_test`'in çıktısındaki birkaç WARNING/ERROR satırı kasıtlı: test, kayıt
+dosyasını bilerek bozuyor ve yeni sürüm bir kaydın üzerine yazmayı deniyor.
 
 ## Ayar yapmak
 
@@ -69,49 +98,45 @@ Kodu açmadan değiştirebileceğin şeyler:
 
 | Ne | Nerede |
 |---|---|
-| Hız, zıplama yüksekliği, yerçekimi, coyote time, dash süresi | `scenes/player/player.tscn` → `Player` düğümü, Inspector |
+| Hız, zıplama, yerçekimi, dash, girdi kuyruğu süreleri | `scenes/player/player.tscn` → `Player`, Inspector |
 | Vuruş başına hasar, savrulma, öne kayma, hitbox boyu | `resources/attacks/attack_1..3.tres` |
-| **Hitbox ne zaman açılıp kapanıyor**, kombo penceresi, öne kaymanın anı | `resources/animations/player_anims.tres` → AnimationPlayer'da ilgili anahtarı kaydır |
-| Kombo uzunluğu | `Player.attacks` dizisine bir `AttackData` daha ekle — kod değişmez |
-| Üçlü zıplama | `Player.max_air_jumps` = 2 |
-
-Saldırı zamanlaması **koda gömülü değil**. `attack_1` animasyonundaki
-`anim_hitbox_on` anahtarını sürükleyince kılıç daha erken kesmeye
-başlar; `anim_combo_window` anahtarları arasını açınca kombo daha
-bağışlayıcı olur.
+| **Hitbox ne zaman açılıp kapanıyor**, kombo penceresi | `resources/animations/player_anims.tres` → AnimationPlayer'da anahtarı kaydır |
+| Statların tabanı, tavanı, yükseltme maliyeti | `data/stat_table.tres` |
+| Eşyalar ve fiyatları | `data/items/*.tres`; yeni eşyayı `item_catalog.tres`'e de ekle |
+| Düşmanın canı, zırhı, ödülü | `data/enemies/*.tres` |
+| Sandık içeriği, dükkân stoku | arenada `Chest` ve `Shrine` düğümleri, Inspector |
 
 ## Yapı
 
 ```
 scripts/
-  state_machine/     State + StateMachine  (oyuncuya özel hiçbir şey yok)
-  player/
-    player.gd        gövde, ortak hareket parçaları, giriş tamponları
-    states/          idle, run, jump, fall, dash, attack
-  combat/
-    attack_data.gd   bir vuruşun sayıları (hasar, savrulma, hitbox boyu)
-    hitbox.gd        hasar veren alan
-    hurtbox.gd       hasar alan alan
-  enemies/
-    dummy.gd         test kuklası: hasar, hit flash, knockback
-resources/
-  attacks/           üç vuruşun .tres dosyaları
-  animations/        oyuncu animasyonları + SALDIRI ZAMANLAMASI
-scenes/
-  player/ enemies/ levels/
+  core/
+    game_state.gd     Autoload: üç katmanın sahibi, bütün kurallar
+    save_manager.gd   Autoload: JSON, atomik yazma, sürüm
+    ledger.gd         Defter: anında yazılan her şey
+    checkpoint.gd     Kontrol noktası: tapınakta yazılan
+    session.gd        Oturum: hiç yazılmayan
+  rpg/                stat ve eşya tanımları, PlayerStats
+  combat/             hitbox, hurtbox, hasar paketi, formüller, düşman verisi
+  state_machine/      State, StateMachine, InputQueue (oyuncuya özel bir şey yok)
+  player/             gövde ve durumlar
+  world/              tapınak, sandık
+  enemies/ levels/ ui/
+data/                 stat tablosu, eşyalar, düşmanlar (.tres)
+resources/            vuruşlar ve animasyonlar
+scenes/               player, enemies, world, levels
+tests/                iki test paketi ve ortak TestKit
 ```
 
-Mimarinin neden böyle olduğu ve hangi tuzaklardan kaçındığı:
-[docs/mimari.md](docs/mimari.md).
+Neden böyle:
+- Hareket ve savaş çekirdeği: [docs/mimari.md](docs/mimari.md)
+- RPG, envanter ve kayıt: [docs/rpg-mimari.md](docs/rpg-mimari.md)
 
 ## Durum
 
-Godot 4.7.2'de içe aktarıldı ve çalıştırıldı: hata ve uyarı yok. Duman
-testindeki 36 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
-doğrulanmış durumda — üç vuruşun toplam hasarı tam tuttu (80) ve üç
-hasar olayı kaydedildi, yani çift sayma yok.
+Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. İki test paketinin
+111 kontrolü geçiyor.
 
-Sayılar iki tur oynandıktan sonra ayarlandı: hareket ve kombo
-hızlandırıldı, knockback üç vuruşa dengeli dağıtıldı, zıplama
-platformlara yetecek kadar yükseltildi. Daha fazla ayar gerekirse
-yerleri yukarıdaki tabloda.
+Henüz olmayanlar: tapınak ve dükkân **arayüzü** (şimdilik rakam tuşları),
+**oda geçişleri**, ölebilen gerçek bir düşman, oyuncunun hasar alınca
+savrulması. Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) sonunda.

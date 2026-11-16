@@ -1,0 +1,57 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chest.gd" id="1_chest"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(56, 48)
+
+[node name="Chest" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_chest")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_area")
+debug_color = Color(0.976471, 0.792157, 0.360784, 0.168627)
+
+[node name="Closed" type="Node2D" parent="."]
+
+[node name="Box" type="Polygon2D" parent="Closed"]
+color = Color(0.537255, 0.360784, 0.203922, 1)
+polygon = PackedVector2Array(-16, -20, 16, -20, 16, 0, -16, 0)
+
+[node name="Lid" type="Polygon2D" parent="Closed"]
+color = Color(0.431373, 0.282353, 0.152941, 1)
+polygon = PackedVector2Array(-18, -28, 18, -28, 18, -19, -18, -19)
+
+[node name="Lock" type="Polygon2D" parent="Closed"]
+color = Color(0.937255, 0.792157, 0.360784, 1)
+polygon = PackedVector2Array(-3, -22, 3, -22, 3, -14, -3, -14)
+
+[node name="Opened" type="Node2D" parent="."]
+visible = false
+
+[node name="Box" type="Polygon2D" parent="Opened"]
+color = Color(0.427451, 0.290196, 0.168627, 1)
+polygon = PackedVector2Array(-16, -20, 16, -20, 16, 0, -16, 0)
+
+[node name="Inside" type="Polygon2D" parent="Opened"]
+color = Color(0.152941, 0.105882, 0.0705882, 1)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, -15, -14, -15)
+
+[node name="Lid" type="Polygon2D" parent="Opened"]
+color = Color(0.341176, 0.223529, 0.121569, 1)
+polygon = PackedVector2Array(-18, -20, -12, -36, 20, -36, 16, -20)
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -50.0
+offset_top = -62.0
+offset_right = 50.0
+offset_bottom = -42.0
+theme_override_colors/font_color = Color(1, 0.909804, 0.709804, 1)
+theme_override_font_sizes/font_size = 12
+text = "[E] Aç"
+horizontal_alignment = 1

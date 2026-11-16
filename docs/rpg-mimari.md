@@ -1,0 +1,203 @@
+# RPG, envanter ve kayıt mimarisi
+
+Çekirdek mekaniğin üzerine kurulan ilerleme sistemi: ruh ve altın, tapınakta
+stat yükseltme, eşyalar ve iki katmanlı kayıt. Bu belge kararları ve
+gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
+
+## Tasarım kuralları
+
+1. **Ölüm cezalı bir dinlenmedir.** Ruhların %30'u silinir (aşağı yuvarlanır),
+   son tapınakta doğulur, can dolar, geçici düşmanlar yeniden doğar.
+2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınak dükkânında
+   eşya alır.
+3. **Eşyalar değiştirici taşır.** 1 silah + 2 aksesuar yuvası. Aynı stat düz
+   toplanır (%5 + %5 = %10), her statın bir sert tavanı var.
+4. **Kalıcı olan anında yazılır.** Ruh, altın, envanter, açılan sandıklar,
+   kesilen boss'lar değiştiği an diske gider. Ölüm de oyunu kapatmak da
+   bunları geri almaz.
+5. **Oyunu kapatıp açmak kabul edilmiş bir kaçış yolu.** Ceza yok; son
+   tapınakta doğulur.
+6. **Saldırı hızı bütün vuruşu hızlandırır.** Daralan kombo penceresini
+   kaçırmamak için 0.2 saniyelik girdi kuyruğu var.
+
+## Üç katman
+
+Katmanlar verinin kime ait olduğuna göre değil, **ne zaman yazıldığına** göre
+ayrılıyor:
+
+| Katman | Sınıf | Ne zaman yazılır | Dosya |
+|---|---|---|---|
+| Defter | `Ledger` | değiştiği an | `user://saves/ledger.json` |
+| Kontrol noktası | `Checkpoint` | tapınakta dinlenince | `user://saves/checkpoint.json` |
+| Oturum | `Session` | hiç | — |
+
+| Veri | Katman |
+|---|---|
+| Ruh, altın | Defter |
+| Stat seviyeleri | Defter |
+| Envanter, kuşanılanlar | Defter |
+| Açılan sandık, toplanan eşya, kesilen boss | Defter (`flags`) |
+| Son tapınak ve sahnesi | Kontrol noktası |
+| Anlık can | Oturum — dinlenince zaten doluyor |
+| Konum | hiçbiri — son tapınaktan türetiliyor |
+| Bu döngüde öldürülen geçici düşmanlar | Oturum |
+
+Kontrol noktasının neredeyse boş olması bilinçli. Geçici düşmanların yeniden
+doğması da bundan kendiliğinden çıkıyor: öldürülenler listesi hiç diske
+yazılmadığı için oyunu yüklemek dinlenmekle aynı sonucu veriyor.
+
+### Ruh ve altın neden Defter'de
+
+İlk taslakta para birimleri tapınakta yazılıyordu, eşyalar anında. Bu iki açık
+doğuruyordu:
+
+- **Sonsuz eşya:** dükkândan eşya al (eşya anında yazılır), oyunu kapat
+  (altın yazılmamıştı) → aç: altın geri gelmiş, eşya duruyor. Tekrarla.
+- **Kalıcı kayıp:** boss'u kes (bayrak anında yazılır), tapınağa varmadan çök
+  → boss sonsuza kadar ölü, düşürdüğü ruh sonsuza kadar kayıp.
+
+İkisi de aynı kökten geliyordu: birbiriyle ilişkili iki değişikliğin farklı
+zamanlarda yazılması. Şimdi aynı yazmaya giriyorlar, ve `rpg_test`'te ikisi de
+regresyon testi.
+
+## Sınıflar
+
+### Tanımlar — Custom Resource, `res://`, oyun sırasında asla değişmez
+
+| Sınıf | Dosya | Ne |
+|---|---|---|
+| `StatDef`, `StatTable` | `data/stat_table.tres` | taban, tavan, seviye başı artış, maliyet eğrisi |
+| `ItemData`, `StatModifier` | `data/items/*.tres` | yuva, fiyat, değiştiriciler |
+| `ItemCatalog` | `data/items/item_catalog.tres` | id → eşya |
+| `EnemyData` | `data/enemies/*.tres` | can, zırh, ruh ve altın ödülü |
+| `AttackData` | `resources/attacks/*.tres` | vuruş başına hasar, savrulma (değişmedi) |
+
+### Çalışma zamanı
+
+| Sınıf | Ne |
+|---|---|
+| `Ledger`, `Checkpoint`, `Session` | üç katmanın verisi; `to_dict` / `from_dict` |
+| `PlayerStats` | nihai statları hesaplar ve önbellekte tutar |
+| `DamagePacket` | tek bir isabetin hesaplanmış hali |
+| `CombatMath` | zırh, kritik ve paket formülleri (statik, yan etkisiz) |
+| `InputQueue` | durum makinesinin girdi kuyruğu |
+
+### Autoload'lar
+
+- **`SaveManager`** diske yazmanın tek sorumlusu: JSON, sürüm alanı, atomik
+  yazma, yedekten okuma.
+- **`GameState`** her şeyin sahibi: üç katmanı tutar, kuralları uygular,
+  sinyalleri yayınlar. Player, kuklalar, sandıklar veriyi sahiplenmez, buradan
+  okur ve buraya bildirir.
+
+İkisinin de `class_name`'i yok, çünkü Autoload adıyla çakışırdı.
+
+## Kayıt dosyası
+
+```json
+{
+  "version": 1,
+  "saved_at": 1794870000,
+  "data": {
+    "souls": 700, "gold": 350,
+    "stat_levels": { "max_health": 2 },
+    "inventory": { "kan_yuzugu": 1 },
+    "equipped": { "weapon": "", "accessory_1": "kan_yuzugu", "accessory_2": "" },
+    "flags": ["arena/chest_floor"]
+  }
+}
+```
+
+- **Neden JSON, `ResourceSaver` değil:** `.tres` kayıt dosyası betik taşıyabilir
+  ve yüklenince çalıştırır. Ayrıca sınıf adı ya da betik yolu değişince kayıt
+  kırılır.
+- **Eşyalar id ile, yol ile değil:** `.tres` dosyasını taşımak kaydı bozmaz.
+  Yayınlandıktan sonra **id'yi değiştirmek** bozar.
+- **JSON tam sayıları ondalığa çeviriyor:** `from_dict` her alanı açıkça
+  `int`'e çeviriyor.
+- **Atomik yazma:** `.tmp`'ye yaz → eskisini `.bak` yap → `.tmp`'yi yerine
+  koy. Asıl dosya bozuksa `.bak` okunuyor.
+- **Daha yeni sürümün kaydı** okunmuyor ve **üzerine yazılmıyor.** Oyunun eski
+  bir sürümünü açmak, yeni sürümdeki ilerlemeyi silmemeli.
+- **"Anında" = kare sonunda tek yazma.** Boss ölür, eşya düşürür, altın verir:
+  aynı karede üç olay, diske tek yazma. Oyun kapanırken bekleyen yazma
+  kaybolmasın diye `GameState` kapanışta da yazıyor.
+
+Biçim değiştiğinde: `SaveManager.VERSION`'ı artır, `_migrate`'e bir adım ekle.
+
+## Formüller
+
+**Nihai stat**
+
+```
+nihai = min(taban + seviye × seviye_başı + Σ eşya değerleri, tavan)
+```
+
+**Hasar**
+
+```
+ham     = AttackData.damage × hasar_statı × (kritikse kritik_çarpanı)
+düşen   = ham × 100 / (100 + zırh × (1 − zırh_delme))      en az 1
+düşen   = min(düşen, hedefin_kalan_canı)
+```
+
+Kritik zarı her hedef için ayrı atılıyor. Kritikte vuruş donması ×1.6.
+
+**Can çalma**: `düşen × oran`. Tam sayıya yuvarlanmayan artık bir sonraki
+vuruşa taşınıyor; yoksa %6 ile 18 hasar her seferinde 1.08 değil 1 verirdi.
+
+**Ölüm cezası**: `floor(ruh × 0.30)`.
+
+### Başlangıç değerleri
+
+| Stat | Taban | Tavan | Tapınak | Seviye başı | İlk maliyet |
+|---|---|---|---|---|---|
+| Can | 100 | 400 | ✓ | +15 | 40 ruh (×1.3) |
+| Hasar | ×1.00 | ×3.00 | ✓ | +0.08 | 50 ruh (×1.35) |
+| Kritik şansı | %0 | %50 | ✓ | +%3 | 60 ruh (×1.4) |
+| Kritik çarpanı | ×1.75 | ×3.00 | — | | |
+| Can çalma | %0 | %25 | — | | |
+| Zırh delme | %0 | %60 | — | | |
+| Saldırı hızı | +%0 | +%50 | — | | |
+
+**Saldırı hızının tavanı bir sınır değil, bir garanti.** Hızlandıkça hitbox
+penceresi gerçek zamanda daralıyor; hitbox'ın çakışma taraması açıldıktan bir
+fizik karesi sonra başlıyor. %50'de en kısa pencere ~3 kare açık kalıyor ve
+duman testi bu hızda üç vuruşun üçünün de isabet ettiğini doğruluyor. Tavanı
+yükseltirsen önce o testi çalıştır.
+
+## Durum makinesi ve girdi kuyruğu
+
+Durumlar tuşları artık doğrudan `Input`'tan değil, makinenin
+`input_queue`'sundan okuyor (`wants_jump()`, `wants_attack()`, `wants_dash()`).
+`Player` klavyeyi okuyup kuyruğa itiyor. Bir düşman yapay zekâsı aynı kuyruğa
+"sanal tuş" iterek aynı durumları sürebilir.
+
+- **Saldırı 0.2 s**, zıplama 0.12 s, dash 0.10 s hatırlanıyor.
+- **Önce hak, sonra harcama:** `has_ground_jump() and wants_jump()`. Hakkın
+  yokken basılan tuş harcanmıyor, kuyrukta bekliyor.
+- **Hit stop kuyruğun saatini durduruyor.** Durdurmasaydı 0.2 saniyenin 0.09'u
+  en ağır vuruşun donmasına giderdi.
+- **Basılı tutma ayrı izleniyor** (`is_held`): kombo tekrarı ve değişken zıplama
+  yüksekliği bunu kullanıyor.
+
+Saldırı hızı `AnimationPlayer.speed_scale` ile uygulanıyor. Hit stop hızı
+eskiden 1.0'a geri koyuyordu, yani her isabet saldırı hızını sıfırlardı. Şimdi
+`Player._anim_speed`'e dönüyor. Duman testinde bunu yakalayan bir kontrol var;
+hatayı geri koyunca test düşüyor.
+
+## Bilinen eksikler
+
+- **Tapınak ve dükkân arayüzü yok.** Şimdilik rakam tuşları: 1-3 yükselt, 4-7
+  satın al, 0 aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
+  kuşanılıyor (`Chest.equip_on_pickup` da öyle). Arayüz gelince ikisi de
+  kapatılacak.
+- **Oda geçişi yok.** Kontrol noktası sahne yolunu saklıyor; birden fazla oda
+  olunca giriş noktaları ve bir sahne yöneticisi gerekecek. Tapınaklar
+  çoğalınca sahne yolu yerine bir tapınak kataloğuna geçilmeli.
+- **Ölen geçici düşman yok.** `register_kill` / `is_killed` hazır ve test
+  edildi, ama kuklalar ölmüyor. İlk gerçek düşman, odaya girerken
+  `is_killed(spawn_id)` sorup kendini atlamalı.
+- **Oyuncunun hasar alınca savrulması ve dokunulmazlığı yok.** Dikenler sadece
+  can götürüyor.
+- **Tek kayıt yuvası.** `SaveManager.use_directory` birden fazla yuvaya hazır.

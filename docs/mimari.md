@@ -82,9 +82,13 @@ Bu dört şey olmasa mekanik "doğru" ama sert hissedilir:
   yutulmaz, iniş anında tetiklenir. Tampon harcanmazsa duruyor, bu
   yüzden `Fall` durumunda önce hak kontrol edilip sonra tampon
   harcanıyor.
-- **Saldırı tamponu** (0.18 s): kombo penceresi açılmadan hemen önce
+- **Saldırı tamponu** (0.20 s): kombo penceresi açılmadan hemen önce
   basmak da sayılır. Pencere kapandıktan sonra basmak sayılmaz — kombo
   böylece ritme bağlanıyor, tuş yığmaya değil.
+
+Tamponlar artık `Player`'ın içinde değil, durum makinesinin
+`InputQueue`'sunda; durumlar tuşları oradan okuyor. Neden taşındıkları ve
+saldırı hızıyla ilişkileri: [rpg-mimari.md](rpg-mimari.md).
 - **Hit stop** (vuruş başına 40–90 ms): vuruş anında oyuncu ve animasyon
   kısa süre donuyor. Darbeye ağırlık veren şey bu. `Engine.time_scale`
   kullanmıyoruz; donma `Player`'ın kendi içinde, çünkü global zaman
@@ -141,8 +145,8 @@ olurdu. Bu yüzden `StateMachine.start()` ayrı bir fonksiyon ve onu
 
 - Gerçek animasyonlar: `player_anims.tres` yerine `AnimatedSprite2D` +
   aynı method track'ler. Kancaların adı değişmiyor.
-- Oyuncunun hasar alması: `Player`'a bir `Hurtbox` ve bir `Hurt`
-  durumu. `Hurtbox` zaten saldırandan bağımsız.
+- Oyuncunun hasar alırken savrulması: `Player`'ın `Hurtbox`'ı artık var
+  ve can `GameState`'e gidiyor; eksik olan bir `Hurt` durumu.
 - Gerçek düşman: `Dummy`'nin yerine aynı `Hurtbox`'ı taşıyan, kendi
   `StateMachine`'i olan bir düğüm. Durum makinesinde oyuncuya özel
   hiçbir şey yok.

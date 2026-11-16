@@ -19,9 +19,14 @@ var _home: Dictionary = {}
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	# Sahne kurulduktan sonra not alıyoruz: bizim _ready'miz kardeş
-	# düğümlerden önce çalışabilir, ama konumlar sahne dosyasından
-	# geldiği için düğümler ağaca girer girmez doğru yerdedir.
+	# Not almayı karenin sonuna erteliyoruz. Bizim _ready'miz Player'ınkinden
+	# önce çalışıyor, Player ise _ready'sinde son tapınağa ışınlanıyor;
+	# hemen not alsaydık oyuncuyu tapınağa değil, sahnedeki ilk yerine
+	# geri koyardık.
+	_record_homes.call_deferred()
+
+
+func _record_homes() -> void:
 	for body in _collect_bodies(get_tree().current_scene):
 		_home[body.get_instance_id()] = body.global_position
 

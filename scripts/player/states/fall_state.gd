@@ -17,11 +17,11 @@ func physics_update(delta: float) -> void:
 
 	# Önce hak, sonra tampon. Hiçbiri yoksa tampon dolu kalır ve
 	# yere inince zıplama kendiliğinden tetiklenir.
-	if player.has_ground_jump() and player.consume_jump():
+	if player.has_ground_jump() and wants_jump():
 		transition_requested.emit(&"Jump", {})
 		return
 
-	if player.air_jumps_left > 0 and player.consume_jump():
+	if player.air_jumps_left > 0 and wants_jump():
 		transition_requested.emit(&"Jump", {"air": true})
 		return
 

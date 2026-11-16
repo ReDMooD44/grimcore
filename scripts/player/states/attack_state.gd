@@ -9,9 +9,14 @@ extends PlayerState
 ## öne kayma ve kombo penceresi AnimationPlayer'ın method track'leri
 ## tarafından Player üzerindeki anim_ kancaları çağrılarak yapılıyor.
 ## Bu durum yalnızca "sırada ne var" sorusuna bakar.
+##
+## Saldırı hızı: animasyonun speed_scale'i, yani vuruşun TAMAMI
+## hızlanıyor (hitbox penceresi ve kombo penceresi dahil). Pencere gerçek
+## zamanda daraldığı için bir sonraki vuruşa erken basmak girdi
+## kuyruğunda bekliyor ve pencere açıldığı karede harcanıyor.
 
 var _index: int = 0
-## Kombo penceresi açıkken saldırıya basıldı mı?
+## Kombo penceresi açıkken saldırı istendi mi?
 var _queued: bool = false
 ## Animasyon bitti mi? Sinyalin içinden geçiş yapmak yerine bayrak
 ## bırakıp bir sonraki fizik karesinde geçiyoruz; böylece durum
@@ -27,6 +32,7 @@ func enter(msg: Dictionary = {}) -> void:
 	player.combo_window_open = false
 	player.current_attack = player.attacks[_index]
 
+	player.set_anim_speed(player.attack_speed_scale())
 	player.anim.animation_finished.connect(_on_animation_finished)
 	player.anim.play(player.current_attack.animation)
 
@@ -36,6 +42,7 @@ func exit() -> void:
 		player.anim.animation_finished.disconnect(_on_animation_finished)
 	player.hitbox.deactivate()
 	player.combo_window_open = false
+	player.set_anim_speed(1.0)
 
 
 func physics_update(delta: float) -> void:
@@ -44,14 +51,14 @@ func physics_update(delta: float) -> void:
 	player.apply_gravity(delta, data.gravity_scale)
 	player.apply_friction(delta, player.attack_friction)
 
-	# Pencere açıkken basılan saldırı sıraya girer. Saldırı tamponu
-	# sayesinde pencereden biraz önce basmak da sayılır; pencere
-	# kapandıktan sonra basılan ise sayılmaz. Kombo böylece ritme bağlanır.
-	if player.combo_window_open and player.consume_attack():
+	# Pencere açıkken istenen saldırı sıraya girer. Pencereden önce
+	# basılmışsa girdi kuyruğunda bekliyordu, burada harcanıyor; pencere
+	# kapandıktan sonra basılan ise sayılmıyor. Kombo böylece ritme bağlı.
+	if player.combo_window_open and wants_attack():
 		_queued = true
 
 	# Dash saldırıyı iptal edebilir: oyuncunun kaçış hakkı her zaman var.
-	if player.can_dash() and player.consume_dash():
+	if player.can_dash() and wants_dash():
 		transition_requested.emit(&"Dash", {})
 		return
 

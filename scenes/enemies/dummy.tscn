@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" path="res://scripts/enemies/health_bar.gd" id="3_health_bar"]
+[ext_resource type="Resource" path="res://data/enemies/training_dummy.tres" id="4_data"]
+[ext_resource type="Script" path="res://scripts/combat/defeat_reward.gd" id="5_reward"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(28, 56)
@@ -14,6 +16,10 @@ size = Vector2(36, 58)
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_dummy")
+data = ExtResource("4_data")
+
+[node name="DefeatReward" type="Node" parent="."]
+script = ExtResource("5_reward")
 
 [node name="Visual" type="Node2D" parent="."]
 

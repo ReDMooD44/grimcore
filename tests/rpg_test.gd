@@ -1,0 +1,479 @@
+extends TestKit
+
+## RPG, envanter ve kayıt altyapısının testleri. Çoğu sahne açmadan,
+## doğrudan GameState ve SaveManager üzerinden çalışıyor.
+##
+##     godot --headless --path . res://tests/rpg_test.tscn
+##
+## Tasarım kurallarının her biri burada bir kontrol: "dükkândan alıp oyunu
+## kapatınca altın geri gelmiyor" gibi. Biri bozulursa test düşer.
+
+const ARENA := "res://scenes/levels/test_arena.tscn"
+const DUMMY := "res://scenes/enemies/dummy.tscn"
+
+
+func _ready() -> void:
+	isolate_save()
+	print("")
+	print("Grimcore RPG testi")
+
+	_test_input_queue()
+	_test_stat_table()
+	_test_upgrades()
+	_test_additive_and_caps()
+	_test_equip_rules()
+	await _test_shop()
+	await _test_collect()
+	await _test_enemy_reward()
+	_test_death()
+	_test_rest_and_load()
+	_test_save_robustness()
+	_test_combat_math()
+	await _test_world_ids()
+
+	finish()
+
+
+# ---------------------------------------------------------------------------
+# Girdi kuyruğu
+# ---------------------------------------------------------------------------
+
+func _test_input_queue() -> void:
+	section("Girdi kuyruğu")
+	var queue := InputQueue.new()
+	queue.set_window(&"attack", 0.2)
+
+	queue.press(&"attack")
+	queue.tick(0.19)
+	_check("basma pencere içinde hatırlanıyor", queue.has(&"attack"))
+	queue.tick(0.02)
+	_check("pencere dolunca kendiliğinden düşüyor", not queue.has(&"attack"))
+
+	queue.press(&"attack")
+	queue.paused = true
+	queue.tick(1.0)
+	_check("saat durunca (hit stop) basma eskimiyor", queue.has(&"attack"))
+	queue.paused = false
+	_check("harcanan basma bir kez sayılıyor",
+		queue.consume(&"attack") and not queue.consume(&"attack"))
+
+	queue.set_held(&"attack", true)
+	_check("basılı tutma basmadan ayrı izleniyor",
+		queue.is_held(&"attack") and not queue.has(&"attack"))
+
+
+# ---------------------------------------------------------------------------
+# Statlar ve yükseltme
+# ---------------------------------------------------------------------------
+
+func _test_stat_table() -> void:
+	section("Stat tablosu ve katalog")
+	GameState.new_game()
+	var stats := GameState.stats
+	_check("taban değerler",
+		stats.max_health() == 100 and is_equal_approx(stats.value(StatId.DAMAGE), 1.0)
+			and stats.value(StatId.CRIT_CHANCE) == 0.0,
+		"can=%d hasar=%.2f kritik=%.2f" % [
+			stats.max_health(), stats.value(StatId.DAMAGE), stats.value(StatId.CRIT_CHANCE)])
+
+	var missing := PackedStringArray()
+	for stat in StatId.STAT_NAMES.keys():
+		if GameState.STAT_TABLE.find(stat) == null:
+			missing.append(String(stat))
+	_check("her stat kimliğinin tabloda bir tanımı var", missing.is_empty(), ", ".join(missing))
+
+	var problems := GameState.ITEM_CATALOG.validate()
+	_check("katalogda boş ya da tekrar eden eşya kimliği yok",
+		problems.is_empty(), ", ".join(problems))
+
+
+func _test_upgrades() -> void:
+	section("Tapınakta stat yükseltme")
+	GameState.new_game()
+	GameState.add_souls(1000)
+	_check("tapınak dışında yükseltme reddediliyor",
+		not GameState.upgrade_stat(StatId.MAX_HEALTH))
+
+	GameState.enter_shrine(&"test")
+	var cost := GameState.upgrade_cost(StatId.MAX_HEALTH)
+	var upgraded := GameState.upgrade_stat(StatId.MAX_HEALTH)
+	_check("can yükseltmesi ruhu harcıyor, maksimum canı artırıyor",
+		upgraded and cost == 40 and GameState.souls() == 960 and GameState.max_health() == 115,
+		"maliyet=%d, ruh=%d, can=%d" % [cost, GameState.souls(), GameState.max_health()])
+	_check("maksimum can artınca anlık can da aynı kadar artıyor",
+		GameState.health() == 115, "can=%d" % GameState.health())
+	_check("bir sonraki seviye daha pahalı",
+		GameState.upgrade_cost(StatId.MAX_HEALTH) == 52,
+		"maliyet=%d" % GameState.upgrade_cost(StatId.MAX_HEALTH))
+	_check("yalnızca eşyayla gelen stat tapınakta yükseltilemiyor",
+		GameState.upgrade_cost(StatId.LIFESTEAL) == -1
+			and not GameState.upgrade_stat(StatId.LIFESTEAL))
+
+	GameState.add_souls(1_000_000)
+	var levels := 0
+	while GameState.upgrade_stat(StatId.CRIT_CHANCE) and levels < 100:
+		levels += 1
+	_check("tavana varınca yükseltme satılmıyor",
+		levels == 16 and GameState.stats.value(StatId.CRIT_CHANCE) <= 0.5
+			and GameState.upgrade_cost(StatId.CRIT_CHANCE) == -1,
+		"alınan seviye=%d, değer=%.2f" % [levels, GameState.stats.value(StatId.CRIT_CHANCE)])
+	GameState.exit_shrine(&"test")
+
+
+func _test_additive_and_caps() -> void:
+	section("Eşya değiştiricileri: düz toplama ve tavan")
+	var catalog := ItemCatalog.new()
+	catalog.items.append(_item(&"ring_a", StatId.LIFESTEAL, 0.05))
+	catalog.items.append(_item(&"ring_b", StatId.LIFESTEAL, 0.05))
+	catalog.items.append(_item(&"fast_a", StatId.ATTACK_SPEED, 0.4))
+	catalog.items.append(_item(&"fast_b", StatId.ATTACK_SPEED, 0.4))
+	var stats := PlayerStats.new(GameState.STAT_TABLE, catalog)
+	var ledger := Ledger.new()
+
+	ledger.equipped[Ledger.SLOT_ACCESSORY_1] = &"ring_a"
+	ledger.equipped[Ledger.SLOT_ACCESSORY_2] = &"ring_b"
+	stats.rebuild(ledger)
+	_check("iki %5 can çalma düz toplanıp %10 ediyor",
+		is_equal_approx(stats.value(StatId.LIFESTEAL), 0.10),
+		"%.3f" % stats.value(StatId.LIFESTEAL))
+
+	ledger.equipped[Ledger.SLOT_ACCESSORY_1] = &"fast_a"
+	ledger.equipped[Ledger.SLOT_ACCESSORY_2] = &"fast_b"
+	stats.rebuild(ledger)
+	_check("toplam tavanı aşınca tavanda kesiliyor",
+		is_equal_approx(stats.value(StatId.ATTACK_SPEED), 0.5)
+			and is_equal_approx(stats.uncapped(StatId.ATTACK_SPEED), 0.8)
+			and stats.is_capped(StatId.ATTACK_SPEED),
+		"nihai=%.2f, tavansız=%.2f" % [
+			stats.value(StatId.ATTACK_SPEED), stats.uncapped(StatId.ATTACK_SPEED)])
+
+
+func _test_equip_rules() -> void:
+	section("Kuşanma: 1 silah, 2 aksesuar")
+	GameState.new_game()
+	_check("sahip olunmayan eşya kuşanılamıyor", not GameState.equip(&"kan_yuzugu"))
+
+	GameState.collect("test/ring_1", 0, 0, &"kan_yuzugu")
+	_check("aksesuar ilk boş aksesuar yuvasına giriyor",
+		GameState.equip(&"kan_yuzugu")
+			and GameState.ledger.equipped_in(Ledger.SLOT_ACCESSORY_1) == &"kan_yuzugu")
+	_check("tek yüzük iki yuvaya birden takılamıyor",
+		not GameState.equip(&"kan_yuzugu", Ledger.SLOT_ACCESSORY_2))
+	GameState.collect("test/ring_2", 0, 0, &"kan_yuzugu")
+	_check("ikinci yüzükle ikinci yuva doluyor",
+		GameState.equip(&"kan_yuzugu", Ledger.SLOT_ACCESSORY_2))
+	_check("aksesuar silah yuvasına girmiyor",
+		not GameState.equip(&"kan_yuzugu", Ledger.SLOT_WEAPON))
+
+	GameState.collect("test/sword", 0, 0, &"demir_kilic")
+	_check("silah silah yuvasına giriyor",
+		GameState.equip(&"demir_kilic")
+			and GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"demir_kilic")
+	_check("kuşanılanlar statlara yansıyor",
+		is_equal_approx(GameState.stats.value(StatId.LIFESTEAL), 0.12)
+			and is_equal_approx(GameState.stats.value(StatId.DAMAGE), 1.25),
+		"can çalma=%.2f, hasar=%.2f" % [
+			GameState.stats.value(StatId.LIFESTEAL), GameState.stats.value(StatId.DAMAGE)])
+
+
+# ---------------------------------------------------------------------------
+# Defter: anında yazılan her şey
+# ---------------------------------------------------------------------------
+
+func _test_shop() -> void:
+	section("Dükkân (yalnızca tapınakta)")
+	GameState.new_game()
+	GameState.add_gold(100)
+	_check("tapınak dışında satın alma reddediliyor",
+		not GameState.buy_item(&"kan_yuzugu"))
+	GameState.enter_shrine(&"test")
+	_check("yetersiz altınla satın alma reddediliyor",
+		not GameState.buy_item(&"kan_yuzugu") and GameState.gold() == 100)
+
+	GameState.add_gold(400)
+	var bought := GameState.buy_item(&"kan_yuzugu")
+	_check("satın alma altını düşüp eşyayı envantere koyuyor",
+		bought and GameState.gold() == 350 and GameState.item_count(&"kan_yuzugu") == 1,
+		"altın=%d, adet=%d" % [GameState.gold(), GameState.item_count(&"kan_yuzugu")])
+
+	await get_tree().process_frame
+	var disk := _ledger_on_disk()
+	_check("ödeme ve eşya aynı yazmada diske gitti",
+		disk.gold == 350 and disk.count(&"kan_yuzugu") == 1,
+		"diskte altın=%d, adet=%d" % [disk.gold, disk.count(&"kan_yuzugu")])
+
+	GameState.load_game()
+	_check("oyunu kapatıp açınca altın iade edilmiyor (kopyalama açığı yok)",
+		GameState.gold() == 350 and GameState.item_count(&"kan_yuzugu") == 1,
+		"altın=%d, adet=%d" % [GameState.gold(), GameState.item_count(&"kan_yuzugu")])
+
+
+func _test_collect() -> void:
+	section("Sandık ve kalıcı bayraklar")
+	GameState.new_game()
+	var first := GameState.collect("test/chest", 100, 50, &"delici_tilsim")
+	var second := GameState.collect("test/chest", 100, 50, &"delici_tilsim")
+	_check("sandık bir kez açılıyor, ikinci açılış ödül vermiyor",
+		first and not second and GameState.souls() == 100 and GameState.gold() == 50
+			and GameState.item_count(&"delici_tilsim") == 1,
+		"ruh=%d, altın=%d, adet=%d" % [
+			GameState.souls(), GameState.gold(), GameState.item_count(&"delici_tilsim")])
+
+	await get_tree().process_frame
+	var disk := _ledger_on_disk()
+	_check("açıldığı an diske yazıldı (bayrak, ruh, altın, eşya birlikte)",
+		disk.has_flag("test/chest") and disk.souls == 100 and disk.gold == 50
+			and disk.count(&"delici_tilsim") == 1)
+
+	GameState.damage_player(GameState.max_health())
+	_check("öldükten sonra sandık açık, eşya envanterde",
+		GameState.has_flag("test/chest") and GameState.item_count(&"delici_tilsim") == 1)
+	GameState.load_game()
+	_check("oyunu kapatıp açınca da öyle",
+		GameState.has_flag("test/chest") and GameState.item_count(&"delici_tilsim") == 1)
+
+
+func _test_enemy_reward() -> void:
+	section("Düşman ödülü")
+	GameState.new_game()
+	var dummy: Dummy = load(DUMMY).instantiate()
+	add_child(dummy)
+	await get_tree().physics_frame
+
+	var packet := DamagePacket.new()
+	packet.amount = 10000
+	dummy.hurtbox.take_hit(packet)
+	_check("düşen can kalan canla sınırlı (can çalma şişmesin)",
+		packet.dealt == dummy.max_health, "düşen=%d, can=%d" % [packet.dealt, dummy.max_health])
+	_check("yenilen kukla ruhu ve altını veriyor",
+		GameState.souls() == dummy.data.souls and GameState.gold() == dummy.data.gold,
+		"ruh=%d, altın=%d" % [GameState.souls(), GameState.gold()])
+
+	await get_tree().process_frame
+	var disk := _ledger_on_disk()
+	_check("ödül kesildiği an diske yazıldı",
+		disk.souls == dummy.data.souls and disk.gold == dummy.data.gold)
+	dummy.queue_free()
+
+
+func _test_death() -> void:
+	section("Ölüm: cezalı dinlenme")
+	GameState.new_game()
+	GameState.add_souls(1000)
+	GameState.register_kill("test/enemy")
+	var lost := [-1]
+	var spawn := [&""]
+	var on_died := func(amount: int) -> void: lost[0] = amount
+	var on_respawn := func(_path: String, spawn_id: StringName) -> void: spawn[0] = spawn_id
+	GameState.player_died.connect(on_died)
+	GameState.respawn_requested.connect(on_respawn)
+
+	GameState.damage_player(GameState.max_health())
+	_check("ruhların %30'u siliniyor",
+		lost[0] == 300 and GameState.souls() == 700,
+		"kaybedilen=%d, kalan=%d" % [lost[0], GameState.souls()])
+	_check("can doluyor", GameState.health() == GameState.max_health())
+	_check("geçici düşmanlar yeniden doğuyor", not GameState.is_killed("test/enemy"))
+	_check("son tapınakta doğma isteniyor", spawn[0] == GameState.checkpoint.shrine_id)
+	_check("ceza diske hemen yazıldı", _ledger_on_disk().souls == 700)
+
+	GameState.add_souls(333 - GameState.souls())
+	GameState.damage_player(GameState.max_health())
+	_check("kesirli kayıp aşağı yuvarlanıyor (333 -> 99 kayıp)",
+		lost[0] == 99 and GameState.souls() == 234,
+		"kaybedilen=%d, kalan=%d" % [lost[0], GameState.souls()])
+
+	GameState.player_died.disconnect(on_died)
+	GameState.respawn_requested.disconnect(on_respawn)
+
+
+# ---------------------------------------------------------------------------
+# Kontrol noktası ve yükleme
+# ---------------------------------------------------------------------------
+
+func _test_rest_and_load() -> void:
+	section("Dinlenme ve yükleme")
+	GameState.new_game()
+	GameState.register_kill("test/enemy")
+	GameState.damage_player(30)
+	GameState.rest_at(&"test_shrine", ARENA)
+	_check("dinlenince can doluyor, geçici düşmanlar geri geliyor",
+		GameState.health() == GameState.max_health() and not GameState.is_killed("test/enemy"))
+
+	var on_disk := Checkpoint.from_dict(SaveManager.read(SaveManager.CHECKPOINT))
+	_check("kontrol noktası diske yazıldı",
+		on_disk.shrine_id == &"test_shrine" and on_disk.scene_path == ARENA,
+		"tapınak=%s" % on_disk.shrine_id)
+
+	# Aynı karede kazanılıp henüz yazılmamış ruh yüklemede kaybolmamalı.
+	GameState.add_souls(55)
+	GameState.load_game()
+	_check("yükleyince son tapınaktan devam ediliyor",
+		GameState.checkpoint.shrine_id == &"test_shrine"
+			and GameState._pending_spawn == &"test_shrine")
+	_check("kapatıp açmak ceza vermiyor ve bekleyen yazmayı kaybetmiyor",
+		GameState.souls() == 55, "ruh=%d" % GameState.souls())
+
+
+func _test_save_robustness() -> void:
+	section("Kayıt dosyası dayanıklılığı")
+	GameState.new_game()
+	GameState.add_souls(10)
+	GameState.flush_now()
+	GameState.add_souls(10)
+	GameState.flush_now()
+	var path := ProjectSettings.globalize_path(SaveManager.path_of(SaveManager.LEDGER))
+	_check("her yazmada bir önceki sürüm .bak olarak duruyor, .tmp kalmıyor",
+		FileAccess.file_exists(path + ".bak") and not FileAccess.file_exists(path + ".tmp"))
+
+	var broken := FileAccess.open(path, FileAccess.WRITE)
+	broken.store_string("{\"version\": 1, \"data\": {\"souls\": 2")
+	broken.close()
+	var recovered := _ledger_on_disk()
+	_check("asıl dosya yarım kalmışsa yedekten okunuyor",
+		recovered.souls == 10, "okunan ruh=%d" % recovered.souls)
+
+	GameState.flush_now()
+	var loaded := _ledger_on_disk()
+	_check("JSON'dan dönen sayılar tam sayıya çevriliyor",
+		typeof(loaded.souls) == TYPE_INT and loaded.souls == 20)
+
+	var future := FileAccess.open(path, FileAccess.WRITE)
+	future.store_string(JSON.stringify({"version": SaveManager.VERSION + 1, "data": {"souls": 999}}))
+	future.close()
+	var future_read := SaveManager.read(SaveManager.LEDGER)
+	var refused := SaveManager.write(SaveManager.LEDGER, {"souls": 1})
+	var still_there = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_check("oyundan yeni sürümün kaydı okunmuyor ve üzerine yazılmıyor",
+		future_read.is_empty() and refused != OK
+			and still_there is Dictionary
+			and int(still_there.get("version", 0)) == SaveManager.VERSION + 1)
+
+
+# ---------------------------------------------------------------------------
+# Savaş formülleri
+# ---------------------------------------------------------------------------
+
+func _test_combat_math() -> void:
+	section("Savaş formülleri")
+	_check("zırhsız hasar aynen geçiyor", CombatMath.mitigate(100, 0.0, 0.0) == 100)
+	_check("100 zırh hasarı yarıya indiriyor", CombatMath.mitigate(100, 100.0, 0.0) == 50)
+	_check("%50 zırh delme, 100 zırhı 50'ye indiriyor",
+		CombatMath.mitigate(100, 100.0, 0.5) == 67,
+		"%d" % CombatMath.mitigate(100, 100.0, 0.5))
+	_check("ne kadar zırh olursa olsun vuruş en az 1 can götürüyor",
+		CombatMath.mitigate(1, 100000.0, 0.0) == 1)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234
+	var never := true
+	var always := true
+	var crits := 0
+	for _i in 4000:
+		if CombatMath.roll_crit(0.0, rng):
+			never = false
+		if not CombatMath.roll_crit(1.0, rng):
+			always = false
+		if CombatMath.roll_crit(0.25, rng):
+			crits += 1
+	_check("%0 kritik hiç, %100 kritik her zaman", never and always)
+	var rate := crits / 4000.0
+	_check("%25 kritik şansı gerçekten ~%25 tutuyor",
+		absf(rate - 0.25) < 0.03, "4000 zarda %.3f" % rate)
+
+	var attack: AttackData = load("res://resources/attacks/attack_3.tres")
+	var plain := CombatMath.make_packet(attack, null, -1, rng)
+	_check("statsız paket taban hasarı ve yöne çevrilmiş savrulmayı taşıyor",
+		plain.amount == attack.damage and is_equal_approx(plain.knockback.x, -attack.knockback.x)
+			and not plain.is_crit)
+
+	var catalog := ItemCatalog.new()
+	catalog.items.append(_item(&"lucky", StatId.CRIT_CHANCE, 0.5))
+	var stats := PlayerStats.new(GameState.STAT_TABLE, catalog)
+	var ledger := Ledger.new()
+	ledger.equipped[Ledger.SLOT_ACCESSORY_1] = &"lucky"
+	stats.rebuild(ledger)
+	var amounts := {}
+	var crit_stop_ok := true
+	for _i in 200:
+		var packet := CombatMath.make_packet(attack, stats, 1, rng)
+		amounts[packet.amount] = true
+		if packet.is_crit and not is_equal_approx(packet.hit_stop, attack.hit_stop * CombatMath.CRIT_HIT_STOP):
+			crit_stop_ok = false
+	var expected_crit := roundi(attack.damage * GameState.STAT_TABLE.find(StatId.CRIT_MULTIPLIER).base)
+	_check("kritik hasarı kritik çarpanıyla büyütüyor",
+		amounts.has(attack.damage) and amounts.has(expected_crit) and amounts.size() == 2,
+		"görülen: %s, beklenen: %d ve %d" % [str(amounts.keys()), attack.damage, expected_crit])
+	_check("kritik vuruşun donması daha uzun", crit_stop_ok)
+
+
+# ---------------------------------------------------------------------------
+# Sahnedeki kimlikler
+# ---------------------------------------------------------------------------
+
+func _test_world_ids() -> void:
+	section("Sahnedeki kalıcı kimlikler")
+	GameState.new_game()
+	var arena: Node = load(ARENA).instantiate()
+	add_child(arena)
+	await get_tree().process_frame
+
+	var ids := {}
+	var duplicates := PackedStringArray()
+	var empty := 0
+	var unknown_items := PackedStringArray()
+	for node in _all_nodes(arena):
+		if node is Chest:
+			var chest := node as Chest
+			if chest.persist_id.is_empty():
+				empty += 1
+			elif ids.has(chest.persist_id):
+				duplicates.append(chest.persist_id)
+			ids[chest.persist_id] = true
+			if chest.item_id != &"" and GameState.ITEM_CATALOG.find(chest.item_id) == null:
+				unknown_items.append(String(chest.item_id))
+		elif node is Shrine:
+			for item_id in (node as Shrine).shop_stock:
+				if GameState.ITEM_CATALOG.find(item_id) == null:
+					unknown_items.append(String(item_id))
+
+	_check("her sandığın kalıcı kimliği var ve tekil",
+		empty == 0 and duplicates.is_empty() and not ids.is_empty(),
+		"sandık=%d, boş=%d, tekrar=%s" % [ids.size(), empty, ", ".join(duplicates)])
+	_check("sandıklar ve dükkân yalnızca katalogdaki eşyaları veriyor",
+		unknown_items.is_empty(), ", ".join(unknown_items))
+
+	var player := arena.get_node(^"Player") as Node2D
+	var shrine := arena.get_node(^"World/Shrine") as Node2D
+	_check("yeni oyunda oyuncu varsayılan tapınakta doğuyor",
+		player.global_position.distance_to(shrine.global_position) < 1.0,
+		"oyuncu=%s, tapınak=%s" % [player.global_position, shrine.global_position])
+
+	arena.queue_free()
+	await get_tree().process_frame
+
+
+# ---------------------------------------------------------------------------
+# Yardımcılar
+# ---------------------------------------------------------------------------
+
+func _ledger_on_disk() -> Ledger:
+	return Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
+
+
+func _item(id: StringName, stat: StringName, value: float) -> ItemData:
+	var item := ItemData.new()
+	item.id = id
+	item.slot = ItemData.Slot.ACCESSORY
+	var mod := StatModifier.new()
+	mod.stat = String(stat)
+	mod.value = value
+	item.modifiers.append(mod)
+	return item
+
+
+func _all_nodes(root: Node) -> Array[Node]:
+	var found: Array[Node] = [root]
+	for child in root.get_children():
+		found.append_array(_all_nodes(child))
+	return found

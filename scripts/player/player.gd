@@ -2,16 +2,18 @@ class_name Player
 extends CharacterBody2D
 
 ## Gövde ve ortak zemin. Burada HANGİ DURUMDA olduğumuzu bilmiyoruz;
-## o bilgi yalnızca StateMachine'de durur.
+## o bilgi yalnızca StateMachine'de durur. İlerleme verisini (can, ruh,
+## eşya) de sahiplenmiyor: GameState'ten okuyor, GameState'e bildiriyor.
+## Bu yüzden her odada yeniden oluşması bir şey kaybettirmiyor.
 ##
-## Player'ın üç işi var:
+## Player'ın dört işi var:
 ##   1. Durumların kullandığı ortak hareket parçalarını sunmak
 ##      (yerçekimi, yatay ivme, sürtünme, yön).
-##   2. Giriş tamponlarını tutmak. Akıcılık buradan geliyor: coyote time,
-##      zıplama tamponu ve saldırı tamponu, oyuncunun "bir kare erken"
-##      bastığı tuşları yok saymaz.
+##   2. Klavyeyi okuyup durum makinesinin girdi kuyruğuna itmek. Durumlar
+##      tuşları kuyruktan okuyor, Input'tan değil.
 ##   3. AnimationPlayer'ın method track'lerinin çağırdığı kancaları
 ##      barındırmak (anim_ ile başlayanlar).
+##   4. Vuruşları ve aldığı hasarı GameState'e iletmek.
 
 @export_group("Yatay hareket")
 @export var max_speed: float = 330.0
@@ -28,36 +30,40 @@ extends CharacterBody2D
 ## 1 = çift zıplama. 2 yaparsan üç zıplama olur, kod değişmez.
 @export var max_air_jumps: int = 1
 ## Yerçekimi ve zıplama hızı birlikte yükseltildi: zıplama yüksekliği
-## neredeyse aynı kalıyor (~63 piksel) ama havada geçen süre kısalıyor.
-## "Ağır" hissin asıl kaynağı yükseklik değil, bu süreydi.
+## korunuyor ama havada geçen süre kısalıyor.
 @export var gravity: float = 1750.0
 @export var max_fall_speed: float = 1050.0
 ## Tuş bırakıldığında dikey hız bununla çarpılır: değişken zıplama yüksekliği.
 @export_range(0.0, 1.0, 0.05) var jump_cut: float = 0.45
 ## Kenardan düştükten sonra zıplama hakkının açık kaldığı süre.
 @export_range(0.0, 0.3, 0.01) var coyote_time: float = 0.10
-## Yere inmeden önce basılan zıplamanın hatırlanma süresi.
-@export_range(0.0, 0.3, 0.01) var jump_buffer_time: float = 0.12
 
 @export_group("Dash")
 @export var dash_speed: float = 620.0
 @export var dash_duration: float = 0.16
 @export var dash_cooldown: float = 0.45
-@export_range(0.0, 0.3, 0.01) var dash_buffer_time: float = 0.10
 
 @export_group("Saldırı")
 ## Kombo sırası. Dizinin uzunluğu kombo uzunluğudur: dördüncü bir
 ## AttackData eklersen 4'lü kombo olur, Attack durumu değişmez.
 @export var attacks: Array[AttackData] = []
-## Kombo penceresinden hemen önce basılan saldırının hatırlanma süresi.
-@export_range(0.0, 0.4, 0.01) var attack_buffer_time: float = 0.18
 ## Açıkken saldırı tuşunu basılı tutmak komboyu kendiliğinden sürdürür
-## ve bittiğinde baştan başlatır. Kapatırsan her vuruş için ayrı basmak
-## gerekir.
+## ve bittiğinde baştan başlatır.
 @export var attack_hold_repeats: bool = true
+
+@export_group("Girdi kuyruğu")
+## Basılan tuşun hatırlanma süreleri. Saldırınınki, en yüksek saldırı
+## hızında daralan kombo penceresini kaçırmamak için 0.2 saniye.
+@export_range(0.0, 0.5, 0.01) var attack_buffer_time: float = 0.20
+@export_range(0.0, 0.3, 0.01) var jump_buffer_time: float = 0.12
+@export_range(0.0, 0.3, 0.01) var dash_buffer_time: float = 0.10
+
+## Klavyeden okunup kuyruğa itilen eylemler.
+const QUEUED_ACTIONS: Array[StringName] = [&"jump", &"attack", &"dash"]
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var hitbox: Hitbox = $Hitbox
+@onready var hurtbox: Hurtbox = $Hurtbox
 @onready var visual: Node2D = $Visual
 @onready var state_machine: StateMachine = $StateMachine
 
@@ -69,24 +75,37 @@ var combo_window_open: bool = false
 ## Attack durumu ayarlar; hitbox ve lunge kancaları okur.
 var current_attack: AttackData = null
 
-var _jump_buffer: float = 0.0
-var _attack_buffer: float = 0.0
-var _dash_buffer: float = 0.0
 var _coyote: float = 0.0
 var _dash_cd: float = 0.0
 var _hit_stop: float = 0.0
+## AnimationPlayer'ın olması gereken hızı. Hit stop onu geçici olarak 0'a
+## çekiyor ve bitince buraya döndürüyor. Eskiden 1.0'a döndürüyordu;
+## saldırı hızı gelince her isabetli vuruş o hızı sessizce sıfırlardı.
+var _anim_speed: float = 1.0
+var _hurt_tween: Tween = null
 
 
 func _ready() -> void:
 	air_jumps_left = max_air_jumps
 	hitbox.hit_landed.connect(_on_hit_landed)
+	hurtbox.hit_taken.connect(_on_hurt)
+
+	var queue := state_machine.input_queue
+	queue.set_window(&"attack", attack_buffer_time)
+	queue.set_window(&"jump", jump_buffer_time)
+	queue.set_window(&"dash", dash_buffer_time)
+
 	# Durum makinesini burada başlatıyoruz, kendi _ready'sinde değil:
 	# o sırada yukarıdaki @onready alanları henüz atanmamış olurdu.
 	state_machine.start()
+	# Bekleyen bir doğma noktası varsa (oyun yüklendi, dinlenildi, ölündü)
+	# oraya yerleş.
+	GameState.place_player(self)
 
 
 func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
+	_read_input(delta)
 
 	# Vuruş donması: kimse hareket etmiyor, animasyon da duruyor.
 	if _hit_stop > 0.0:
@@ -101,55 +120,31 @@ func _physics_process(delta: float) -> void:
 		_coyote = coyote_time
 
 
-# ---------------------------------------------------------------------------
-# Giriş tamponları
-# ---------------------------------------------------------------------------
-
 func _tick_timers(delta: float) -> void:
-	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
-	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
-	_dash_buffer = maxf(_dash_buffer - delta, 0.0)
 	_coyote = maxf(_coyote - delta, 0.0)
 	_dash_cd = maxf(_dash_cd - delta, 0.0)
 
 	if _hit_stop > 0.0:
 		_hit_stop = maxf(_hit_stop - delta, 0.0)
 		if _hit_stop == 0.0:
-			anim.speed_scale = 1.0
-
-	if Input.is_action_just_pressed(&"jump"):
-		_jump_buffer = jump_buffer_time
-	if Input.is_action_just_pressed(&"attack"):
-		_attack_buffer = attack_buffer_time
-	if Input.is_action_just_pressed(&"dash"):
-		_dash_buffer = dash_buffer_time
+			anim.speed_scale = _anim_speed
 
 
-## Tampondaki zıplamayı harcar. Harcanmazsa tamponda bekler; bu yüzden
-## havada basılan zıplama yere inince tetiklenir.
-func consume_jump() -> bool:
-	if _jump_buffer <= 0.0:
-		return false
-	_jump_buffer = 0.0
-	return true
+func _read_input(delta: float) -> void:
+	var queue := state_machine.input_queue
+	# Hit stop sırasında kuyruğun saati durur: donma anında basılan tuş
+	# eskimeden donmanın bitmesini bekler.
+	queue.paused = _hit_stop > 0.0
+	queue.tick(delta)
+	for action in QUEUED_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			queue.press(action)
+		queue.set_held(action, Input.is_action_pressed(action))
 
 
-## Tampondaki basma harcanır. Tuş basılı tutuluyorsa tampon olmadan da
-## sayılır: tek yerde durduğu için bu hem komboyu sürdürmeye hem de
-## kombo bitince baştan başlatmaya yetiyor.
-func consume_attack() -> bool:
-	if _attack_buffer > 0.0:
-		_attack_buffer = 0.0
-		return true
-	return attack_hold_repeats and Input.is_action_pressed(&"attack")
-
-
-func consume_dash() -> bool:
-	if _dash_buffer <= 0.0:
-		return false
-	_dash_buffer = 0.0
-	return true
-
+# ---------------------------------------------------------------------------
+# Durumların kullandığı ortak parçalar
+# ---------------------------------------------------------------------------
 
 ## Yerde miyiz, ya da kenardan düşmemizin üzerinden az mı geçti?
 func has_ground_jump() -> bool:
@@ -167,10 +162,6 @@ func can_dash() -> bool:
 func start_dash_cooldown() -> void:
 	_dash_cd = dash_cooldown
 
-
-# ---------------------------------------------------------------------------
-# Durumların kullandığı ortak hareket parçaları
-# ---------------------------------------------------------------------------
 
 ## -1, 0 veya +1.
 func input_direction() -> int:
@@ -200,6 +191,21 @@ func set_facing(dir: int) -> void:
 	visual.scale.x = absf(visual.scale.x) * dir
 
 
+## Saldırı animasyonlarının hız çarpanı: 1 + saldırı hızı statı. Bütün
+## vuruş hızlanıyor; hitbox ve kombo penceresi animasyon anahtarı olduğu
+## için onlar da kendiliğinden ölçekleniyor.
+func attack_speed_scale() -> float:
+	return 1.0 + GameState.stats.value(StatId.ATTACK_SPEED)
+
+
+## Animasyonun olması gereken hızını ayarlar. Hit stop sürüyorsa hemen
+## uygulanmaz, donma bitince bu hıza dönülür.
+func set_anim_speed(speed: float) -> void:
+	_anim_speed = speed
+	if _hit_stop <= 0.0:
+		anim.speed_scale = speed
+
+
 func start_hit_stop(duration: float) -> void:
 	if duration <= 0.0:
 		return
@@ -216,15 +222,15 @@ func start_hit_stop(duration: float) -> void:
 
 func anim_hitbox_on() -> void:
 	if current_attack != null:
-		hitbox.activate(current_attack, facing)
+		hitbox.activate(current_attack, facing, GameState.stats, GameState.rng)
 
 
 func anim_hitbox_off() -> void:
 	hitbox.deactivate()
 
 
-## Kombo penceresini açar/kapatır. Pencere açıkken basılan saldırı
-## bir sonraki vuruşa bağlanır; kapandıktan sonra basılan yok sayılır.
+## Kombo penceresini açar/kapatır. Pencere açıkken istenen saldırı bir
+## sonraki vuruşa bağlanır; kapandıktan sonra basılan yok sayılır.
 func anim_combo_window(open: bool) -> void:
 	combo_window_open = open
 
@@ -234,5 +240,24 @@ func anim_lunge() -> void:
 		velocity.x = facing * current_attack.lunge_speed
 
 
-func _on_hit_landed(attack: AttackData, _target: Node) -> void:
-	start_hit_stop(attack.hit_stop)
+# ---------------------------------------------------------------------------
+# Vuruş ve hasar
+# ---------------------------------------------------------------------------
+
+func _on_hit_landed(packet: DamagePacket, _target: Node) -> void:
+	start_hit_stop(packet.hit_stop)
+	GameState.apply_lifesteal(packet.dealt)
+
+
+func _on_hurt(packet: DamagePacket) -> void:
+	packet.dealt = GameState.damage_player(packet.amount)
+	if packet.dealt > 0:
+		_flash_hurt()
+
+
+func _flash_hurt() -> void:
+	if _hurt_tween != null and _hurt_tween.is_running():
+		_hurt_tween.kill()
+	visual.modulate = Color(3.0, 0.6, 0.6, 1.0)
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(visual, ^"modulate", Color.WHITE, 0.15)

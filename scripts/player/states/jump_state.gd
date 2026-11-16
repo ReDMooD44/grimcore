@@ -32,13 +32,13 @@ func physics_update(delta: float) -> void:
 
 	player.apply_gravity(delta)
 
-	if not _cut and not Input.is_action_pressed(&"jump") and player.velocity.y < 0.0:
+	if not _cut and not input_queue.is_held(&"jump") and player.velocity.y < 0.0:
 		player.velocity.y *= player.jump_cut
 		_cut = true
 
 	player.apply_horizontal(delta, player.input_direction())
 
-	if player.air_jumps_left > 0 and player.consume_jump():
+	if player.air_jumps_left > 0 and wants_jump():
 		transition_requested.emit(&"Jump", {"air": true})
 		return
 

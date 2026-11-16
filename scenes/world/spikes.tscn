@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hazard.gd" id="1_hazard"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_spikes"]
+size = Vector2(100, 12)
+
+[node name="Spikes" type="Area2D"]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("1_hazard")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_spikes")
+debug_color = Color(0.976471, 0.25098, 0.290196, 0.282353)
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(0.733333, 0.745098, 0.792157, 1)
+polygon = PackedVector2Array(-50, 0, -45, -14, -40, 0, -35, -14, -30, 0, -25, -14, -20, 0, -15, -14, -10, 0, -5, -14, 0, 0, 5, -14, 10, 0, 15, -14, 20, 0, 25, -14, 30, 0, 35, -14, 40, 0, 45, -14, 50, 0)
