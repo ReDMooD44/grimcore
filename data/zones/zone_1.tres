@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ZoneProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/zone_profile.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="2_z1_kemik_asker"]
+[ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="3_z1_magara_sicani"]
+[ext_resource type="Resource" path="res://data/enemies/z1_mahzen_bekcisi.tres" id="4_z1_mahzen_bekcisi"]
+
+[resource]
+script = ExtResource("1_zone")
+display_name = "Unutulmuş Mahzen"
+order = 1
+entry_damage = 1.25
+entry_armor_pen = 0.0
+entry_health = 100
+exit_damage = 1.65
+exit_armor_pen = 0.0
+exit_health = 200
+enemies = Array[EnemyData]([ExtResource("2_z1_kemik_asker"), ExtResource("3_z1_magara_sicani")])
+boss = ExtResource("4_z1_mahzen_bekcisi")
+enemy_count = 30
+chest_gold = 200
+souls_target = 800
+gold_target = 600

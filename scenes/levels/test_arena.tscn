@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2_dummy"]
@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="6_spikes"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7_hud"]
 [ext_resource type="Resource" path="res://data/enemies/armored_dummy.tres" id="8_armored"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="9_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="10_kemik_asker"]
+[ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="11_magara_sicani"]
+[ext_resource type="Resource" path="res://data/enemies/z1_mahzen_bekcisi.tres" id="12_mahzen_bekcisi"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1800, 120)
@@ -96,6 +100,21 @@ position = Vector2(200, 0)
 modulate = Color(0.701961, 0.768627, 0.901961, 1)
 position = Vector2(-330, -120)
 data = ExtResource("8_armored")
+
+[node name="KemikAsker" parent="." instance=ExtResource("9_enemy")]
+position = Vector2(-560, 0)
+data = ExtResource("10_kemik_asker")
+spawn_id = "arena/kemik_asker"
+
+[node name="MagaraSicani" parent="." instance=ExtResource("9_enemy")]
+position = Vector2(-760, 0)
+data = ExtResource("11_magara_sicani")
+spawn_id = "arena/magara_sicani"
+
+[node name="MahzenBekcisi" parent="." instance=ExtResource("9_enemy")]
+position = Vector2(620, 0)
+data = ExtResource("12_mahzen_bekcisi")
+spawn_id = "arena/mahzen_bekcisi"
 
 [node name="UI" type="CanvasLayer" parent="."]
 

@@ -33,6 +33,10 @@ func _ready() -> void:
 	_dummy = _arena.get_node(^"Dummy") as Dummy
 	if _player != null:
 		_spawn = _player.global_position
+	# Bu test oyuncunun mekaniğini ölçüyor; arenadaki düşmanlar araya girip
+	# vurmasın diye kaldırılıyor. Düşmanların kendi testi enemy_test.
+	for enemy in get_tree().get_nodes_in_group(Enemy.GROUP):
+		enemy.queue_free()
 
 	if _player == null or _dummy == null:
 		push_error("duman testi: Player veya Dummy bulunamadı")

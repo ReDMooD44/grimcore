@@ -1,20 +1,20 @@
 extends ColorRect
 
-## Kuklanın üstündeki can çubuğu. Oyun mantığının parçası değil,
-## yalnızca "hasar gerçekten gidiyor mu" sorusunu gözle görmek için.
+## Kukla ya da düşmanın üstündeki can çubuğu. Sahibinin
+## health_changed(current, maximum) sinyalini dinler; o sinyali yayınlayan
+## her şeyle çalışıyor.
 
 var _full_width: float = 0.0
 
 
 func _ready() -> void:
 	_full_width = size.x
-	var dummy := owner as Dummy
-	if dummy == null:
-		push_warning("health_bar.gd bir Dummy sahnesinin içinde olmalı.")
+	if owner == null or not owner.has_signal(&"health_changed"):
+		push_warning("health_bar.gd: sahibinde health_changed sinyali yok.")
 		return
-	# Dummy'nin _ready'si bizden sonra çalışıp ilk değeri yayınlıyor,
-	# o yüzden burada ayrıca okumaya gerek yok.
-	dummy.health_changed.connect(_on_health_changed)
+	# Sahibin _ready'si bizden sonra çalışıp ilk değeri yayınlıyor, o
+	# yüzden burada ayrıca okumaya gerek yok.
+	owner.connect(&"health_changed", _on_health_changed)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:

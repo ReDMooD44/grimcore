@@ -51,6 +51,14 @@ extends CharacterBody2D
 ## ve bittiğinde baştan başlatır.
 @export var attack_hold_repeats: bool = true
 
+@export_group("Hasar alma")
+## Vurulunca kontrolün elden çıktığı ve geri savrulduğu süre.
+@export_range(0.0, 1.0, 0.01) var hurt_duration: float = 0.22
+## Vurulduktan sonra yeni vuruşların işlemediği süre. Olmasaydı iki
+## düşmanın art arda gelen vuruşları ya da dikenin her teması canı bir
+## anda bitirirdi.
+@export_range(0.0, 2.0, 0.05) var invulnerable_time: float = 0.7
+
 @export_group("Girdi kuyruğu")
 ## Basılan tuşun hatırlanma süreleri. Saldırınınki, en yüksek saldırı
 ## hızında daralan kombo penceresini kaçırmamak için 0.2 saniye.
@@ -83,6 +91,7 @@ var _hit_stop: float = 0.0
 ## saldırı hızı gelince her isabetli vuruş o hızı sessizce sıfırlardı.
 var _anim_speed: float = 1.0
 var _hurt_tween: Tween = null
+var _invulnerable: float = 0.0
 
 
 func _ready() -> void:
@@ -128,6 +137,12 @@ func _tick_timers(delta: float) -> void:
 		_hit_stop = maxf(_hit_stop - delta, 0.0)
 		if _hit_stop == 0.0:
 			anim.speed_scale = _anim_speed
+
+	# Dokunulmazken yanıp sönme. Kök düğümün saydamlığıyla yapılıyor;
+	# Visual'ın rengi hasar ve kritik parlamalarına ayrılmış.
+	if _invulnerable > 0.0:
+		_invulnerable = maxf(_invulnerable - delta, 0.0)
+		modulate.a = 1.0 if _invulnerable == 0.0 or fmod(_invulnerable, 0.12) > 0.06 else 0.35
 
 
 func _read_input(delta: float) -> void:
@@ -249,10 +264,23 @@ func _on_hit_landed(packet: DamagePacket, _target: Node) -> void:
 	GameState.apply_lifesteal(packet.dealt)
 
 
+func is_invulnerable() -> bool:
+	return _invulnerable > 0.0
+
+
 func _on_hurt(packet: DamagePacket) -> void:
+	if _invulnerable > 0.0:
+		packet.dealt = 0
+		return
 	packet.dealt = GameState.damage_player(packet.amount)
-	if packet.dealt > 0:
-		_flash_hurt()
+	if packet.dealt <= 0:
+		return
+	_invulnerable = invulnerable_time
+	_flash_hurt()
+	# Vuruş canı bitirdiyse GameState ölümü çoktan başlattı; oda yeniden
+	# yüklenecek, savrulmanın anlamı yok.
+	if GameState.health() > 0:
+		state_machine.transition_to(&"Hurt", {"knockback": packet.knockback})
 
 
 func _flash_hurt() -> void:

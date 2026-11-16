@@ -82,25 +82,82 @@ zırhlı.
   Tavanın ulaşılabilir ama yalnızca bilinçli bir yapıyla ulaşılabilir olması
   bilinçli.
 
-## Ekonomi varsayımı
+## Bölgeler ve düşmanlar
 
-Henüz gerçek düşman yok, o yüzden fiyatlar şu hedef gelire göre kuruldu.
-Düşmanlar eklenirken bu tablo kullanılmalı:
+Düşmanlar oyuncunun **en üst** gücüne göre değil, o bölgeye gelirken
+**beklenen** gücüne göre büyüyor. Birebir büyüselerdi bir "koşu bandı" olurdu:
+6 seviye hasar alırsın, her şey yine aynı sürede ölür, yükseltme hiçbir şey
+hissettirmez. Hedef his: bölgeye zorlanarak girersin, bölge biterken onu
+ezersin, sonraki bölge çıtayı yeniden kaldırır.
 
-| | Ruh | Altın |
-|---|---|---|
-| 1. bölge sıradan düşman | 10–20 | 5–10 |
-| 1. bölge sandık | — | 50–150 |
-| 1. bölge boss | ~400 | ~250 |
-| **1. bölgenin toplamı** | **~800** | **~600** |
+Varsayımlar `data/zones/zone_*.tres` içinde (`ZoneProfile`). Oyun o dosyaları
+okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karşı
+ölçüyor.
 
-Bu gelirle 1. bölge sonunda: Can ve Hasar'da 4–5'er seviye (~830 ruh) ve bir
-dükkân eşyası (340–450 altın). Kemikkıran 2. bölgenin sonu civarında. İki
-statın 10. seviyesi oyunun sonuna doğru.
+### Hedefler
+
+- Sıradan düşman bölgeye girerken **1–4 komboda** ölür, bölge sonunda daha
+  çabuk.
+- Oyuncu bölgeye girerken sıradan düşmanın **6–12 darbesiyle** ölür.
+- Boss, bölge sonundaki güçle **8–20 kombo** sürer ve oyuncuyu **5–10 darbede**
+  yener.
+- Sıradan düşmanlar sersemler ve en az **0.3 sn** uyarı verir; boss'lar
+  sersemlemez.
+- Her bölgenin en zayıf düşmanı, öncekinin en güçlüsünden güçlü ve değerli.
+
+### Beklenen oyuncu
+
+| | Girişte hasar | Girişte can | Sonunda hasar | Sonunda can |
+|---|---|---|---|---|
+| 1. Unutulmuş Mahzen | ×1.25 (Demir Kılıç) | 100 | ×1.65 (Hasar 5 + Pala) | 200 |
+| 2. Batık Kale | ×1.65 | 200 | ×2.31, %25 delme (Hasar 8 + Kemikkıran) | 260 |
+| 3. Kül Tapınağı | ×2.31, %25 delme | 260 | ×2.45 (Hasar 10) | 300 |
+
+### Düşmanlar
+
+| | Can | Zırh | Vuruş | Uyarı | Ruh | Altın | Girişte kombo | Oyuncu ölür |
+|---|---|---|---|---|---|---|---|---|
+| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 15 | 6 | 2.0 → 1.5 | 7 darbe |
+| Mağara Sıçanı | 130 | 0 | 10 | 0.35 sn | 10 | 4 | 1.3 → 1.0 | 10 darbe |
+| **Mahzen Bekçisi** | 1500 | 10 | 24 | 0.80 sn | 400 | 250 | 12.5 (sonda) | 8 darbe |
+| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 40 | 15 | 3.6 → 2.4 | 7 darbe |
+| Batık Ruh | 240 | 0 | 24 | 0.40 sn | 30 | 12 | 1.8 → 1.3 | 8 darbe |
+| **Boğulmuş Kral** | 2600 | 40 | 45 | 0.75 sn | 1000 | 500 | 18.3 (sonda) | 6 darbe |
+| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 90 | 20 | 3.9 → 3.7 | 6 darbe |
+| Alev Cini | 400 | 20 | 36 | 0.38 sn | 70 | 17 | 2.5 → 2.3 | 7 darbe |
+| **Kül Lordu** | 2800 | 50 | 58 | 0.70 sn | 1500 | 300 | 19.6 (sonda) | 5 darbe |
+
+Her bölgede bir ağır, bir hızlı tür var. Ağır olan zırhlı, yavaş vuruyor ve
+uzun uyarı veriyor; hızlı olan zırhsız, kısa uyarıyla vuruyor.
+
+Tasarımın geri kalanıyla örtüşen iki şey:
+- **Zırh 2. bölgede başlıyor.** Kemikkıran ve Delici Tılsım tam orada anlam
+  kazanıyor. 1. bölgede zırh delme neredeyse işe yaramıyor; bu bilinçli.
+- **Düşmanın vuruşu, oyuncunun canından hızlı büyüyor** (14 → 58, can 100 →
+  300). 3. bölgede Vampir Yüzüğü bir lüks değil, hayatta kalma aracı.
+
+3\. bölgede düşmanlar bölge sonunda yalnızca biraz daha çabuk ölüyor (3.9 →
+3.7), çünkü son bölgeden sonra yükseltecek pek bir şey kalmıyor. Son bölge
+bilinçli olarak sonuna kadar zor.
+
+### Gelir
+
+| | Ruh hedefi | Altın hedefi | Nereden |
+|---|---|---|---|
+| 1. bölge | 800 | 600 | ~30 düşman + boss + 200 altınlık sandık |
+| 2. bölge | 2000 | 1200 | ~30 düşman + boss + 300 altınlık sandık |
+| 3. bölge | 3700 | 1000 | ~30 düşman + boss + 200 altınlık sandık |
+| **Toplam** | **6500** | **2800** | |
+
+Toplam ruh, tapınağın tamamının (6880) %94'ü: üç statın da son seviyesi ancak
+oyunun sonunda, biraz da geri dönüp avlanarak alınıyor. Toplam altın,
+dükkânın tamamını (2560) %9 farkla karşılıyor.
+
+Bu gelirle 1. bölge sonunda Can ve Hasar'da 4–5'er seviye (~830 ruh) ve bir
+dükkân eşyası alınıyor; Kemikkıran 2. bölgenin sonu civarında.
 
 **Arenadaki kuklalar bu ekonominin dışında.** Ölmüyorlar ve her kırılışta
-25–45 ruh, 10–20 altın veriyorlar; sınırsız bir test çiftliği. Dengeyi
-oynayarak değerlendirmek için gerçek bir bölge gerekiyor.
+25–45 ruh, 10–20 altın veriyorlar; sınırsız bir test çiftliği.
 
 ## Kritik şansı
 

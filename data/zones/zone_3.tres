@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ZoneProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/zone_profile.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://data/enemies/z3_kul_muhafizi.tres" id="2_z3_kul_muhafizi"]
+[ext_resource type="Resource" path="res://data/enemies/z3_alev_cini.tres" id="3_z3_alev_cini"]
+[ext_resource type="Resource" path="res://data/enemies/z3_kul_lordu.tres" id="4_z3_kul_lordu"]
+
+[resource]
+script = ExtResource("1_zone")
+display_name = "Kül Tapınağı"
+order = 3
+entry_damage = 2.31
+entry_armor_pen = 0.25
+entry_health = 260
+exit_damage = 2.45
+exit_armor_pen = 0.25
+exit_health = 300
+enemies = Array[EnemyData]([ExtResource("2_z3_kul_muhafizi"), ExtResource("3_z3_alev_cini")])
+boss = ExtResource("4_z3_kul_lordu")
+enemy_count = 30
+chest_gold = 200
+souls_target = 3700
+gold_target = 1000

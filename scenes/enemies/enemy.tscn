@@ -1,0 +1,113 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/health_bar.gd" id="4_health_bar"]
+[ext_resource type="Script" path="res://scripts/combat/defeat_reward.gd" id="5_reward"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="6_state_machine"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_idle.gd" id="7_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_chase.gd" id="8_chase"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_attack.gd" id="9_attack"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_stagger.gd" id="10_stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_dead.gd" id="11_dead"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(28, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(34, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(40, 30)
+
+[node name="Enemy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_enemy")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.7, 0.4, 0.4, 1)
+polygon = PackedVector2Array(-15, -50, 15, -50, 15, 0, -15, 0)
+
+[node name="Eye" type="Polygon2D" parent="Visual"]
+color = Color(0.976471, 0.25098, 0.211765, 1)
+polygon = PackedVector2Array(4, -42, 12, -42, 12, -36, 4, -36)
+
+[node name="Telegraph" type="Polygon2D" parent="Visual"]
+visible = false
+color = Color(1, 0.584314, 0.172549, 1)
+polygon = PackedVector2Array(15, -36, 36, -28, 15, -18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -25)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_hurt")
+debug_color = Color(0.368627, 0.839216, 0.517647, 0.282353)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 32
+monitoring = false
+monitorable = false
+script = ExtResource("3_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(30, -24)
+shape = SubResource("RectangleShape2D_hit")
+debug_color = Color(1, 0.321569, 0.329412, 0.282353)
+
+[node name="LedgeCheck" type="RayCast2D" parent="."]
+position = Vector2(20, -4)
+target_position = Vector2(0, 28)
+collision_mask = 1
+
+[node name="HealthBar" type="Node2D" parent="."]
+position = Vector2(0, -62)
+
+[node name="Back" type="ColorRect" parent="HealthBar"]
+offset_left = -21.0
+offset_top = -4.0
+offset_right = 21.0
+offset_bottom = 2.0
+color = Color(0.0784314, 0.0862745, 0.129412, 0.74902)
+
+[node name="Fill" type="ColorRect" parent="HealthBar"]
+offset_left = -20.0
+offset_top = -3.0
+offset_right = 20.0
+offset_bottom = 1.0
+color = Color(0.886275, 0.321569, 0.329412, 1)
+script = ExtResource("4_health_bar")
+
+[node name="DefeatReward" type="Node" parent="."]
+script = ExtResource("5_reward")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("6_state_machine")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("7_idle")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("8_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("9_attack")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("10_stagger")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("11_dead")

@@ -199,9 +199,4 @@ hatayı geri koyunca test düşüyor.
 - **Oda geçişi yok.** Kontrol noktası sahne yolunu saklıyor; birden fazla oda
   olunca giriş noktaları ve bir sahne yöneticisi gerekecek. Tapınaklar
   çoğalınca sahne yolu yerine bir tapınak kataloğuna geçilmeli.
-- **Ölen geçici düşman yok.** `register_kill` / `is_killed` hazır ve test
-  edildi, ama kuklalar ölmüyor. İlk gerçek düşman, odaya girerken
-  `is_killed(spawn_id)` sorup kendini atlamalı.
-- **Oyuncunun hasar alınca savrulması ve dokunulmazlığı yok.** Dikenler sadece
-  can götürüyor.
 - **Tek kayıt yuvası.** `SaveManager.use_directory` birden fazla yuvaya hazır.

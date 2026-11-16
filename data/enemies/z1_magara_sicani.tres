@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="AttackData_hit"]
+script = ExtResource("2_attack")
+animation = &""
+damage = 10
+hit_stop = 0.0
+knockback = Vector2(180, -120)
+lunge_speed = 220.0
+gravity_scale = 1.0
+hitbox_offset = Vector2(24, -14)
+hitbox_size = Vector2(36, 24)
+
+[resource]
+script = ExtResource("1_enemy")
+display_name = "Mağara Sıçanı"
+max_health = 130
+armor = 0.0
+attack = SubResource("AttackData_hit")
+windup = 0.35
+active = 0.1
+recovery = 0.4
+move_speed = 150.0
+aggro_range = 300.0
+attack_range = 46.0
+hit_stun = 0.35
+color = Color(0.55, 0.45, 0.4, 1)
+body_scale = 0.7
+is_boss = false
+souls = 10
+gold = 4

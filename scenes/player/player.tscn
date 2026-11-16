@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="2_hitbox"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://resources/attacks/attack_2.tres" id="12_attack_2"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_3.tres" id="13_attack_3"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="14_hurtbox"]
+[ext_resource type="Script" path="res://scripts/player/states/hurt_state.gd" id="15_hurt"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 11.0
@@ -22,7 +23,7 @@ height = 40.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
 size = Vector2(46, 34)
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_player")
@@ -110,3 +111,6 @@ script = ExtResource("8_dash")
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("9_attack")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("15_hurt")

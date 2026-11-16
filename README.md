@@ -12,6 +12,9 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   verebiliyorlar; değerler düz toplanıyor ve her statın bir tavanı var.
 - **İki katmanlı kayıt**: kalıcı olan anında yazılıyor, kontrol noktası
   tapınakta. Ölüm cezalı bir dinlenme.
+- **Düşmanlar**: fark eden, kovalayan, uyarıp vuran, sersemleyen, ölen. Üç
+  bölge için 6 tür ve 3 boss verisi; sıradan düşman dinlenince geri gelir,
+  boss bir kez ölür. Vurulan oyuncu savrulur ve kısa süre dokunulmaz olur.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -31,7 +34,7 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | iki test paketini ekransız çalıştırır |
+| `test.cmd` | üç test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 `scenes/levels/test_arena.tscn`.
@@ -50,10 +53,17 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 Kemikkıran); `0` aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
 kuşanılıyor.
 
-Arenada: iki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı; zırh delme
-orada anlam kazanıyor), biri yerde biri yüksek platformda iki sandık, ve
-ölümü denemek için sağ uçta diken. Kuklalar ölmüyor ama canları bitince ruh
-ve altın veriyor. Haritadan düşersen başlangıç noktasına geri doğarsın.
+Arenada:
+- **Solda iki 1. bölge düşmanı:** Kemik Asker ve Mağara Sıçanı. Ölürler,
+  dinlenince geri gelirler.
+- **Sağda, dikenlerin önünde 1. bölge boss'u:** Mahzen Bekçisi. Sersemlemez;
+  turuncu pençe çıkınca kaç, vuruştan sonra vur. Bir kez ölür, bir daha
+  gelmez.
+- İki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı). Ölmüyorlar ama
+  canları bitince ruh ve altın veriyorlar.
+- Biri yerde, biri yüksek platformda iki sandık; sağ uçta diken.
+
+Haritadan düşersen başlangıç noktasına geri doğarsın.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 
@@ -76,14 +86,23 @@ kendi `test_saves\` klasörlerini kullanıyorlar.
 test.cmd
 ```
 
-İki paket var, ikisi de girişleri taklit edip ekransız çalışıyor:
+Üç paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) her paket
+için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
+koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
 
 - **`tests/smoke_test.tscn`** (50 kontrol): hareket, kombo, isabet, savrulma,
   düşüp geri doğma; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek.
-- **`tests/rpg_test.tscn`** (79 kontrol): içerik ve denge (10 seviyelik
+- **`tests/enemy_test.tscn`** (22 kontrol): fark etme, kovalama, uyarı
+  süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
+  dokunulmazlığı, sersemlemenin saldırıyı kesmesi, boss'un sersemlememesi,
+  ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri gelmemesi,
+  uçurum kenarında durmak.
+- **`tests/rpg_test.tscn`** (98 kontrol): **bölge dengesi** (her düşmanın
+  kendi bölgesinin hedeflerini tutması, bölgeden bölgeye büyüme, gelir),
+  içerik ve denge (10 seviyelik
   tablolar, eşyaların tavan altında kalması, kılıç ve aksesuar sıralaması),
   yükseltme maliyetleri ve tavanlar,
   düz toplama, kuşanma kuralları, dükkân ve sandık yazmalarının atomikliği,
@@ -106,7 +125,8 @@ Kodu açmadan değiştirebileceğin şeyler:
 | **Hitbox ne zaman açılıp kapanıyor**, kombo penceresi | `resources/animations/player_anims.tres` → AnimationPlayer'da anahtarı kaydır |
 | Statların tabanı, tavanı, yükseltme maliyeti | `data/stat_table.tres` |
 | Eşyalar ve fiyatları | `data/items/*.tres`; yeni eşyayı `item_catalog.tres`'e de ekle |
-| Düşmanın canı, zırhı, ödülü | `data/enemies/*.tres` |
+| Düşmanın canı, zırhı, saldırısı, uyarı süresi, hızı, ödülü | `data/enemies/*.tres` |
+| Bölgelerin denge varsayımları | `data/zones/zone_*.tres` |
 | Sandık içeriği, dükkân stoku | arenada `Chest` ve `Shrine` düğümleri, Inspector |
 
 ## Yapı
@@ -119,28 +139,32 @@ scripts/
     ledger.gd         Defter: anında yazılan her şey
     checkpoint.gd     Kontrol noktası: tapınakta yazılan
     session.gd        Oturum: hiç yazılmayan
-  rpg/                stat ve eşya tanımları, PlayerStats
+  rpg/                stat ve eşya tanımları, PlayerStats, ZoneProfile
   combat/             hitbox, hurtbox, hasar paketi, formüller, düşman verisi
   state_machine/      State, StateMachine, InputQueue (oyuncuya özel bir şey yok)
-  player/             gövde ve durumlar
+  player/             gövde ve durumlar (Hurt dahil)
+  enemies/            Enemy ve durumları, kukla
   world/              tapınak, sandık
-  enemies/ levels/ ui/
-data/                 stat tablosu, eşyalar, düşmanlar (.tres)
+  levels/ ui/
+data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
 scenes/               player, enemies, world, levels
-tests/                iki test paketi ve ortak TestKit
+tests/                üç test paketi ve ortak TestKit
 ```
 
 Neden böyle:
 - Hareket ve savaş çekirdeği: [docs/mimari.md](docs/mimari.md)
 - RPG, envanter ve kayıt: [docs/rpg-mimari.md](docs/rpg-mimari.md)
-- Yükseltme tablosu, eşyalar ve fiyatlar: [docs/denge.md](docs/denge.md)
+- Yükseltme tablosu, eşyalar, fiyatlar, bölgeler: [docs/denge.md](docs/denge.md)
+- Düşmanlar: [docs/dusmanlar.md](docs/dusmanlar.md)
 
 ## Durum
 
-Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. İki test paketinin
-129 kontrolü geçiyor.
+Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
+170 kontrolü geçiyor.
 
 Henüz olmayanlar: tapınak ve dükkân **arayüzü** (şimdilik rakam tuşları),
-**oda geçişleri**, ölebilen gerçek bir düşman, oyuncunun hasar alınca
-savrulması. Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) sonunda.
+**oda geçişleri** (2. ve 3. bölgenin düşmanları veri olarak hazır ama
+yerleştirilecek oda yok), boss'a özel saldırı desenleri, menzilli düşmanlar.
+Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
+[docs/dusmanlar.md](docs/dusmanlar.md) sonunda.

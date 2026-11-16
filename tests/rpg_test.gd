@@ -10,6 +10,16 @@ extends TestKit
 
 const ARENA := "res://scenes/levels/test_arena.tscn"
 const DUMMY := "res://scenes/enemies/dummy.tscn"
+const ZONES: Array[String] = [
+	"res://data/zones/zone_1.tres",
+	"res://data/zones/zone_2.tres",
+	"res://data/zones/zone_3.tres",
+]
+const PLAYER_ATTACKS: Array[String] = [
+	"res://resources/attacks/attack_1.tres",
+	"res://resources/attacks/attack_2.tres",
+	"res://resources/attacks/attack_3.tres",
+]
 
 
 func _ready() -> void:
@@ -30,6 +40,7 @@ func _ready() -> void:
 	_test_save_robustness()
 	_test_combat_math()
 	_test_content_balance()
+	_test_zones()
 	await _test_world_ids()
 
 	finish()
@@ -523,6 +534,144 @@ func _test_content_balance() -> void:
 			roundi(wind_gain * 100.0), wind.price, roundi(edge_gain * 100.0), edge.price, vampire.price])
 
 
+## Bölge tablosunun hedefleri (docs/denge.md). Her düşman türü, kendi
+## bölgesindeki beklenen oyuncu gücüne karşı ölçülüyor:
+##   - sıradan düşman bölgeye girerken 1–4 komboda ölür, bölge sonunda
+##     daha çabuk (yükseltmeler hissedilmeli)
+##   - oyuncu bölgeye girerken sıradan düşmanın 6–12 darbesiyle ölür
+##   - boss, bölge sonundaki güçle 8–20 kombo sürer, oyuncuyu 5–10 darbede yener
+##   - her bölgenin geliri, hedefinin ±%15'i içinde
+func _test_zones() -> void:
+	section("Bölgeler ve düşmanlar")
+	var combo := 0.0
+	for path in PLAYER_ATTACKS:
+		combo += (load(path) as AttackData).damage
+
+	var zones: Array[ZoneProfile] = []
+	for path in ZONES:
+		zones.append(load(path) as ZoneProfile)
+
+	for zone in zones:
+		var tag := "%d. bölge (%s)" % [zone.order, zone.display_name]
+		var kill_ok := true
+		var die_ok := true
+		var shape_ok := true
+		var kill_notes := PackedStringArray()
+		var die_notes := PackedStringArray()
+		for enemy in zone.enemies:
+			var at_entry := _combos(enemy, combo, zone.entry_damage, zone.entry_armor_pen)
+			var at_exit := _combos(enemy, combo, zone.exit_damage, zone.exit_armor_pen)
+			var hits := float(zone.entry_health) / enemy.attack.damage
+			kill_notes.append("%s %.1f→%.1f" % [enemy.display_name, at_entry, at_exit])
+			die_notes.append("%s %.1f" % [enemy.display_name, hits])
+			if at_entry < 1.0 or at_entry > 4.0 or at_exit >= at_entry:
+				kill_ok = false
+			if hits < 6.0 or hits > 12.0:
+				die_ok = false
+			if enemy.is_boss or enemy.hit_stun <= 0.0 or enemy.windup < 0.3:
+				shape_ok = false
+		_check("%s: düşmanlar girişte 1–4 komboda, bölge sonunda daha çabuk ölüyor" % tag,
+			kill_ok, ", ".join(kill_notes))
+		_check("%s: oyuncu girişte 6–12 darbede ölüyor" % tag, die_ok, ", ".join(die_notes))
+		_check("%s: sıradan düşmanlar sersemliyor ve en az 0.3 sn uyarıyor" % tag, shape_ok)
+
+		var boss := zone.boss
+		var boss_combos := _combos(boss, combo, zone.exit_damage, zone.exit_armor_pen)
+		var boss_hits := float(zone.exit_health) / boss.attack.damage
+		_check("%s: boss bölge sonunda 8–20 kombo sürüyor, oyuncuyu 5–10 darbede yeniyor" % tag,
+			boss.is_boss and boss.hit_stun == 0.0
+				and boss_combos >= 8.0 and boss_combos <= 20.0
+				and boss_hits >= 5.0 and boss_hits <= 10.0,
+			"%s: %.1f kombo, %.1f darbe" % [boss.display_name, boss_combos, boss_hits])
+
+		var souls := zone.enemy_count * _average(zone.enemies, "souls") + boss.souls
+		var gold := zone.enemy_count * _average(zone.enemies, "gold") + zone.chest_gold + boss.gold
+		_check("%s: ruh ve altın geliri hedefin ±%%15'i içinde" % tag,
+			absf(souls / zone.souls_target - 1.0) <= 0.15
+				and absf(gold / zone.gold_target - 1.0) <= 0.15,
+			"ruh %d / %d, altın %d / %d" % [roundi(souls), zone.souls_target, roundi(gold), zone.gold_target])
+
+	var growth_failures := PackedStringArray()
+	var boss_ok := true
+	for i in range(1, zones.size()):
+		var before := zones[i - 1]
+		var after := zones[i]
+		for field in ["max_health", "souls", "gold"]:
+			var weakest := _minimum(after.enemies, field)
+			var strongest := _maximum(before.enemies, field)
+			if weakest <= strongest:
+				growth_failures.append("%d→%d %s: %d ≤ %d" % [
+					before.order, after.order, field, weakest, strongest])
+		if _min_damage(after.enemies) <= _max_damage(before.enemies):
+			growth_failures.append("%d→%d hasar: %d ≤ %d" % [
+				before.order, after.order, _min_damage(after.enemies), _max_damage(before.enemies)])
+		if after.boss.max_health <= before.boss.max_health \
+				or after.boss.attack.damage <= before.boss.attack.damage:
+			boss_ok = false
+	_check("her bölgenin en zayıf düşmanı, öncekinin en güçlüsünden güçlü ve değerli",
+		growth_failures.is_empty(), ", ".join(growth_failures))
+	_check("boss'lar bölge bölge güçleniyor", boss_ok)
+
+	var shrine_total := 0
+	for def in GameState.STAT_TABLE.stats:
+		for cost in def.level_costs:
+			shrine_total += cost
+	var souls_total := 0
+	var gold_total := 0
+	for zone in zones:
+		souls_total += zone.souls_target
+		gold_total += zone.gold_target
+	_check("üç bölgenin ruhu tapınağın tamamına neredeyse yetiyor (%85–110)",
+		souls_total >= shrine_total * 0.85 and souls_total <= shrine_total * 1.10,
+		"%d ruh / tapınak %d" % [souls_total, shrine_total])
+	var shop_total := 0
+	for item_id in _shop_stock():
+		shop_total += GameState.ITEM_CATALOG.find(item_id).price
+	_check("üç bölgenin altını dükkânın tamamına yetiyor, fazlası %30'u geçmiyor",
+		gold_total >= shop_total and gold_total <= shop_total * 1.30,
+		"%d altın / dükkân %d" % [gold_total, shop_total])
+
+
+func _combos(enemy: EnemyData, combo: float, damage: float, pen: float) -> float:
+	var mitigation := CombatMath.ARMOR_SCALE / (CombatMath.ARMOR_SCALE + enemy.armor * (1.0 - pen))
+	return enemy.max_health / (combo * damage * mitigation)
+
+
+func _average(enemies: Array[EnemyData], field: String) -> float:
+	var total := 0.0
+	for enemy in enemies:
+		total += float(enemy.get(field))
+	return total / enemies.size()
+
+
+func _minimum(enemies: Array[EnemyData], field: String) -> float:
+	var result := INF
+	for enemy in enemies:
+		result = minf(result, float(enemy.get(field)))
+	return result
+
+
+func _maximum(enemies: Array[EnemyData], field: String) -> float:
+	var result := -INF
+	for enemy in enemies:
+		result = maxf(result, float(enemy.get(field)))
+	return result
+
+
+func _min_damage(enemies: Array[EnemyData]) -> int:
+	var result := 1 << 30
+	for enemy in enemies:
+		result = mini(result, enemy.attack.damage)
+	return result
+
+
+func _max_damage(enemies: Array[EnemyData]) -> int:
+	var result := 0
+	for enemy in enemies:
+		result = maxi(result, enemy.attack.damage)
+	return result
+
+
 func _sword_power(item: ItemData, level_damage: float, armor: float) -> float:
 	var damage := 1.0 + level_damage + _mod_sum(item, StatId.DAMAGE)
 	var speed := 1.0 + _mod_sum(item, StatId.ATTACK_SPEED)
@@ -574,10 +723,19 @@ func _test_world_ids() -> void:
 			for item_id in (node as Shrine).shop_stock:
 				if GameState.ITEM_CATALOG.find(item_id) == null:
 					unknown_items.append(String(item_id))
+		elif node is Enemy:
+			# Boss bayrakları sandıklarla aynı Defter'de duruyor: bir boss
+			# bir sandıkla aynı kimliği taşırsa sandığı açmak boss'u öldürür.
+			var enemy := node as Enemy
+			if enemy.spawn_id.is_empty():
+				empty += 1
+			elif ids.has(enemy.spawn_id):
+				duplicates.append(enemy.spawn_id)
+			ids[enemy.spawn_id] = true
 
-	_check("her sandığın kalıcı kimliği var ve tekil",
-		empty == 0 and duplicates.is_empty() and not ids.is_empty(),
-		"sandık=%d, boş=%d, tekrar=%s" % [ids.size(), empty, ", ".join(duplicates)])
+	_check("her sandığın ve düşmanın kalıcı kimliği var ve hepsi birbirinden farklı",
+		empty == 0 and duplicates.is_empty() and ids.size() >= 5,
+		"kimlik=%d, boş=%d, tekrar=%s" % [ids.size(), empty, ", ".join(duplicates)])
 	_check("sandıklar ve dükkân yalnızca katalogdaki eşyaları veriyor",
 		unknown_items.is_empty(), ", ".join(unknown_items))
 

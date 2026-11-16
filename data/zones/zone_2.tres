@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ZoneProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/zone_profile.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://data/enemies/z2_pasli_sovalye.tres" id="2_z2_pasli_sovalye"]
+[ext_resource type="Resource" path="res://data/enemies/z2_batik_ruh.tres" id="3_z2_batik_ruh"]
+[ext_resource type="Resource" path="res://data/enemies/z2_bogulmus_kral.tres" id="4_z2_bogulmus_kral"]
+
+[resource]
+script = ExtResource("1_zone")
+display_name = "Batık Kale"
+order = 2
+entry_damage = 1.65
+entry_armor_pen = 0.0
+entry_health = 200
+exit_damage = 2.31
+exit_armor_pen = 0.25
+exit_health = 260
+enemies = Array[EnemyData]([ExtResource("2_z2_pasli_sovalye"), ExtResource("3_z2_batik_ruh")])
+boss = ExtResource("4_z2_bogulmus_kral")
+enemy_count = 30
+chest_gold = 300
+souls_target = 2000
+gold_target = 1200
