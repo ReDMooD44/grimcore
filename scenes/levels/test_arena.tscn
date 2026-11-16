@@ -67,7 +67,7 @@ debug_color = Color(0.886275, 0.321569, 0.329412, 0.14902)
 [node name="Shrine" parent="World" instance=ExtResource("4_shrine")]
 position = Vector2(-120, 0)
 shrine_id = &"arena_start"
-shop_stock = Array[StringName]([&"demir_kilic", &"kan_yuzugu", &"delici_tilsim", &"cevik_bilezik"])
+shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"kemikkiran"])
 
 [node name="ChestFloor" parent="World" instance=ExtResource("5_chest")]
 position = Vector2(40, 0)

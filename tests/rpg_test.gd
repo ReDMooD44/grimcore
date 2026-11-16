@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_rest_and_load()
 	_test_save_robustness()
 	_test_combat_math()
+	_test_content_balance()
 	await _test_world_ids()
 
 	finish()
@@ -95,15 +96,22 @@ func _test_upgrades() -> void:
 		not GameState.upgrade_stat(StatId.MAX_HEALTH))
 
 	GameState.enter_shrine(&"test")
+	# Beklenen sayılar tablodan okunuyor: dengeyi değiştirmek bu testi
+	# kırmamalı, kuralı (doğru maliyet, doğru artış) bozmak kırmalı.
+	var health_def := GameState.STAT_TABLE.find(StatId.MAX_HEALTH)
+	var first_cost := health_def.cost_for_next(0)
+	var health_after := roundi(health_def.value_at(1))
 	var cost := GameState.upgrade_cost(StatId.MAX_HEALTH)
 	var upgraded := GameState.upgrade_stat(StatId.MAX_HEALTH)
-	_check("can yükseltmesi ruhu harcıyor, maksimum canı artırıyor",
-		upgraded and cost == 40 and GameState.souls() == 960 and GameState.max_health() == 115,
+	_check("can yükseltmesi tablodaki ruhu harcıyor, maksimum canı artırıyor",
+		upgraded and cost == first_cost and GameState.souls() == 1000 - first_cost
+			and GameState.max_health() == health_after,
 		"maliyet=%d, ruh=%d, can=%d" % [cost, GameState.souls(), GameState.max_health()])
 	_check("maksimum can artınca anlık can da aynı kadar artıyor",
-		GameState.health() == 115, "can=%d" % GameState.health())
-	_check("bir sonraki seviye daha pahalı",
-		GameState.upgrade_cost(StatId.MAX_HEALTH) == 52,
+		GameState.health() == health_after, "can=%d" % GameState.health())
+	_check("bir sonraki seviye tablodaki daha yüksek fiyattan",
+		GameState.upgrade_cost(StatId.MAX_HEALTH) == health_def.cost_for_next(1)
+			and health_def.cost_for_next(1) > first_cost,
 		"maliyet=%d" % GameState.upgrade_cost(StatId.MAX_HEALTH))
 	_check("yalnızca eşyayla gelen stat tapınakta yükseltilemiyor",
 		GameState.upgrade_cost(StatId.LIFESTEAL) == -1
@@ -410,6 +418,112 @@ func _test_combat_math() -> void:
 # ---------------------------------------------------------------------------
 # Sahnedeki kimlikler
 # ---------------------------------------------------------------------------
+
+## Bu aşamanın tasarım iddiaları. Sayıları değiştirmek serbest; bu
+## kontroller, değişikliğin tasarımı sessizce bozup bozmadığını söylüyor.
+func _test_content_balance() -> void:
+	section("İçerik ve denge")
+	for stat in [StatId.MAX_HEALTH, StatId.DAMAGE]:
+		var def := GameState.STAT_TABLE.find(stat)
+		var label := StatId.display_name(stat)
+		var ratios := PackedStringArray()
+		var exponential := def.level_costs.size() >= 2
+		for i in range(1, def.level_costs.size()):
+			var ratio := float(def.level_costs[i]) / float(def.level_costs[i - 1])
+			ratios.append("%.2f" % ratio)
+			if ratio < 1.25 or ratio > 1.6:
+				exponential = false
+		_check("%s: tapınakta tam 10 seviye" % label,
+			def.max_level() == 10, "en üst=%d" % def.max_level())
+		_check("%s: her seviyenin fiyatı bir öncekinin 1.25–1.6 katı" % label,
+			exponential, ", ".join(ratios))
+		_check("%s: 10. seviye tavanın altında, eşyalara yer kalıyor" % label,
+			def.value_at(def.max_level()) < def.cap,
+			"%.2f < %.2f" % [def.value_at(def.max_level()), def.cap])
+
+	var weapons: Array[ItemData] = []
+	var accessories: Array[ItemData] = []
+	var over_cap := PackedStringArray()
+	for item_id in _shop_stock():
+		var item := GameState.ITEM_CATALOG.find(item_id)
+		if item == null:
+			continue
+		var copies := 1
+		if item.slot == ItemData.Slot.WEAPON:
+			weapons.append(item)
+		else:
+			accessories.append(item)
+			copies = 2
+		for mod in item.modifiers:
+			var def := GameState.STAT_TABLE.find(StringName(mod.stat))
+			if def.base + mod.value * copies > def.cap + 0.0001:
+				over_cap.append("%s/%s" % [item.id, mod.stat])
+	_check("dükkânda 3 yüzük/tılsım ve 2 kılıç var",
+		accessories.size() == 3 and weapons.size() == 2,
+		"aksesuar=%d, kılıç=%d" % [accessories.size(), weapons.size()])
+	_check("hiçbir eşya tek başına tavanı aşmıyor (aksesuar iki tane takılsa bile)",
+		over_cap.is_empty(), ", ".join(over_cap))
+
+	# Kılıç gücü ölçüsü: (1 + hasar) × (1 + saldırı hızı) × zırh çarpanı.
+	var armor: float = (load("res://data/enemies/armored_dummy.tres") as EnemyData).armor
+	var starter := GameState.ITEM_CATALOG.find(&"demir_kilic")
+	var pala := GameState.ITEM_CATALOG.find(&"gumus_pala")
+	var kemik := GameState.ITEM_CATALOG.find(&"kemikkiran")
+	var max_levels := GameState.STAT_TABLE.find(StatId.DAMAGE).value_at(10) - 1.0
+	_check("dükkân kılıçlarının ikisi de başlangıç kılıcından güçlü",
+		_sword_power(pala, 0.0, 0.0) > _sword_power(starter, 0.0, 0.0)
+			and _sword_power(kemik, 0.0, 0.0) > _sword_power(starter, 0.0, 0.0),
+		"Demir %.2f, Pala %.2f, Kemikkıran %.2f" % [
+			_sword_power(starter, 0.0, 0.0), _sword_power(pala, 0.0, 0.0), _sword_power(kemik, 0.0, 0.0)])
+	_check("zırhlı düşmanda Kemikkıran en az %15 önde",
+		_sword_power(kemik, 0.0, armor) > _sword_power(pala, 0.0, armor) * 1.15,
+		"Pala %.3f, Kemikkıran %.3f" % [_sword_power(pala, 0.0, armor), _sword_power(kemik, 0.0, armor)])
+	var pala_late := _sword_power(pala, max_levels, 0.0)
+	var kemik_late := _sword_power(kemik, max_levels, 0.0)
+	_check("hasar 10. seviyedeyken zırhsız düşmanda Gümüş Pala yetişiyor (fark %3'ten az)",
+		absf(pala_late - kemik_late) / kemik_late < 0.03,
+		"Pala %.3f, Kemikkıran %.3f" % [pala_late, kemik_late])
+	_check("güçlü kılıç pahalı", kemik.price > pala.price and pala.price > starter.price)
+
+	# Aksesuarlar: fiyat, anında verdikleri ortalama hasar artışıyla aynı sırada.
+	var mult_base := GameState.STAT_TABLE.find(StatId.CRIT_MULTIPLIER).base
+	var wind := GameState.ITEM_CATALOG.find(&"ruzgar_yuzugu")
+	var edge := GameState.ITEM_CATALOG.find(&"keskinlik_tilsimi")
+	var vampire := GameState.ITEM_CATALOG.find(&"vampir_yuzugu")
+	var wind_gain := _mod_sum(wind, StatId.ATTACK_SPEED)
+	var edge_gain := _mod_sum(edge, StatId.CRIT_CHANCE) \
+		* (mult_base + _mod_sum(edge, StatId.CRIT_MULTIPLIER) - 1.0)
+	_check("aksesuar fiyatları hasar artışına göre sıralı (Rüzgar > Keskinlik > Vampir)",
+		wind_gain > edge_gain and wind.price > edge.price and edge.price > vampire.price,
+		"Rüzgar +%%%d / %d altın, Keskinlik +%%%d / %d altın, Vampir can çalma / %d altın" % [
+			roundi(wind_gain * 100.0), wind.price, roundi(edge_gain * 100.0), edge.price, vampire.price])
+
+
+func _sword_power(item: ItemData, level_damage: float, armor: float) -> float:
+	var damage := 1.0 + level_damage + _mod_sum(item, StatId.DAMAGE)
+	var speed := 1.0 + _mod_sum(item, StatId.ATTACK_SPEED)
+	var pen := _mod_sum(item, StatId.ARMOR_PEN)
+	var mitigation := CombatMath.ARMOR_SCALE / (CombatMath.ARMOR_SCALE + armor * (1.0 - pen))
+	return damage * speed * mitigation
+
+
+func _mod_sum(item: ItemData, stat: StringName) -> float:
+	var total := 0.0
+	for mod in item.modifiers:
+		if StringName(mod.stat) == stat:
+			total += mod.value
+	return total
+
+
+## Arenadaki tapınağın dükkân stoku. Sahne ağaca eklenmeden okunuyor;
+## hiçbir _ready çalışmıyor.
+func _shop_stock() -> Array[StringName]:
+	var arena: Node = load(ARENA).instantiate()
+	var shrine := arena.get_node(^"World/Shrine") as Shrine
+	var stock: Array[StringName] = shrine.shop_stock.duplicate()
+	arena.free()
+	return stock
+
 
 func _test_world_ids() -> void:
 	section("Sahnedeki kalıcı kimlikler")

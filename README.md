@@ -45,8 +45,9 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 | `E` / `↑` | tapınakta dinlen, sandık aç |
 
 **Tapınakta** (arena başlangıcı), arayüz gelene kadar rakam tuşları:
-`1` Can, `2` Hasar, `3` Kritik yükselt (ruh); `4`–`7` dükkândan eşya al
-(altın); `0` aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
+`1` Can, `2` Hasar, `3` Kritik yükselt (ruh); `4`–`8` dükkândan eşya al
+(altın: Vampir Yüzüğü, Rüzgar Yüzüğü, Keskinlik Tılsımı, Gümüş Pala,
+Kemikkıran); `0` aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
 kuşanılıyor.
 
 Arenada: iki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı; zırh delme
@@ -82,7 +83,9 @@ test.cmd
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek.
-- **`tests/rpg_test.tscn`** (61 kontrol): yükseltme maliyetleri ve tavanlar,
+- **`tests/rpg_test.tscn`** (74 kontrol): içerik ve denge (10 seviyelik
+  tablolar, eşyaların tavan altında kalması, kılıç ve aksesuar sıralaması),
+  yükseltme maliyetleri ve tavanlar,
   düz toplama, kuşanma kuralları, dükkân ve sandık yazmalarının atomikliği,
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
@@ -131,11 +134,12 @@ tests/                iki test paketi ve ortak TestKit
 Neden böyle:
 - Hareket ve savaş çekirdeği: [docs/mimari.md](docs/mimari.md)
 - RPG, envanter ve kayıt: [docs/rpg-mimari.md](docs/rpg-mimari.md)
+- Yükseltme tablosu, eşyalar ve fiyatlar: [docs/denge.md](docs/denge.md)
 
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. İki test paketinin
-111 kontrolü geçiyor.
+124 kontrolü geçiyor.
 
 Henüz olmayanlar: tapınak ve dükkân **arayüzü** (şimdilik rakam tuşları),
 **oda geçişleri**, ölebilen gerçek bir düşman, oyuncunun hasar alınca

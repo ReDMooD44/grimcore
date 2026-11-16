@@ -9,9 +9,8 @@ id = "max_health"
 base = 100.0
 cap = 400.0
 upgradable = true
-per_level = 15.0
-cost_base = 40
-cost_growth = 1.3
+per_level = 20.0
+level_costs = PackedInt32Array(30, 45, 65, 90, 125, 175, 245, 340, 475, 660)
 
 [sub_resource type="Resource" id="StatDef_damage"]
 script = ExtResource("2_def")
@@ -19,9 +18,8 @@ id = "damage"
 base = 1.0
 cap = 3.0
 upgradable = true
-per_level = 0.08
-cost_base = 50
-cost_growth = 1.35
+per_level = 0.07
+level_costs = PackedInt32Array(40, 60, 85, 120, 170, 240, 335, 470, 660, 920)
 
 [sub_resource type="Resource" id="StatDef_crit_chance"]
 script = ExtResource("2_def")
