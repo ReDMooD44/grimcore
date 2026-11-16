@@ -15,8 +15,37 @@ hissetmek için yeterli, sanat beklemeden çalışır.
 
 ## Çalıştırma
 
-Godot'da `project.godot`'ı aç ve F5'e bas. Ana sahne
+Godot 4.7.2 gerekiyor. Kurulu değilse:
+
+```
+winget install GodotEngine.GodotEngine --version 4.7.2
+```
+
+Taşınabilir olarak kurulur, `godot` ve `godot_console` komutlarını PATH'e
+ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
+
+| Komut | Ne yapar |
+|---|---|
+| `run.cmd` | oyunu doğrudan oynatır |
+| `editor.cmd` | projeyi editörde açar |
+| `test.cmd` | duman testini ekransız çalıştırır |
+
+Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 `scenes/levels/test_arena.tscn`.
+
+## Test
+
+`tests/smoke_test.tscn` girişleri `Input` üzerinden taklit edip mekaniği
+ekransız doğruluyor: koşma, çift zıplamanın sayacı, üçüncü zıplamanın
+engellenmesi, dash hızı ve bekleme süresi, kombonun üç vuruşa bağlanması,
+toplam hasarın birebir tutması, hiçbir vuruşun iki kez saymaması, hit
+flash ve knockback.
+
+```
+test.cmd
+```
+
+Hata varsa çıkış kodu 1 olur, yani CI'ya olduğu gibi takılabilir.
 
 | Tuş | İş |
 |---|---|
@@ -72,8 +101,11 @@ Mimarinin neden böyle olduğu ve hangi tuzaklardan kaçındığı:
 
 ## Durum
 
-Bu depo hiç Godot'da açılmadı — yazıldı, tutarlılığı kontrol edildi,
-ama **oynanarak doğrulanmadı**. İlk açılışta beklenenler: Godot
-dosyaları 4.x'e yükseltir, `.godot/` klasörünü ve `.uid` dosyalarını
-üretir. Sayıların hiçbiri oynanarak ayarlanmadı; hepsi makul başlangıç
-değerleri.
+Godot 4.7.2'de içe aktarıldı ve çalıştırıldı: hata ve uyarı yok. Duman
+testindeki 26 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
+doğrulanmış durumda — üç vuruşun toplam hasarı tam tuttu (52) ve üç
+hasar olayı kaydedildi, yani çift sayma yok.
+
+Doğrulanmayan tek şey **his**: sayıların hiçbiri oynanarak ayarlanmadı,
+hepsi makul başlangıç değerleri. Zıplama ağır ya da kombo gevşek
+geliyorsa ayar yerleri yukarıdaki tabloda.
