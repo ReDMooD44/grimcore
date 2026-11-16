@@ -12,10 +12,11 @@ extends CharacterBody2D
 signal health_changed(current: int, maximum: int)
 signal broke
 
-@export var max_health: int = 240
-@export var gravity: float = 1500.0
+## Üç vuruşluk kombo 80 hasar veriyor, yani iki kombo barı bitiriyor.
+@export var max_health: int = 160
+@export var gravity: float = 1750.0
 ## Savrulmanın sönme hızı. Düşürürsen daha uzağa kayar.
-@export var knockback_friction: float = 1400.0
+@export var knockback_friction: float = 2000.0
 
 @export_group("Vuruş geri bildirimi")
 ## Beyazlamanın sönme süresi.

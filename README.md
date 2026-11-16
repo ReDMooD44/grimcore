@@ -102,10 +102,11 @@ Mimarinin neden böyle olduğu ve hangi tuzaklardan kaçındığı:
 ## Durum
 
 Godot 4.7.2'de içe aktarıldı ve çalıştırıldı: hata ve uyarı yok. Duman
-testindeki 26 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
-doğrulanmış durumda — üç vuruşun toplam hasarı tam tuttu (52) ve üç
+testindeki 28 kontrolün tamamı geçiyor, yani mekanik **ölçülerek**
+doğrulanmış durumda — üç vuruşun toplam hasarı tam tuttu (80) ve üç
 hasar olayı kaydedildi, yani çift sayma yok.
 
-Doğrulanmayan tek şey **his**: sayıların hiçbiri oynanarak ayarlanmadı,
-hepsi makul başlangıç değerleri. Zıplama ağır ya da kombo gevşek
-geliyorsa ayar yerleri yukarıdaki tabloda.
+Sayılar bir tur oynandıktan sonra bir kez ayarlandı: hareket ve kombo
+hızlandırıldı, knockback altıya bölündü, kuklanın canı iki komboda
+bitecek şekilde düşürüldü. Daha fazla ayar gerekirse yerleri yukarıdaki
+tabloda.

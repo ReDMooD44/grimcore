@@ -14,19 +14,22 @@ extends CharacterBody2D
 ##      barındırmak (anim_ ile başlayanlar).
 
 @export_group("Yatay hareket")
-@export var max_speed: float = 260.0
-@export var acceleration: float = 2000.0
-@export var ground_friction: float = 2400.0
-@export var air_friction: float = 800.0
+@export var max_speed: float = 330.0
+@export var acceleration: float = 3200.0
+@export var ground_friction: float = 3400.0
+@export var air_friction: float = 1000.0
 ## Saldırı sırasında daha ağır bir sürtünme: vuruş yerinde kalsın.
 @export var attack_friction: float = 1600.0
 
 @export_group("Zıplama")
-@export var jump_velocity: float = -430.0
+@export var jump_velocity: float = -470.0
 ## 1 = çift zıplama. 2 yaparsan üç zıplama olur, kod değişmez.
 @export var max_air_jumps: int = 1
-@export var gravity: float = 1500.0
-@export var max_fall_speed: float = 900.0
+## Yerçekimi ve zıplama hızı birlikte yükseltildi: zıplama yüksekliği
+## neredeyse aynı kalıyor (~63 piksel) ama havada geçen süre kısalıyor.
+## "Ağır" hissin asıl kaynağı yükseklik değil, bu süreydi.
+@export var gravity: float = 1750.0
+@export var max_fall_speed: float = 1050.0
 ## Tuş bırakıldığında dikey hız bununla çarpılır: değişken zıplama yüksekliği.
 @export_range(0.0, 1.0, 0.05) var jump_cut: float = 0.45
 ## Kenardan düştükten sonra zıplama hakkının açık kaldığı süre.

@@ -99,6 +99,16 @@ func _test_double_jump() -> void:
 		_player.velocity.y < 0.0,
 		"vy=%.0f" % _player.velocity.y)
 
+	# Çift zıplamada kılıç ortaya çıkıp dönüyordu, istenmedi.
+	var sword := _player.visual.get_node(^"SwordPivot") as Node2D
+	_check("çift zıplamada kılıç görünmüyor", not sword.visible)
+	var dj := _player.anim.get_animation(&"double_jump")
+	var spins := false
+	for i in dj.get_track_count():
+		if String(dj.track_get_path(i)).ends_with(":rotation"):
+			spins = true
+	_check("double_jump animasyonunda kılıç dönüşü yok", not spins)
+
 	# Üçüncüsü olmamalı.
 	await _step(6)
 	var vy_before := _player.velocity.y
