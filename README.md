@@ -8,11 +8,17 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   açılıp kapanıyor, vuruşla birlikte karakter öne kayıyor.
 - **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik, iksir)
   ve **dükkân**
-- **Eşyalar**: 1 silah + 2 aksesuar + 1 menzilli. Can çalma, zırh delme,
-  saldırı hızı verebiliyorlar; değerler düz toplanıyor ve her statın bir
-  tavanı var. **Envanter menüsünden** kuşanılıyor, tapınakta satılıyor.
-- **Menzilli silahlar**: yay, fırlatma bıçakları, arbalet. Ayrı tuş, bekleme
-  süreli; kılıcın yanına eklenen güvenli bir dürtme.
+- **32 eşya, beş nadirlik** (sıradan, nadir, özel, epik, efsanevi; menüde
+  renkli): 1 silah + 1 zırh + 2 aksesuar + 1 yan el. Can çalma, zırh delme,
+  saldırı hızı, zırh, **yakma, zehirleme, yanma ve zehir direnci**, ruh
+  kazancı verebiliyorlar; değerler düz toplanıyor ve her statın bir tavanı
+  var. **Envanter menüsünden** kuşanılıyor, tapınakta satılıyor. Efsaneviler
+  satılmıyor: sandıktan ve boss'tan çıkıyor.
+- **Yan el: menzilli silah ya da kalkan.** Menzilli silah (6 tane) ayrı tuşla
+  ateş ediyor; kalkan (4 tane) aynı tuş basılı tutulunca kalkıyor, önden gelen
+  vuruşu kesiyor, tam zamanında kaldırılırsa tamamen karşılıyor.
+- **Yanma ve zehir**: vuruştan sonra süreyle işleyen, zırhı yok sayan ek
+  hasar. Bazı düşmanlar da yakıyor ya da zehirliyor; bazıları dirençli.
 - **İksirler**: tapınakta dinlenince doluyor (ölünce ve oyun açılınca da);
   boss öldürmek doldurmuyor. Sayısı ve gücü tapınakta yükseltiliyor.
 - **İki katmanlı kayıt**: kalıcı olan anında yazılıyor, kontrol noktası
@@ -20,8 +26,11 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 - **Düşmanlar**: fark eden, kovalayan, uyarıp vuran, ölen. Vurulmak
   saldırılarını kesmiyor. Üç bölge için 6 tür ve 3 boss verisi; sıradan
   düşman dinlenince geri gelir; boss ölünce bölümü bitirir, dinlenince
-  dönmez, oyun yeniden açılınca döner. Vurulan oyuncu savrulur ve kısa süre
-  dokunulmaz olur.
+  dönmez, oyun yeniden açılınca döner. **İlk kesiliş** büyük ödül ve bir
+  eşya veriyor, sonrakiler küçük bir tekrar ödülü. Vurulan oyuncu savrulur ve
+  kısa süre dokunulmaz olur.
+- **Büyük harita**: kampın sağında üç bölge, 4 tapınak, çukurlar,
+  platformlar, 6 sandık, 24 sıradan düşman ve 3 boss.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -52,7 +61,7 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 | `Space` / `K` | zıpla; havada tekrar basınca çift zıplama |
 | `Shift` / `L` | dash |
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
-| `C` / `U` | menzilli atış (menzilli silah kuşanılıysa) |
+| `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
 | `E` / `↑` | tapınakta dinlen, sandık aç |
 | `I` / `Tab` | envanter (tapınakta: dükkân ve yükseltme de) |
@@ -62,17 +71,22 @@ kuşan-çıkar, `S` sat (yalnızca tapınakta, alış fiyatının yarısına), `
 kapat. Tapınağın alanındayken `←` `→` ile **Dükkân** (satın al) ve **Tapınak**
 (stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor.
 
-Arenada:
-- **Solda iki 1. bölge düşmanı:** Kemik Asker ve Mağara Sıçanı. Ölürler,
-  dinlenince geri gelirler.
-- **Sağda, dikenlerin önünde 1. bölge boss'u:** Mahzen Bekçisi. Savrulmaz;
-  turuncu pençe çıkınca kaç, vuruştan sonra vur. Ölünce 1. bölümü bitirir;
-  dinlenince dönmez, oyunu yeniden açınca döner.
-- İki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı). Ölmüyorlar ama
-  canları bitince ruh ve altın veriyorlar.
-- Biri yerde, biri yüksek platformda iki sandık; sağ uçta diken.
+Harita soldan sağa:
+- **Kamp:** başlangıç tapınağı ve dükkânı, iki kukla (sağdaki zırhsız,
+  soldaki platformdaki zırhlı; ölmüyorlar ama canları bitince ruh ve altın
+  veriyorlar, yanma ve zehir onlarda da işliyor), iki sandık, diken.
+- **1. Unutulmuş Mahzen:** Kemik Asker ve Mağara Sıçanı (zehirli), ortada
+  yalnızca dinlenilen bir tapınak, sonda **Mahzen Bekçisi**.
+- **2. Batık Kale:** girişte tapınak ve dükkân, Paslı Şövalye ve Batık Ruh,
+  yüksekte efsanevi Fırtına Yayı'nın sandığı, sonda **Boğulmuş Kral**.
+- **3. Kül Tapınağı:** girişte tapınak ve dükkân, Kül Muhafızı ve Alev Cini
+  (yakıcı), yüksekte efsanevi Ejder Dişi'nin sandığı, sonda **Kül Lordu**.
 
-Haritadan düşersen başlangıç noktasına geri doğarsın.
+Boss'lar savrulmaz; turuncu pençe çıkınca kaç (ya da kalkanı kaldır), vuruştan
+sonra vur. Bölüm sonu boss'u ölünce bölüm tamamlanır; dinlenince dönmez,
+oyunu yeniden açınca döner.
+
+Çukura düşersen canının %10'unu kaybedip son sağlam zemine dönersin.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 
@@ -84,7 +98,7 @@ açılınca doluyorlar.
 
 | Dosya | Ne zaman yazılır | İçinde |
 |---|---|---|
-| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, bölüm |
+| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, boss'ların ilk kesilişi, bölüm |
 | `checkpoint.json` | tapınakta dinlenince | son tapınak |
 
 Sıfırdan başlamak için o klasörü sil. Testler gerçek kayda dokunmuyor,
@@ -100,20 +114,27 @@ test.cmd
 için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
 koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
 
-- **`tests/smoke_test.tscn`** (57 kontrol): hareket, kombo, isabet, savrulma,
-  düşüp geri doğma; **girdi kuyruğunun** pencereden önce basılan saldırıyı
+- **`tests/smoke_test.tscn`** (58 kontrol): hareket, kombo, isabet, savrulma,
+  çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek,
   gerçek tapınakta `E` ile dinlenip can ve iksirin dolması.
-- **`tests/enemy_test.tscn`** (30 kontrol): fark etme, kovalama, uyarı
+- **`tests/enemy_test.tscn`** (46 kontrol): fark etme, kovalama, uyarı
   süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
   dokunulmazlığı, **vuruşun düşmanın saldırısını kesmemesi**, boss'un
   savrulmaması, ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri
   gelmemesi, boss'un dinlenince dönmeyip açılışta dönmesi, ölümünün iksir
   doldurmaması, uçurum kenarında
-  durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**.
-- **`tests/rpg_test.tscn`** (131 kontrol): **envanter menüsü** (kuşanma,
+  durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**; **boss'un ilk
+  ve tekrar ödülü**; düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
+  **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
+  arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
+- **`tests/rpg_test.tscn`** (150 kontrol): **eşya kataloğu** (her yuvada
+  seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
+  eşyanın elde edilebilmesi), **harita** (çukurlar ve basamaklar geçilebilir),
+  yan elde kalkan ya da menzilli, zırh yuvası, eski kaydın yüklenmesi, ilk
+  açılışta Demir Kılıç, **envanter menüsü** (kuşanma,
   silahın çıkarılmaması, satış kuralları, tapınak sekmeleri), **iksirler ve
   bölümler** (dinlenme, ölüm ve açılışın doldurması, boss'un doldurmaması), satış,
   menzilli yuva, menzilli silahların kılıca göre gücü, **bölge dengesi** (her düşmanın
@@ -178,10 +199,18 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
-218 kontrolü geçiyor.
+254 kontrolü geçiyor.
 
-Henüz olmayanlar: **oda geçişleri** (2. ve 3. bölgenin düşmanları veri olarak
-hazır ama yerleştirilecek oda yok; bu yüzden arenada yalnızca 1. bölüm
-tamamlanabiliyor), boss'a özel saldırı desenleri, menzilli düşmanlar.
+Henüz olmayanlar: **oda geçişleri** (üç bölge tek, uzun bir sahnede),
+boss'a özel saldırı desenleri, menzilli düşmanlar, kalkan için ayrı bir
+animasyon (şimdilik kolda bir dikdörtgen).
 Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
 [docs/dusmanlar.md](docs/dusmanlar.md) sonunda.
+
+## Veri üreticileri
+
+Eşyalar, düşmanlar ve harita tablo halinde `tools/` altındaki Python
+betiklerinde: `python tools/gen_items.py .` gibi, proje kökünü vererek
+çalıştırılıyor ve `.tres` / `.tscn` dosyalarını baştan yazıyor. Üretilen
+dosyaları editörde elle düzenlemek de serbest; ama betiği yeniden
+çalıştırmak elle yapılanı ezer.

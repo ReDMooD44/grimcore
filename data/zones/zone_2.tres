@@ -20,4 +20,4 @@ boss = ExtResource("4_z2_bogulmus_kral")
 enemy_count = 30
 chest_gold = 300
 souls_target = 2000
-gold_target = 1200
+gold_target = 2000

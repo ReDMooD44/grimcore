@@ -6,8 +6,9 @@ dengesi için: [denge.md](denge.md).
 ## Tek sahne, farklı veri
 
 Bütün düşmanlar `scenes/enemies/enemy.tscn`. Bir Kemik Asker ile bir Kül Lordu
-arasındaki fark yalnızca `EnemyData`: can, zırh, saldırı, uyarı süresi, hız,
-algı mesafesi, sersemleme, renk, boy, ödül. Yeni bir tür eklemek bir `.tres`
+arasındaki fark yalnızca `EnemyData`: can, zırh, saldırı (yanma ve zehir
+dahil), uyarı süresi, hız, algı mesafesi, savrulma, yanma ve zehir direnci,
+renk, boy, ödül. Yeni bir tür eklemek bir `.tres`
 yazmak demek; kod değişmiyor.
 
 Bir düşmanı odaya koymak için sahneyi yerleştir, `data` ve `spawn_id` ver:
@@ -61,6 +62,32 @@ belli oldu ki bu, düşmanı kombo içinde kilitleyip hiç karşılık görmeden
 - **Boss'lar** (`knockback_scale = 0`) hiç savrulmuyor. Onlara karşı oyun,
   uyarıyı okuyup kaçmak ve toparlanma anında vurmak.
 
+### Yanma, zehir ve dirençler
+
+Saldırının `AttackData`'sında `burn` ve `poison` var: vuruşun düşen hasarının
+o oranı kadar ek hasar süreyle işler (`StatusEffects` düğümü, oyuncuda da
+düşmanda da aynı).
+
+| Tür | Saldırısı | Direnci |
+|---|---|---|
+| Mağara Sıçanı | %50 zehir | |
+| Batık Ruh | %30 zehir | zehre bağışık |
+| Boğulmuş Kral | | zehir %50 |
+| Kül Muhafızı | | yanma %50 |
+| Alev Cini | %35 yanma | yanmaya bağışık |
+| Kül Lordu | %25 yanma | yanma %75 |
+
+Zehirli düşmanlar zehir direnci, yakıcılar yanma direnci taşıyan eşyaları
+anlamlı kılıyor; dirençli düşmanlar da oyuncunun yakan ya da zehirleyen
+silahını her yerde aynı işi görmekten çıkarıyor.
+
+### Kalkan
+
+Yan elde kalkan varken oyuncu atış tuşunu basılı tutup kalkanı kaldırabiliyor.
+Düşman vuruşu kalkanla karşılanınca oyuncu sersemlemiyor; vuruş önden
+gelmeli. `DamagePacket.source` vuranı taşıyor, `Player` yönü ona bakarak
+hesaplıyor. Tuzaklar (diken) bloklanmıyor: kaynakları yok.
+
 ### Neden zamanlama AnimationPlayer'da değil
 
 Oyuncunun saldırı zamanlaması AnimationPlayer'dan geliyor. Düşmanınki üç
@@ -99,13 +126,23 @@ Bölüm sonu boss'u (`completes_chapter`) ölünce bölüm tamamlanıyor ve bu
 Defter'e anında yazılıyor; boss yeniden doğup yeniden kesilse de bölüm geri
 gitmiyor. Boss ölümü **iksir doldurmuyor**; iksirler tapınakta doluyor.
 
-Boss'un ödülü (ruh, altın) her kesilişte yeniden veriliyor. Oyunu kapatıp
-açıp boss'u tekrar kesmek bu yüzden bir gelir kaynağı; şimdilik bilerek
-açık bırakıldı.
+Boss'un **ilk kesilişi** büyük ödülü (ruh, altın) ve bir eşyayı
+(`first_kill_item`) veriyor; bu Defter'e `boss/<spawn_id>` bayrağıyla yazılıyor.
+Oyun yeniden açılıp boss yeniden kesilince yalnızca küçük tekrar ödülü
+(`repeat_souls`, `repeat_gold`) geliyor: bölgenin sıradan düşmanlarının
+ortalama ruhunun 3, altınının 5 katı. Kapat-aç-kes döngüsü artık bir gelir
+kaynağı değil.
 
 Düşman `_ready`'sinde kendi kaydına bakıyor; ölmüşse durum makinesini hiç
-başlatmadan siliniyor. Ödülü (ruh, altın) `DefeatReward` düğümü veriyor;
-düşmanın kendisi GameState'e ödül yazmıyor.
+başlatmadan siliniyor. Ödülü `DefeatReward` düğümü `GameState.reward_defeat`
+üzerinden veriyor; ilk kesiliş mi tekrar mı, oraya GameState karar veriyor.
+
+## Haritadaki yerleşim
+
+Arenada 24 sıradan düşman ve 3 boss var: her bölgede 8 sıradan düşman (iki
+türden dörder), bölge sonunda boss. Bazı düşmanlar platformların üstünde;
+kenar ışını onları orada tutuyor. Yerleşim `tools/gen_map.py` tablosunda,
+`spawn_id`'ler adlarından türetiliyor (`arena/z2_batik_ruh3`).
 
 ## Bilinen eksikler
 

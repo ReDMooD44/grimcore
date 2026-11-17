@@ -3,17 +3,17 @@
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
 
-[sub_resource type="Resource" id="StatModifier_damage"]
+[sub_resource type="Resource" id="StatModifier_0_damage"]
 script = ExtResource("2_mod")
 stat = "damage"
 value = 0.75
 
-[sub_resource type="Resource" id="StatModifier_armor_pen"]
+[sub_resource type="Resource" id="StatModifier_1_armor_pen"]
 script = ExtResource("2_mod")
 stat = "armor_pen"
 value = 0.25
 
-[sub_resource type="Resource" id="StatModifier_attack_speed"]
+[sub_resource type="Resource" id="StatModifier_2_attack_speed"]
 script = ExtResource("2_mod")
 stat = "attack_speed"
 value = -0.1
@@ -23,6 +23,7 @@ script = ExtResource("1_item")
 id = &"kemikkiran"
 display_name = "Kemikkıran"
 slot = 0
+rarity = 3
 price = 950
-modifiers = Array[StatModifier]([SubResource("StatModifier_damage"), SubResource("StatModifier_armor_pen"), SubResource("StatModifier_attack_speed")])
-description = "Ağır: hasar +0.75, zırh delme +%25, ama saldırı hızı -%10. Vuruşlar yavaşlar, kombo penceresi genişler. Zırhlı düşmanda açık ara en güçlü kılıç."
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_damage"), SubResource("StatModifier_1_armor_pen"), SubResource("StatModifier_2_attack_speed")])
+description = "Ağır ve yavaş, ama zırhı ezip geçer. Zırhlı düşmanlarda en güçlü kılıç."

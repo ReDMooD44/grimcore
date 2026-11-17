@@ -48,6 +48,11 @@ func _on_body_entered(node: Node2D) -> void:
 	if body == null:
 		return
 
+	# Oyuncu kendi işini biliyor: biraz can kaybedip son sağlam zemine döner.
+	if body.has_method(&"fell_out"):
+		body.call(&"fell_out")
+		return
+
 	var id := body.get_instance_id()
 	if not _home.has(id):
 		push_warning("RespawnZone: '%s' için başlangıç yeri yok." % body.name)

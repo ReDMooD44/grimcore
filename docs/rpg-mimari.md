@@ -10,10 +10,13 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
    son tapınakta doğulur, can ve iksirler dolar, geçici düşmanlar yeniden
    doğar.
    **Tapınakta dinlenmek** canı ve iksirleri doldurur, kontrol noktasını yazar.
-   Boss öldürmek iksir doldurmaz.
+   Boss öldürmek iksir doldurmaz. Çukura düşmek canın %10'una mal olur ve
+   son sağlam zemine döndürür.
 2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınak dükkânında
    eşya alır.
-3. **Eşyalar değiştirici taşır.** 1 silah + 2 aksesuar + 1 menzilli yuvası.
+3. **Eşyalar değiştirici taşır.** 1 silah + 1 zırh + 2 aksesuar + 1 yan el
+   (menzilli silah **ya da** kalkan). Beş nadirlik var (sıradan, nadir, özel,
+   epik, efsanevi); efsaneviler satılmaz, sandıktan ve boss'tan çıkar.
    Aynı stat düz toplanır (%5 + %5 = %10), her statın bir sert tavanı var.
    Silah çıkarılamaz, yalnızca değiştirilir. Fazla eşyalar tapınakta alış
    fiyatının yarısına satılır; kuşanılmış son kopya satılmaz.
@@ -22,7 +25,9 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
    almaz.
 5. **Oyunu kapatıp açmak kabul edilmiş bir kaçış yolu.** Ceza yok; son
    tapınakta doğulur. Açılış dinlenmekle aynı sonucu verir (can, iksir,
-   geçici düşmanlar), üstüne **yenilen boss'lar da geri doğar**.
+   geçici düşmanlar), üstüne **yenilen boss'lar da geri doğar**. Ama büyük
+   ödülleri ve eşyaları yalnızca ilk kesilişte; sonrası küçük bir tekrar
+   ödülü. İlk kesiliş Defter'e bir bayrakla yazılıyor.
 6. **Saldırı hızı bütün vuruşu hızlandırır.** Daralan kombo penceresini
    kaçırmamak için 0.2 saniyelik girdi kuyruğu var.
 
@@ -42,7 +47,7 @@ ayrılıyor:
 | Ruh, altın | Defter |
 | Stat seviyeleri | Defter |
 | Envanter, kuşanılanlar | Defter |
-| Açılan sandık, toplanan eşya, kesilen boss | Defter (`flags`) |
+| Açılan sandık, toplanan eşya, boss'un ilk kesilişi (`boss/…`) | Defter (`flags`) |
 | Bölüm | Defter |
 | Kalan iksir | Oturum — dinlenince, ölünce ve açılışta dolar |
 | Bu açılışta yenilen boss'lar | GameState — yalnızca oyun yeniden açılınca silinir |
@@ -111,7 +116,8 @@ regresyon testi.
     "souls": 700, "gold": 350,
     "stat_levels": { "max_health": 2 },
     "inventory": { "kan_yuzugu": 1 },
-    "equipped": { "weapon": "", "accessory_1": "kan_yuzugu", "accessory_2": "" },
+    "equipped": { "weapon": "demir_kilic", "armor": "", "accessory_1": "kan_yuzugu",
+                  "accessory_2": "", "ranged": "tahta_kalkan" },
     "flags": ["arena/chest_floor"]
   }
 }
@@ -120,6 +126,13 @@ regresyon testi.
 - **Neden JSON, `ResourceSaver` değil:** `.tres` kayıt dosyası betik taşıyabilir
   ve yüklenince çalıştırır. Ayrıca sınıf adı ya da betik yolu değişince kayıt
   kırılır.
+- **Yan elin anahtarı hâlâ `"ranged"`:** önceden yalnızca menzilli silah
+  giriyordu. Kalkan gelince ad değiştirilmedi, eski kayıtlar bozulmasın diye
+  (kodda `Ledger.SLOT_OFFHAND`). Zırh yuvası olmayan eski kayıt boş zırhla
+  yükleniyor.
+- **İlk açılışta Demir Kılıç:** kayıt hiç yoksa `load_game` başlangıç
+  kılıcını verip kuşandırıyor. `new_game` vermiyor; testler çıplak elle
+  başlıyor.
 - **Eşyalar id ile, yol ile değil:** `.tres` dosyasını taşımak kaydı bozmaz.
   Yayınlandıktan sonra **id'yi değiştirmek** bozar.
 - **JSON tam sayıları ondalığa çeviriyor:** `from_dict` her alanı açıkça
@@ -157,6 +170,14 @@ vuruşa taşınıyor; yoksa %6 ile 18 hasar her seferinde 1.08 değil 1 verirdi.
 
 **Ölüm cezası**: `floor(ruh × 0.30)`.
 
+**Oyuncuya gelen vuruş**: önce zırh (aynı formül, delme yok), sonra kalkan
+(önden ve kalkık ise `× (1 − blok)`, ilk anlarda 0), en son yanma ve zehir
+(kalan hasar × oran × (1 − direnç)).
+
+**Yanma ve zehir** (`StatusEffects`): `düşen × oran` kadar hasar havuza
+eklenir, süre yenilenir (yanma 2 sn, zehir 5 sn), havuz 0.5 sn'lik tiklere
+eşit bölünür. Zırhı yok sayar, dokunulmazlığı delip geçer, sersemletmez.
+
 ### Statlar
 
 | Stat | Taban | Tavan | Tapınakta |
@@ -168,6 +189,10 @@ vuruşa taşınıyor; yoksa %6 ile 18 hasar her seferinde 1.08 değil 1 verirdi.
 | Can çalma | %0 | %25 | — |
 | Zırh delme | %0 | %60 | — |
 | Saldırı hızı | +%0 | +%50 | — |
+| Zırh | 0 | 200 | — |
+| Yakma, Zehirleme | %0 | %100 | — |
+| Yanma ve zehir direnci | %0 | %75 | — |
+| Ruh kazancı | %0 | %50 | — |
 
 Tapınak tabloları, fiyatlar ve eşyalar: [denge.md](denge.md). Yükseltme
 sınırı (`StatDef.level_costs`) ile statın tavanı ayrı: tapınak hiçbir statı

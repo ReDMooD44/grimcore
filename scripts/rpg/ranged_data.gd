@@ -33,7 +33,16 @@ func damage_per_second() -> float:
 	return attack.damage * count / cooldown
 
 
+## Yanma ve zehir dahil, hepsi isabet ederse saniyedeki taban hasar.
+func effective_damage_per_second() -> float:
+	return damage_per_second() * (1.0 + attack.burn + attack.poison)
+
+
 func summary() -> String:
 	var hits := "%d hasar" % attack.damage if count == 1 else "%d × %d hasar" % [count, attack.damage]
 	var extra := ", %d düşmanı deler" % (pierce + 1) if pierce > 0 else ""
+	if attack.burn > 0.0:
+		extra += ", %%%d yanma" % roundi(attack.burn * 100.0)
+	if attack.poison > 0.0:
+		extra += ", %%%d zehir" % roundi(attack.poison * 100.0)
 	return "%s%s, %.2f sn'de bir, %d piksel menzil" % [hits, extra, cooldown, roundi(max_range)]

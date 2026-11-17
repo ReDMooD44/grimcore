@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
 
-[sub_resource type="Resource" id="StatModifier_attack_speed"]
+[sub_resource type="Resource" id="StatModifier_0_attack_speed"]
 script = ExtResource("2_mod")
 stat = "attack_speed"
 value = 0.2
@@ -13,6 +13,7 @@ script = ExtResource("1_item")
 id = &"ruzgar_yuzugu"
 display_name = "Rüzgar Yüzüğü"
 slot = 1
+rarity = 1
 price = 420
-modifiers = Array[StatModifier]([SubResource("StatModifier_attack_speed")])
-description = "Bütün vuruş %20 hızlanır, kombo penceresi de onunla daralır. Ham hasar artışı en yüksek aksesuar; bedeli ritmi tutturmanın zorlaşması."
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_attack_speed")])
+description = "Saldırı hızı +%20. Kombo penceresi de aynı oranda daralır."

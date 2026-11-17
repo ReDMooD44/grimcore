@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
 
-[sub_resource type="Resource" id="StatModifier_lifesteal"]
+[sub_resource type="Resource" id="StatModifier_0_lifesteal"]
 script = ExtResource("2_mod")
 stat = "lifesteal"
 value = 0.08
@@ -13,6 +13,7 @@ script = ExtResource("1_item")
 id = &"vampir_yuzugu"
 display_name = "Vampir Yüzüğü"
 slot = 1
+rarity = 1
 price = 340
-modifiers = Array[StatModifier]([SubResource("StatModifier_lifesteal")])
-description = "Her vuruşta düşmanın kaybettiği canın %8'i sana geçer. Kan Yüzüğü'nün olgun hali: iki tanesi %16 eder, tavan %25."
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_lifesteal")])
+description = "Kan Yüzüğü'nün açgözlü kardeşi: can çalma +%8. İki tanesi %16."

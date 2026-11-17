@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="3_ranged"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_attack"]
+
+[sub_resource type="Resource" id="StatModifier_0_crit_chance"]
+script = ExtResource("2_mod")
+stat = "crit_chance"
+value = 0.06
+
+[sub_resource type="Resource" id="StatModifier_1_lifesteal"]
+script = ExtResource("2_mod")
+stat = "lifesteal"
+value = 0.04
+
+[sub_resource type="Resource" id="AttackData_shot"]
+script = ExtResource("4_attack")
+animation = &""
+damage = 7
+hit_stop = 0.0
+knockback = Vector2(90, -30)
+burn = 0.0
+poison = 0.0
+lunge_speed = 0.0
+gravity_scale = 1.0
+hitbox_offset = Vector2(0, 0)
+hitbox_size = Vector2(18, 3)
+
+[sub_resource type="Resource" id="RangedData_shot"]
+script = ExtResource("3_ranged")
+attack = SubResource("AttackData_shot")
+projectile_speed = 1100.0
+cooldown = 0.6
+max_range = 600.0
+pierce = 1
+count = 3
+spread_degrees = 8.0
+color = Color(0.6, 0.85, 1.0, 1)
+size = Vector2(18, 3)
+
+[resource]
+script = ExtResource("1_item")
+id = &"firtina_yayi"
+display_name = "Fırtına Yayı"
+slot = 2
+rarity = 4
+price = 1500
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_crit_chance"), SubResource("StatModifier_1_lifesteal")])
+ranged = SubResource("RangedData_shot")
+description = "Batık Kale'de, yüksek bir sandıkta. Üç delen ok birden."

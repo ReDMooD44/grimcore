@@ -1,22 +1,30 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="ItemData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
-[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="2_ranged"]
-[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="3_ranged"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_attack"]
+
+[sub_resource type="Resource" id="StatModifier_0_armor_pen"]
+script = ExtResource("2_mod")
+stat = "armor_pen"
+value = 0.15
 
 [sub_resource type="Resource" id="AttackData_shot"]
-script = ExtResource("3_attack")
+script = ExtResource("4_attack")
 animation = &""
 damage = 32
 hit_stop = 0.0
 knockback = Vector2(260, -80)
+burn = 0.0
+poison = 0.0
 lunge_speed = 0.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(0, 0)
 hitbox_size = Vector2(22, 5)
 
 [sub_resource type="Resource" id="RangedData_shot"]
-script = ExtResource("2_ranged")
+script = ExtResource("3_ranged")
 attack = SubResource("AttackData_shot")
 projectile_speed = 1400.0
 cooldown = 1.1
@@ -32,7 +40,8 @@ script = ExtResource("1_item")
 id = &"agir_arbalet"
 display_name = "Ağır Arbalet"
 slot = 2
+rarity = 2
 price = 620
-modifiers = Array[StatModifier]([])
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_armor_pen")])
 ranged = SubResource("RangedData_shot")
-description = "Yavaş doldurulur ama sert vurur ve cıvata ilk düşmanı delip arkadakine de gider."
+description = "Yavaş doldurulur ama sert vurur; cıvata ilk düşmanı delip arkadakine de gider. Kuşanılıyken zırh delme +%15."

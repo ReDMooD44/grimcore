@@ -13,6 +13,8 @@ lunge_speed = 120.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(54, -40)
 hitbox_size = Vector2(80, 60)
+burn = 0.0
+poison = 0.0
 
 [resource]
 script = ExtResource("1_enemy")
@@ -27,9 +29,14 @@ move_speed = 70.0
 aggro_range = 320.0
 attack_range = 80.0
 knockback_scale = 0.0
+burn_resist = 0.0
+poison_resist = 0.0
 color = Color(0.5, 0.55, 0.65, 1)
 body_scale = 1.8
 is_boss = true
 completes_chapter = 1
 souls = 400
-gold = 250
+gold = 500
+first_kill_item = &"bekcinin_kalkani"
+repeat_souls = 38
+repeat_gold = 42

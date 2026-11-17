@@ -18,9 +18,15 @@ extends Resource
 const SLOT_WEAPON := &"weapon"
 const SLOT_ACCESSORY_1 := &"accessory_1"
 const SLOT_ACCESSORY_2 := &"accessory_2"
-const SLOT_RANGED := &"ranged"
-## Boş yuva aranırken bu sıra kullanılır.
-const SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ACCESSORY_1, SLOT_ACCESSORY_2, SLOT_RANGED]
+## Yan el: menzilli silah YA DA kalkan. Kayıttaki adı eskiden yalnızca
+## menzilli silah girdiği için "ranged"; eski kayıtlar bozulmasın diye
+## değiştirilmedi.
+const SLOT_OFFHAND := &"ranged"
+const SLOT_RANGED := SLOT_OFFHAND
+const SLOT_ARMOR := &"armor"
+## Boş yuva aranırken bu sıra kullanılır. Yeni yuva eklemek eski kayıtları
+## bozmaz: kayıtta olmayan yuva boş okunur.
+const SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ARMOR, SLOT_ACCESSORY_1, SLOT_ACCESSORY_2, SLOT_OFFHAND]
 const ACCESSORY_SLOTS: Array[StringName] = [SLOT_ACCESSORY_1, SLOT_ACCESSORY_2]
 
 var souls: int = 0

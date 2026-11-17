@@ -13,6 +13,8 @@ lunge_speed = 140.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(60, -44)
 hitbox_size = Vector2(90, 64)
+burn = 0.0
+poison = 0.0
 
 [resource]
 script = ExtResource("1_enemy")
@@ -27,9 +29,14 @@ move_speed = 80.0
 aggro_range = 340.0
 attack_range = 90.0
 knockback_scale = 0.0
+burn_resist = 0.0
+poison_resist = 0.5
 color = Color(0.3, 0.5, 0.55, 1)
 body_scale = 2.0
 is_boss = true
 completes_chapter = 2
 souls = 1000
-gold = 500
+gold = 1000
+first_kill_item = &"bogulmus_tac"
+repeat_souls = 105
+repeat_gold = 112

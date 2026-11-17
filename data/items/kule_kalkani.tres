@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/shield_data.gd" id="5_shield"]
+
+[sub_resource type="Resource" id="StatModifier_0_armor"]
+script = ExtResource("2_mod")
+stat = "armor"
+value = 20.0
+
+[sub_resource type="Resource" id="ShieldData_guard"]
+script = ExtResource("5_shield")
+block_reduction = 0.9
+perfect_window = 0.1
+guard_speed = 0.2
+knockback_scale = 0.2
+color = Color(0.42, 0.45, 0.5, 1)
+
+[resource]
+script = ExtResource("1_item")
+id = &"kule_kalkani"
+display_name = "Kule Kalkanı"
+slot = 3
+rarity = 2
+price = 640
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_armor")])
+shield = SubResource("ShieldData_guard")
+description = "Neredeyse her şeyi durdurur, ama arkasında ancak sürünürsün."

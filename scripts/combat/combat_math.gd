@@ -22,11 +22,15 @@ static func make_packet(attack: AttackData, stats: PlayerStats, direction: int,
 	packet.direction = direction
 	packet.knockback = Vector2(attack.knockback.x * direction, attack.knockback.y)
 	packet.hit_stop = attack.hit_stop
+	packet.burn = attack.burn
+	packet.poison = attack.poison
 
 	var raw := float(attack.damage)
 	if stats != null:
 		raw *= stats.value(StatId.DAMAGE)
 		packet.armor_pen = stats.value(StatId.ARMOR_PEN)
+		packet.burn += stats.value(StatId.BURN_ON_HIT)
+		packet.poison += stats.value(StatId.POISON_ON_HIT)
 		packet.is_crit = roll_crit(stats.value(StatId.CRIT_CHANCE), rng)
 		if packet.is_crit:
 			raw *= stats.value(StatId.CRIT_MULTIPLIER)

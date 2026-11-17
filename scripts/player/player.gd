@@ -77,6 +77,11 @@ extends CharacterBody2D
 @export_range(0.0, 0.3, 0.01) var shoot_buffer_time: float = 0.12
 @export_range(0.0, 0.3, 0.01) var heal_buffer_time: float = 0.12
 
+@export_group("Düşme")
+## Çukura düşünce kaybedilen can (maksimum canın oranı). Ardından son
+## sağlam zemine geri konulur.
+@export_range(0.0, 1.0, 0.05) var fall_damage: float = 0.1
+
 ## Klavyeden okunup kuyruğa itilen eylemler.
 const QUEUED_ACTIONS: Array[StringName] = [&"jump", &"attack", &"dash", &"shoot", &"heal"]
 const PROJECTILE_SCENE: PackedScene = preload("res://scenes/combat/projectile.tscn")
@@ -105,12 +110,29 @@ var _anim_speed: float = 1.0
 var _hurt_tween: Tween = null
 var _invulnerable: float = 0.0
 var _shoot_cd: float = 0.0
+## Kalkan kalkıkken kalkış anından bu yana geçen süre; inikken -1.
+var _guard_time: float = -1.0
+var _shield_visual: Polygon2D = null
+## Son sağlam zemin: çukura düşünce buraya dönülür.
+var _safe_position: Vector2 = Vector2.ZERO
+var _grounded_time: float = 0.0
+
+## Yanma ve zehir. Tikler dokunulmazlığı delip geçer ve sersemletmez.
+var status: StatusEffects = null
+
+## Bir vuruş kalkanla karşılandı. perfect: tam zamanında, hasarsız.
+signal blocked(perfect: bool)
 
 
 func _ready() -> void:
 	air_jumps_left = max_air_jumps
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_taken.connect(_on_hurt)
+	status = StatusEffects.new()
+	status.name = &"StatusEffects"
+	add_child(status)
+	status.ticked.connect(_on_status_tick)
+	_build_shield_visual()
 
 	var queue := state_machine.input_queue
 	queue.set_window(&"attack", attack_buffer_time)
@@ -125,6 +147,7 @@ func _ready() -> void:
 	# Bekleyen bir doğma noktası varsa (oyun yüklendi, dinlenildi, ölündü)
 	# oraya yerleş.
 	GameState.place_player(self)
+	_safe_position = global_position
 
 
 func _physics_process(delta: float) -> void:
@@ -142,12 +165,20 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		air_jumps_left = max_air_jumps
 		_coyote = coyote_time
+		_grounded_time += delta
+		# Kısa bir süre yerde durduysak burası sağlam zemin.
+		if _grounded_time >= 0.25:
+			_safe_position = global_position
+	else:
+		_grounded_time = 0.0
 
 
 func _tick_timers(delta: float) -> void:
 	_coyote = maxf(_coyote - delta, 0.0)
 	_dash_cd = maxf(_dash_cd - delta, 0.0)
 	_shoot_cd = maxf(_shoot_cd - delta, 0.0)
+	if _guard_time >= 0.0:
+		_guard_time += delta
 
 	if _hit_stop > 0.0:
 		_hit_stop = maxf(_hit_stop - delta, 0.0)
@@ -194,10 +225,45 @@ func start_dash_cooldown() -> void:
 	_dash_cd = dash_cooldown
 
 
-## Kuşanılmış menzilli silahın ayarları; yoksa null.
+## Kuşanılmış menzilli silahın ayarları; yan elde kalkan varsa ya da boşsa null.
 func ranged_weapon() -> RangedData:
-	var item := GameState.equipped_in(Ledger.SLOT_RANGED)
+	var item := GameState.equipped_in(Ledger.SLOT_OFFHAND)
 	return item.ranged if item != null else null
+
+
+## Kuşanılmış kalkanın ayarları; yan elde menzilli silah varsa ya da boşsa null.
+func shield() -> ShieldData:
+	var item := GameState.equipped_in(Ledger.SLOT_OFFHAND)
+	return item.shield if item != null else null
+
+
+func is_guarding() -> bool:
+	return _guard_time >= 0.0
+
+
+func raise_shield() -> void:
+	_guard_time = 0.0
+	var data := shield()
+	if data != null:
+		_shield_visual.color = data.color
+	_shield_visual.visible = true
+
+
+func lower_shield() -> void:
+	_guard_time = -1.0
+	_shield_visual.visible = false
+
+
+## Bu vuruşu kalkan karşılar mı? Kalkan kalkık, vuran bir düşman (tuzak
+## değil) ve önümüzde.
+func _blocks(packet: DamagePacket) -> bool:
+	if not is_guarding() or shield() == null:
+		return false
+	var source := packet.source as Node2D
+	if source == null:
+		return false
+	var side := signf(source.global_position.x - global_position.x)
+	return side == 0.0 or int(side) == facing
 
 
 func can_shoot() -> bool:
@@ -318,11 +384,29 @@ func _on_projectile_hit(packet: DamagePacket, _target: Node) -> void:
 	GameState.apply_lifesteal(packet.dealt)
 
 
+## Gelen vuruş: önce zırh, sonra kalkan, en son yanma ve zehir.
 func _on_hurt(packet: DamagePacket) -> void:
 	if _invulnerable > 0.0:
 		packet.dealt = 0
 		return
-	packet.dealt = GameState.damage_player(packet.amount)
+	var amount := CombatMath.mitigate(packet.amount, GameState.stats.value(StatId.ARMOR), 0.0)
+	var guarded := _blocks(packet)
+	var perfect := false
+	if guarded:
+		var data := shield()
+		perfect = _guard_time <= data.perfect_window
+		amount = 0 if perfect else roundi(amount * (1.0 - data.block_reduction))
+	packet.dealt = GameState.damage_player(amount) if amount > 0 else 0
+	if GameState.health() <= 0:
+		return
+	_apply_status(packet, float(amount))
+
+	if guarded:
+		# Bloklanan vuruş sersemletmez; yalnızca biraz geri iter.
+		velocity.x = packet.knockback.x * shield().knockback_scale
+		_flash_block(perfect)
+		blocked.emit(perfect)
+		return
 	if packet.dealt <= 0:
 		return
 	_invulnerable = invulnerable_time
@@ -331,6 +415,56 @@ func _on_hurt(packet: DamagePacket) -> void:
 	# yüklenecek, savrulmanın anlamı yok.
 	if GameState.health() > 0:
 		state_machine.transition_to(&"Hurt", {"knockback": packet.knockback})
+
+
+## Vuruşun yanma ve zehri, oyuncunun dirençleri kadar azaltılmış.
+func _apply_status(packet: DamagePacket, dealt: float) -> void:
+	if dealt <= 0.0:
+		return
+	var stats := GameState.stats
+	status.apply(StatusEffects.Kind.BURN,
+		dealt * packet.burn * (1.0 - stats.value(StatId.BURN_RESIST)))
+	status.apply(StatusEffects.Kind.POISON,
+		dealt * packet.poison * (1.0 - stats.value(StatId.POISON_RESIST)))
+
+
+## Yanma ve zehir tiki: dokunulmazlığı yok sayar, sersemletmez.
+func _on_status_tick(kind: StatusEffects.Kind, amount: int) -> void:
+	GameState.damage_player(amount)
+	if _hurt_tween != null and _hurt_tween.is_running():
+		return
+	visual.modulate = StatusEffects.COLORS[kind]
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(visual, ^"modulate", Color.WHITE, 0.15)
+
+
+## Çukura düştük (RespawnZone çağırır): biraz can kaybedip son sağlam
+## zemine dönülür. Can biterse ölüm akışı başlar.
+func fell_out() -> void:
+	velocity = Vector2.ZERO
+	GameState.damage_player(ceili(GameState.max_health() * fall_damage))
+	if GameState.health() <= 0:
+		return
+	global_position = _safe_position
+	_invulnerable = invulnerable_time
+	state_machine.transition_to(&"Fall")
+	var camera := get_node_or_null(^"Camera2D") as Camera2D
+	if camera != null:
+		camera.reset_smoothing()
+
+
+func _flash_block(perfect: bool) -> void:
+	_shield_visual.modulate = Color(4.0, 4.0, 4.0, 1.0) if perfect else Color(2.0, 2.0, 2.0, 1.0)
+	create_tween().tween_property(_shield_visual, ^"modulate", Color.WHITE, 0.18)
+
+
+func _build_shield_visual() -> void:
+	_shield_visual = Polygon2D.new()
+	_shield_visual.name = &"Shield"
+	_shield_visual.polygon = PackedVector2Array([
+		Vector2(12, -44), Vector2(22, -40), Vector2(22, -10), Vector2(12, -4)])
+	_shield_visual.visible = false
+	visual.add_child(_shield_visual)
 
 
 func flash_heal() -> void:

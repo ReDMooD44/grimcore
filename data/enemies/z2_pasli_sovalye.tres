@@ -13,6 +13,8 @@ lunge_speed = 140.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(34, -26)
 hitbox_size = Vector2(52, 38)
+burn = 0.0
+poison = 0.0
 
 [resource]
 script = ExtResource("1_enemy")
@@ -27,9 +29,14 @@ move_speed = 70.0
 aggro_range = 260.0
 attack_range = 64.0
 knockback_scale = 0.6
+burn_resist = 0.0
+poison_resist = 0.0
 color = Color(0.55, 0.38, 0.3, 1)
 body_scale = 1.15
 is_boss = false
 completes_chapter = 0
 souls = 40
-gold = 15
+gold = 25
+first_kill_item = &""
+repeat_souls = 0
+repeat_gold = 0

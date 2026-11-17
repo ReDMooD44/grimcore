@@ -77,5 +77,6 @@ func _physics_process(_delta: float) -> void:
 		_already_hit.append(id)
 		# Kritik zarı her hedef için ayrı atılır.
 		var packet := CombatMath.make_packet(_attack, _stats, _facing, _rng)
+		packet.source = owner
 		hurtbox.take_hit(packet)
 		hit_landed.emit(packet, hurtbox.owner)

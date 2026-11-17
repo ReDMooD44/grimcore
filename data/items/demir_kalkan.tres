@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/shield_data.gd" id="5_shield"]
+
+[sub_resource type="Resource" id="StatModifier_0_armor"]
+script = ExtResource("2_mod")
+stat = "armor"
+value = 10.0
+
+[sub_resource type="Resource" id="ShieldData_guard"]
+script = ExtResource("5_shield")
+block_reduction = 0.7
+perfect_window = 0.12
+guard_speed = 0.35
+knockback_scale = 0.35
+color = Color(0.6, 0.62, 0.68, 1)
+
+[resource]
+script = ExtResource("1_item")
+id = &"demir_kalkan"
+display_name = "Demir Kalkan"
+slot = 3
+rarity = 1
+price = 380
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_armor")])
+shield = SubResource("ShieldData_guard")
+description = "Önden gelen vuruşun %70'i. Takılıyken de 10 zırh verir."

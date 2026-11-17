@@ -55,6 +55,11 @@ func try_common_transitions() -> bool:
 	if not player.attacks.is_empty() and wants_attack():
 		transition_requested.emit(&"Attack", {"combo_index": 0})
 		return true
+	# Yan elde kalkan varsa atış tuşu kalkanı kaldırır (basılı tutulduğu sürece).
+	if player.shield() != null and player.is_on_floor() and input_queue.is_held(&"shoot"):
+		input_queue.consume(&"shoot")
+		transition_requested.emit(&"Block", {})
+		return true
 	if player.can_shoot() and wants_shoot():
 		transition_requested.emit(&"Shoot", {})
 		return true

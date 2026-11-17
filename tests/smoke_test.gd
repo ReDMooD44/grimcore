@@ -328,8 +328,10 @@ func _test_attack_hold() -> void:
 
 func _test_fall_respawn() -> void:
 	_player.velocity = Vector2.ZERO
-	# Zemin 900'de bitiyor; ötesine ışınlayıp boşluğa bırakıyoruz.
-	_player.global_position = Vector2(1200.0, -200.0)
+	var hp_before := GameState.health()
+	var safe: Vector2 = _player._safe_position
+	# Kampın zemini -900'de başlıyor; soluna ışınlayıp boşluğa bırakıyoruz.
+	_player.global_position = Vector2(-1500.0, -200.0)
 	await _step(15)
 	_check("haritanın dışında düşmeye başladı",
 		_player.global_position.y > -200.0 and _player.velocity.y > 0.0,
@@ -337,12 +339,16 @@ func _test_fall_respawn() -> void:
 
 	# Kill zone olmadan bu düşüş hiç bitmiyordu: ne ölüm ne geri dönüş.
 	var back := await _wait_until(func() -> bool:
-		return absf(_player.global_position.x - _spawn.x) < 5.0 \
+		return absf(_player.global_position.x - safe.x) < 5.0 \
 			and _player.global_position.y < 50.0, 400)
-	_check("düşen oyuncu başlangıç noktasına geri doğdu", back,
-		"konum=(%.0f, %.0f), başlangıç=(%.0f, %.0f)" % [
+	_check("düşen oyuncu son sağlam zemine geri döndü", back,
+		"konum=(%.0f, %.0f), sağlam zemin=(%.0f, %.0f)" % [
 			_player.global_position.x, _player.global_position.y,
-			_spawn.x, _spawn.y])
+			safe.x, safe.y])
+	var loss := ceili(GameState.max_health() * _player.fall_damage)
+	_check("düşmek canın %10'una mal oluyor",
+		hp_before - GameState.health() == loss,
+		"can %d -> %d, beklenen kayıp %d" % [hp_before, GameState.health(), loss])
 
 	# İnişten sonra durum bir sonraki karede geçiyor, o yüzden hemen değil.
 	await _wait_until(func() -> bool: return _player.is_on_floor(), 120)

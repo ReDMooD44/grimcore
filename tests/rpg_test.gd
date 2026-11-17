@@ -46,6 +46,7 @@ func _ready() -> void:
 	_test_content_balance()
 	_test_zones()
 	await _test_world_ids()
+	_test_map()
 
 	finish()
 
@@ -249,6 +250,36 @@ func _test_sell_and_ranged_slot() -> void:
 	_check("aksesuar menzilli yuvaya girmiyor",
 		not GameState.equip(&"vampir_yuzugu", Ledger.SLOT_RANGED))
 
+	GameState.collect("test/shield", 0, 0, &"tahta_kalkan")
+	_check("kalkan yan ele giriyor ve menzilli silahın yerini alıyor (ikisi birden olmaz)",
+		GameState.equip(&"tahta_kalkan")
+			and GameState.ledger.equipped_in(Ledger.SLOT_OFFHAND) == &"tahta_kalkan"
+			and GameState.equipped_count(&"av_yayi") == 0)
+	GameState.collect("test/armor", 0, 0, &"deri_yelek")
+	_check("zırh kendi yuvasına giriyor, aksesuar yuvasına girmiyor",
+		not GameState.equip(&"deri_yelek", Ledger.SLOT_ACCESSORY_1)
+			and GameState.equip(&"deri_yelek")
+			and GameState.ledger.equipped_in(Ledger.SLOT_ARMOR) == &"deri_yelek"
+			and GameState.stats.value(StatId.ARMOR) == 15.0)
+	var old_save := {"souls": 5, "equipped": {"weapon": "", "accessory_1": "", "accessory_2": "", "ranged": "av_yayi"}}
+	var old := Ledger.from_dict(old_save)
+	_check("zırh yuvası olmayan eski kayıt yükleniyor (zırh boş, yan el yerinde)",
+		old.equipped_in(Ledger.SLOT_ARMOR) == &"" and old.equipped_in(Ledger.SLOT_OFFHAND) == &"av_yayi")
+
+	GameState.collect("test/ember", 0, 0, &"kor_kilici")
+	GameState.equip(&"kor_kilici")
+	var packet := CombatMath.make_packet(load(PLAYER_ATTACKS[0]) as AttackData, GameState.stats, 1, GameState.rng)
+	_check("Kor Kılıcı'nın yakması vuruş paketine geçiyor",
+		is_equal_approx(packet.burn, 0.25), "burn=%.2f" % packet.burn)
+
+	GameState.flush_now()
+	SaveManager.delete_all()
+	GameState.load_game()
+	_check("ilk açılışta Demir Kılıç elde ve kuşanılı (new_game ise çıplak el)",
+		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == GameState.STARTER_WEAPON
+			and GameState.item_count(GameState.STARTER_WEAPON) == 1)
+	GameState.new_game()
+
 
 func _test_potions_and_chapter() -> void:
 	section("İksirler ve bölümler")
@@ -324,12 +355,12 @@ func _test_ranged_balance() -> void:
 		if item.slot != ItemData.Slot.RANGED:
 			continue
 		weapons.append(item.ranged)
-		var ratio := item.ranged.damage_per_second() / melee
+		var ratio := item.ranged.effective_damage_per_second() / melee
 		names.append("%s %%%d" % [item.display_name, roundi(ratio * 100.0)])
 		if ratio < 0.2 or ratio > 0.45:
 			ratio_ok = false
-	_check("her menzilli silah kombonun %20–45'i kadar hasar veriyor (asıl işi kılıç yapıyor)",
-		ratio_ok and weapons.size() == 3, ", ".join(names))
+	_check("her menzilli silah, yanma ve zehir dahil, kombonun %20–45'i kadar hasar veriyor",
+		ratio_ok and weapons.size() >= 5, ", ".join(names))
 
 	var fastest := weapons[0]
 	var piercing := weapons[0]
@@ -666,32 +697,68 @@ func _test_content_balance() -> void:
 			def.value_at(def.max_level()) < def.cap,
 			"%.2f < %.2f" % [def.value_at(def.max_level()), def.cap])
 
-	var weapons: Array[ItemData] = []
-	var accessories: Array[ItemData] = []
-	var ranged: Array[ItemData] = []
+	# Katalog: her yuvada yeterince seçenek, her nadirlikten eşya.
+	var per_slot := {}
+	var per_rarity := {}
 	var over_cap := PackedStringArray()
-	for item_id in _shop_stock():
-		var item := GameState.ITEM_CATALOG.find(item_id)
-		if item == null:
-			continue
-		var copies := 1
-		match item.slot:
-			ItemData.Slot.WEAPON:
-				weapons.append(item)
-			ItemData.Slot.RANGED:
-				ranged.append(item)
-			_:
-				accessories.append(item)
-				copies = 2
+	var trait_problems := PackedStringArray()
+	const MIN_TRAITS := [1, 1, 2, 2, 3]
+	const MAX_TRAITS := [1, 2, 3, 3, 5]
+	for item in GameState.ITEM_CATALOG.items:
+		per_slot[item.slot] = int(per_slot.get(item.slot, 0)) + 1
+		if not per_rarity.has(item.rarity):
+			per_rarity[item.rarity] = []
+		per_rarity[item.rarity].append(item)
+		var traits := item.trait_count()
+		if traits < MIN_TRAITS[item.rarity] or traits > MAX_TRAITS[item.rarity]:
+			trait_problems.append("%s (%s, %d)" % [item.id, item.rarity_name(), traits])
+		var copies := 2 if item.slot == ItemData.Slot.ACCESSORY else 1
 		for mod in item.modifiers:
 			var def := GameState.STAT_TABLE.find(StringName(mod.stat))
 			if def.base + mod.value * copies > def.cap + 0.0001:
 				over_cap.append("%s/%s" % [item.id, mod.stat])
-	_check("dükkânda 3 yüzük/tılsım, 2 kılıç ve 3 menzilli silah var",
-		accessories.size() == 3 and weapons.size() == 2 and ranged.size() == 3,
-		"aksesuar=%d, kılıç=%d, menzilli=%d" % [accessories.size(), weapons.size(), ranged.size()])
+	_check("her yuvada seçenek var (silah 5+, zırh 5+, aksesuar 10+, menzilli 5+, kalkan 4+)",
+		per_slot.get(ItemData.Slot.WEAPON, 0) >= 5 and per_slot.get(ItemData.Slot.ARMOR, 0) >= 5
+			and per_slot.get(ItemData.Slot.ACCESSORY, 0) >= 10 and per_slot.get(ItemData.Slot.RANGED, 0) >= 5
+			and per_slot.get(ItemData.Slot.SHIELD, 0) >= 4, str(per_slot))
+	_check("beş nadirliğin hepsinden eşya var", per_rarity.size() == 5, str(per_rarity.keys()))
+	_check("nadirlik özellik sayısını belirliyor (sıradan 1, nadir 1–2, özel 2–3, epik 2–3, efsanevi 3+)",
+		trait_problems.is_empty(), ", ".join(trait_problems))
+	var averages := PackedStringArray()
+	var price_ok := true
+	var last := 0.0
+	for rarity in range(5):
+		var total := 0.0
+		for item in per_rarity.get(rarity, []):
+			total += item.price
+		var average: float = total / maxi(per_rarity.get(rarity, []).size(), 1)
+		averages.append("%s %d" % [ItemData.RARITY_NAMES[rarity], roundi(average)])
+		if average <= last:
+			price_ok = false
+		last = average
+	_check("nadirlik arttıkça ortalama fiyat artıyor", price_ok, ", ".join(averages))
 	_check("hiçbir eşya tek başına tavanı aşmıyor (aksesuar iki tane takılsa bile)",
 		over_cap.is_empty(), ", ".join(over_cap))
+
+	var sources := _item_sources()
+	var nowhere := PackedStringArray()
+	var legendary_in_shop := PackedStringArray()
+	for item in GameState.ITEM_CATALOG.items:
+		if not sources.has(item.id):
+			nowhere.append(String(item.id))
+		elif item.rarity == ItemData.Rarity.LEGENDARY and sources[item.id] == "dükkân":
+			legendary_in_shop.append(String(item.id))
+	_check("her eşya oyunda bir yerden elde ediliyor (dükkân, sandık, boss)",
+		nowhere.is_empty(), ", ".join(nowhere))
+	_check("efsanevi eşyalar satılmıyor: sandıktan ya da boss'tan çıkıyor",
+		legendary_in_shop.is_empty(), ", ".join(legendary_in_shop))
+
+	var shields_ok := true
+	for item in GameState.ITEM_CATALOG.items:
+		if item.slot == ItemData.Slot.SHIELD and (item.shield == null
+				or item.shield.block_reduction <= 0.0 or item.shield.perfect_window <= 0.0):
+			shields_ok = false
+	_check("her kalkanın blok ayarı var", shields_ok)
 
 	# Kılıç gücü ölçüsü: (1 + hasar) × (1 + saldırı hızı) × zırh çarpanı.
 	var armor: float = (load("res://data/enemies/armored_dummy.tres") as EnemyData).armor
@@ -762,7 +829,7 @@ func _test_zones() -> void:
 		for enemy in zone.enemies:
 			var at_entry := _combos(enemy, combo, zone.entry_damage, zone.entry_armor_pen)
 			var at_exit := _combos(enemy, combo, zone.exit_damage, zone.exit_armor_pen)
-			var hits := float(zone.entry_health) / enemy.attack.damage
+			var hits := float(zone.entry_health) / _hit_damage(enemy)
 			kill_notes.append("%s %.1f→%.1f" % [enemy.display_name, at_entry, at_exit])
 			die_notes.append("%s %.1f" % [enemy.display_name, hits])
 			if at_entry < 1.0 or at_entry > 4.0 or at_exit >= at_entry:
@@ -779,7 +846,7 @@ func _test_zones() -> void:
 
 		var boss := zone.boss
 		var boss_combos := _combos(boss, combo, zone.exit_damage, zone.exit_armor_pen)
-		var boss_hits := float(zone.exit_health) / boss.attack.damage
+		var boss_hits := float(zone.exit_health) / _hit_damage(boss)
 		_check("%s: boss savrulmuyor, ölünce bölümü bitiriyor" % tag,
 			boss.is_boss and boss.knockback_scale == 0.0 and boss.completes_chapter == zone.order,
 			"bölüm=%d" % boss.completes_chapter)
@@ -788,6 +855,15 @@ func _test_zones() -> void:
 				and boss_hits >= 5.0 and boss_hits <= 10.0,
 			"%s: %.1f kombo, %.1f darbe" % [boss.display_name, boss_combos, boss_hits])
 
+		var normal_souls := _average(zone.enemies, "souls")
+		var normal_gold := _average(zone.enemies, "gold")
+		_check("%s: boss'u yeniden kesmek sıradan düşmanın ~3 katı ruh, ~5 katı altın veriyor" % tag,
+			absf(boss.repeat_souls / (normal_souls * 3.0) - 1.0) <= 0.1
+				and absf(boss.repeat_gold / (normal_gold * 5.0) - 1.0) <= 0.1
+				and boss.repeat_souls * 5 < boss.souls and boss.repeat_gold * 3 < boss.gold,
+			"tekrar %d ruh / %d altın, ilk %d / %d" % [boss.repeat_souls, boss.repeat_gold, boss.souls, boss.gold])
+		_check("%s: boss'un ilk kesilişte düşürdüğü eşya katalogda" % tag,
+			GameState.ITEM_CATALOG.find(boss.first_kill_item) != null, String(boss.first_kill_item))
 		var souls := zone.enemy_count * _average(zone.enemies, "souls") + boss.souls
 		var gold := zone.enemy_count * _average(zone.enemies, "gold") + zone.chest_gold + boss.gold
 		_check("%s: ruh ve altın geliri hedefin ±%%15'i içinde" % tag,
@@ -832,11 +908,91 @@ func _test_zones() -> void:
 		souls_total >= shrine_total * 0.70 and souls_total <= shrine_total,
 		"%d ruh / tapınak %d" % [souls_total, shrine_total])
 	var shop_total := 0
-	for item_id in _shop_stock():
+	for item_id in _all_shop_items():
 		shop_total += GameState.ITEM_CATALOG.find(item_id).price
-	_check("üç bölgenin altını dükkânın %70–100'üne yetiyor (fazlaları satmak da gelir)",
-		gold_total >= shop_total * 0.70 and gold_total <= shop_total,
-		"%d altın / dükkân %d" % [gold_total, shop_total])
+	# Eşya çeşidi arttıkça dükkânlar bir oyunda kazanılandan çok daha fazlasını
+	# satıyor: her şey alınamaz, yapı seçmek gerekiyor. Sandık ve boss
+	# eşyalarını satmak da gelir.
+	_check("üç bölgenin altı bütün dükkânların %35–60'ına yetiyor (yapı seçmek gerekiyor)",
+		gold_total >= shop_total * 0.35 and gold_total <= shop_total * 0.60,
+		"%d altın / dükkânlar %d" % [gold_total, shop_total])
+
+
+## Haritanın geçilebilirliği: zemin parçaları arasındaki çukurlar zıplayarak
+## (dash'siz) geçilebilecek genişlikte, yükselen basamaklar tek zıplamayla
+## çıkılabilecek yükseklikte. Sayılar Player'ın hareket ayarlarından.
+func _test_map() -> void:
+	section("Harita")
+	var arena: Node = load(ARENA).instantiate()
+	var player := arena.get_node(^"Player") as Player
+	var airtime := 2.0 * absf(player.jump_velocity) / player.gravity
+	var max_gap := player.max_speed * airtime
+	var max_step := player.jump_velocity * player.jump_velocity / (2.0 * player.gravity)
+	var floors: Array[Vector3] = []  # x0, x1, üst y
+	var camp := arena.get_node(^"World/Floor") as Node2D
+	floors.append(Vector3(-900.0, 900.0, camp.position.y))
+	for node in arena.get_node(^"World").get_children():
+		if node is StaticBody2D and String(node.name).contains("Floor") and node != camp:
+			var shape := (node.get_node(^"CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+			floors.append(Vector3(node.position.x, node.position.x + shape.size.x, node.position.y))
+	floors.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+	var problems := PackedStringArray()
+	for i in range(1, floors.size()):
+		var gap := floors[i].x - floors[i - 1].y
+		var rise := floors[i - 1].z - floors[i].z
+		if gap > max_gap * 0.95 or rise > max_step * 0.9:
+			problems.append("x=%d: çukur %d, basamak %d" % [floors[i].x, gap, rise])
+	var enemies := 0
+	var bosses := 0
+	var shrines := 0
+	for node in _all_nodes(arena):
+		if node is Enemy:
+			enemies += 1
+			if (node as Enemy).data.is_boss:
+				bosses += 1
+		elif node is Shrine:
+			shrines += 1
+	arena.free()
+	_check("her çukur tek zıplamayla, her basamak tek zıplamayla geçiliyor (en fazla %d / %d piksel)" % [
+		roundi(max_gap * 0.95), roundi(max_step * 0.9)], problems.is_empty(), ", ".join(problems))
+	_check("haritada üç bölge: 24+ sıradan düşman, 3 boss, 4 tapınak",
+		enemies - bosses >= 24 and bosses == 3 and shrines == 4,
+		"düşman %d, boss %d, tapınak %d" % [enemies - bosses, bosses, shrines])
+
+
+## Düşmanın bir vuruşunun oyuncuya toplam maliyeti: yanma ve zehir dahil.
+func _hit_damage(enemy: EnemyData) -> float:
+	return enemy.attack.damage * (1.0 + enemy.attack.burn + enemy.attack.poison)
+
+
+## Arenadaki bütün tapınakların dükkânlarındaki eşyalar, tekrarsız.
+func _all_shop_items() -> Array[StringName]:
+	var arena: Node = load(ARENA).instantiate()
+	var found: Array[StringName] = []
+	for node in _all_nodes(arena):
+		if node is Shrine:
+			for item_id in (node as Shrine).shop_stock:
+				if not found.has(item_id):
+					found.append(item_id)
+	arena.free()
+	return found
+
+
+## Oyunda bir eşyanın elde edilebildiği yerler: dükkân, sandık, boss.
+func _item_sources() -> Dictionary:
+	var sources := {}
+	var arena: Node = load(ARENA).instantiate()
+	for node in _all_nodes(arena):
+		if node is Shrine:
+			for item_id in (node as Shrine).shop_stock:
+				sources[item_id] = "dükkân"
+		elif node is Chest and (node as Chest).item_id != &"":
+			sources[(node as Chest).item_id] = "sandık"
+		elif node is Enemy and (node as Enemy).data != null and (node as Enemy).data.first_kill_item != &"":
+			sources[(node as Enemy).data.first_kill_item] = "boss"
+	arena.free()
+	sources[GameState.STARTER_WEAPON] = "başlangıç"
+	return sources
 
 
 func _combos(enemy: EnemyData, combo: float, damage: float, pen: float) -> float:

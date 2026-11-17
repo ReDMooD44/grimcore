@@ -32,10 +32,14 @@ func _ready() -> void:
 	await _test_knockback_when_not_attacking()
 	await _test_death_and_temporary_respawn()
 	await _test_boss_persistence()
+	await _test_boss_rewards()
 	await _test_ledge()
 	await _test_bow()
 	await _test_knives()
 	await _test_crossbow_pierces()
+	await _test_status_on_enemies()
+	await _test_shield_block()
+	await _test_armor_and_poison()
 
 	finish()
 
@@ -306,6 +310,177 @@ func _test_crossbow_pierces() -> void:
 	_check("arbalet cıvatası öndeki düşmanı delip arkadakini de vuruyor",
 		front.health < front_hp and back.health < back_hp,
 		"ön %d -> %d, arka %d -> %d" % [front_hp, front.health, back_hp, back.health])
+
+
+# ---------------------------------------------------------------------------
+# Boss ödülü: ilk kesiliş büyük, sonrakiler küçük
+# ---------------------------------------------------------------------------
+
+func _test_boss_rewards() -> void:
+	section("Boss ödülü")
+	await _reset(-700.0)
+	var data := load(BOSS) as EnemyData
+	var souls := GameState.souls()
+	var gold := GameState.gold()
+	var items := GameState.item_count(data.first_kill_item)
+	var boss := _spawn(BOSS, 0.0, "test/boss_reward")
+	await _step(3)
+	boss.hurtbox.take_hit(_packet(99999))
+	_check("ilk kesiliş büyük ödülü ve eşyasını veriyor",
+		GameState.souls() - souls == data.souls and GameState.gold() - gold == data.gold
+			and GameState.item_count(data.first_kill_item) == items + 1,
+		"+%d ruh, +%d altın, %s ×%d" % [GameState.souls() - souls, GameState.gold() - gold,
+			data.first_kill_item, GameState.item_count(data.first_kill_item) - items])
+
+	GameState.load_game()
+	souls = GameState.souls()
+	gold = GameState.gold()
+	var again := _spawn(BOSS, 0.0, "test/boss_reward")
+	await _step(3)
+	_check("oyun yeniden açılınca boss yine orada", is_instance_valid(again) and not again.is_dead)
+	again.hurtbox.take_hit(_packet(99999))
+	_check("yeniden kesilince yalnızca küçük tekrar ödülü geliyor, eşya düşmüyor",
+		GameState.souls() - souls == data.repeat_souls and GameState.gold() - gold == data.repeat_gold
+			and GameState.item_count(data.first_kill_item) == items + 1,
+		"+%d ruh, +%d altın (ilk: %d / %d)" % [GameState.souls() - souls, GameState.gold() - gold,
+			data.souls, data.gold])
+	await get_tree().process_frame
+	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
+	_check("ilk kesiliş Defter'e yazıldı",
+		on_disk.has_flag(GameState.FIRST_KILL_PREFIX + "test/boss_reward"))
+
+
+# ---------------------------------------------------------------------------
+# Yanma, zehir, kalkan, zırh
+# ---------------------------------------------------------------------------
+
+func _test_status_on_enemies() -> void:
+	section("Yanma ve zehir")
+	await _reset(-700.0)
+	var target := _spawn(GRUNT, 0.0, "test/burn")
+	await _step(5)
+	var burn := _packet(40)
+	burn.burn = 0.5
+	target.hurtbox.take_hit(burn)
+	var after_hit := target.health
+	_check("yanma vuruşla gelmiyor, sonra geliyor", after_hit == target.max_health - 40,
+		"can=%d" % after_hit)
+	await _step(150)
+	_check("vuruşun %50'si 2 saniyede yanarak düşüyor (zırhı yok sayıyor)",
+		after_hit - target.health == 20 and not target.status.is_active(StatusEffects.Kind.BURN),
+		"yanma=%d" % (after_hit - target.health))
+
+	var poison := _packet(40)
+	poison.poison = 0.5
+	var hp := target.health
+	target.hurtbox.take_hit(poison)
+	await _step(150)
+	var halfway := hp - 40 - target.health
+	await _step(180)
+	var total := hp - 40 - target.health
+	_check("zehir daha yavaş: 2.5 sn'de yarısı bile düşmüyor, 5 sn'de tamamı",
+		halfway > 0 and halfway < 20 and total == 20,
+		"2.5 sn: %d, 5.5 sn: %d" % [halfway, total])
+
+	var imp := _spawn("res://data/enemies/z3_alev_cini.tres", 200.0, "test/burn_immune")
+	await _step(5)
+	var hot := _packet(40)
+	hot.burn = 0.5
+	imp.hurtbox.take_hit(hot)
+	var imp_hp := imp.health
+	await _step(150)
+	_check("Alev Cini yanmaya bağışık", imp.health == imp_hp, "can %d -> %d" % [imp_hp, imp.health])
+
+
+func _test_shield_block() -> void:
+	section("Kalkan")
+	await _reset(-700.0)
+	_equip_ranged(&"tahta_kalkan")
+	var shield := GameState.ITEM_CATALOG.find(&"tahta_kalkan").shield
+	_check("kalkan yan ele giriyor, menzilli silahın yerine",
+		GameState.ledger.equipped_in(Ledger.SLOT_OFFHAND) == &"tahta_kalkan"
+			and _player.shield() != null and _player.ranged_weapon() == null)
+	Input.action_press(&"shoot")
+	await _step(3)
+	_check("atış tuşu basılıyken kalkan kalkıyor", _player_state() == &"Block" and _player.is_guarding(),
+		"durum=%s" % _player_state())
+
+	# Tam zamanında blok: kalkan yeni kalkmışken gelen vuruş hasarsız.
+	var source := _spawn(GRUNT, 300.0, "test/shield_source")
+	await _step(1)
+	Input.action_release(&"shoot")
+	await _step(3)
+	Input.action_press(&"shoot")
+	await _step(2)
+	var hp := GameState.health()
+	var perfect := _packet(30)
+	perfect.source = source
+	_player.hurtbox.take_hit(perfect)
+	_check("kalkan kalkar kalkmaz gelen vuruş tamamen karşılanıyor",
+		GameState.health() == hp and _player_state() == &"Block", "can %d -> %d" % [hp, GameState.health()])
+	source.queue_free()
+
+	# Gerçek düşman, önden, tam zamanından sonra: yarısı kesiliyor.
+	await _step(12)
+	var flags := [false, false]
+	var on_block := func(was_perfect: bool) -> void:
+		flags[0] = true
+		flags[1] = was_perfect
+	_player.blocked.connect(on_block)
+	hp = GameState.health()
+	_spawn(GRUNT, -640.0, "test/shield_front")
+	await _wait_until(func() -> bool: return flags[0], 180)
+	var damage: int = (load(GRUNT) as EnemyData).attack.damage
+	var expected := roundi(damage * (1.0 - shield.block_reduction))
+	_check("önden gelen düşman vuruşunun yarısı kesiliyor, oyuncu sersemlemiyor",
+		flags[0] and not flags[1] and hp - GameState.health() == expected and _player_state() == &"Block",
+		"düşen %d (beklenen %d), durum=%s" % [hp - GameState.health(), expected, _player_state()])
+	_player.blocked.disconnect(on_block)
+	Input.action_release(&"shoot")
+
+	# Arkadan: kalkan işe yaramıyor.
+	await _reset(-700.0)
+	_player.set_facing(1)
+	Input.action_press(&"shoot")
+	await _step(12)
+	hp = GameState.health()
+	_spawn(GRUNT, -760.0, "test/shield_back")
+	await _wait_until(func() -> bool: return GameState.health() < hp, 180)
+	_check("arkadan gelen vuruş kalkanı geçiyor",
+		hp - GameState.health() == damage and _player_state() == &"Hurt",
+		"düşen %d, durum=%s" % [hp - GameState.health(), _player_state()])
+	Input.action_release(&"shoot")
+
+
+func _test_armor_and_poison() -> void:
+	section("Zırh ve dirençler")
+	await _reset(-700.0)
+	_equip_ranged(&"deri_yelek")
+	var hp := GameState.health()
+	_player.hurtbox.take_hit(_packet(30))
+	var expected := CombatMath.mitigate(30, 15.0, 0.0)
+	_check("zırh gelen vuruşu kesiyor (15 zırh: 30 -> %d)" % expected,
+		hp - GameState.health() == expected, "düşen=%d" % (hp - GameState.health()))
+	GameState.unequip(Ledger.SLOT_ARMOR)
+
+	await _reset(-700.0)
+	hp = GameState.health()
+	var poison := _packet(20)
+	poison.poison = 0.5
+	_player.hurtbox.take_hit(poison)
+	await _step(340)
+	_check("zehir dokunulmazlığı geçip 5 sn'de vuruşun yarısı kadar can götürüyor",
+		hp - GameState.health() == 30, "toplam düşen=%d" % (hp - GameState.health()))
+
+	_equip_ranged(&"panzehir_muskasi")
+	await _reset(-700.0)
+	hp = GameState.health()
+	poison = _packet(20)
+	poison.poison = 0.5
+	_player.hurtbox.take_hit(poison)
+	await _step(340)
+	_check("Panzehir Muskası zehrin %35'ini süzüyor (10 -> 6)",
+		hp - GameState.health() == 26, "toplam düşen=%d" % (hp - GameState.health()))
 
 
 # ---------------------------------------------------------------------------

@@ -6,13 +6,15 @@
 [sub_resource type="Resource" id="AttackData_hit"]
 script = ExtResource("2_attack")
 animation = &""
-damage = 36
+damage = 31
 hit_stop = 0.0
 knockback = Vector2(240, -150)
 lunge_speed = 260.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(28, -22)
 hitbox_size = Vector2(42, 30)
+burn = 0.35
+poison = 0.0
 
 [resource]
 script = ExtResource("1_enemy")
@@ -27,9 +29,14 @@ move_speed = 160.0
 aggro_range = 320.0
 attack_range = 52.0
 knockback_scale = 1.0
+burn_resist = 1.0
+poison_resist = 0.0
 color = Color(0.9, 0.45, 0.2, 1)
 body_scale = 0.9
 is_boss = false
 completes_chapter = 0
 souls = 70
-gold = 17
+gold = 28
+first_kill_item = &""
+repeat_souls = 0
+repeat_gold = 0

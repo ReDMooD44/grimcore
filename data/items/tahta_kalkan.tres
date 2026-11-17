@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/shield_data.gd" id="5_shield"]
+
+[sub_resource type="Resource" id="ShieldData_guard"]
+script = ExtResource("5_shield")
+block_reduction = 0.5
+perfect_window = 0.1
+guard_speed = 0.4
+knockback_scale = 0.5
+color = Color(0.55, 0.4, 0.25, 1)
+
+[resource]
+script = ExtResource("1_item")
+id = &"tahta_kalkan"
+display_name = "Tahta Kalkan"
+slot = 3
+rarity = 0
+price = 160
+modifiers = Array[StatModifier]([])
+shield = SubResource("ShieldData_guard")
+description = "C / U basılı tutunca kalkar. Önden gelen vuruşun yarısını, ilk 0.10 sn'de tamamını keser."

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="2_hitbox"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/player/states/hurt_state.gd" id="15_hurt"]
 [ext_resource type="Script" path="res://scripts/player/states/shoot_state.gd" id="16_shoot"]
 [ext_resource type="Script" path="res://scripts/player/states/drink_state.gd" id="17_drink"]
+[ext_resource type="Script" path="res://scripts/player/states/block_state.gd" id="18_block"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 11.0
@@ -122,3 +123,6 @@ script = ExtResource("16_shoot")
 
 [node name="Drink" type="Node" parent="StateMachine"]
 script = ExtResource("17_drink")
+
+[node name="Block" type="Node" parent="StateMachine"]
+script = ExtResource("18_block")

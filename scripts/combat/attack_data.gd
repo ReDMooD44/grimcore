@@ -19,6 +19,11 @@ extends Resource
 @export_range(0.0, 0.25, 0.005) var hit_stop: float = 0.045
 ## Hedefe uygulanan savrulma. x saldıranın baktığı yöne göre çevrilir.
 @export var knockback: Vector2 = Vector2(240.0, -80.0)
+## Vuruşun düşen hasarının bu oranı kadar ek hasar yanarak verilir
+## (StatusEffects). Oyuncunun eşyalardan gelen Yakma statı buna eklenir.
+@export_range(0.0, 2.0, 0.05) var burn: float = 0.0
+## Aynısı, zehir: daha uzun sürede, daha yavaş.
+@export_range(0.0, 2.0, 0.05) var poison: float = 0.0
 
 @export_group("Saldıranın hareketi")
 ## Vuruşla birlikte öne kayma hızı (anim_lunge kancası uygular).

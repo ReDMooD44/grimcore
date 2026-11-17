@@ -19,5 +19,5 @@ func _ready() -> void:
 func _on_defeated(data: EnemyData) -> void:
 	if data == null:
 		return
-	GameState.add_souls(data.souls)
-	GameState.add_gold(data.gold)
+	var spawn_id = owner.get(&"spawn_id")
+	GameState.reward_defeat(data, str(spawn_id) if spawn_id != null else "")

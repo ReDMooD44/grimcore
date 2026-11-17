@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_armor"]
+script = ExtResource("2_mod")
+stat = "armor"
+value = 40.0
+
+[sub_resource type="Resource" id="StatModifier_1_max_health"]
+script = ExtResource("2_mod")
+stat = "max_health"
+value = 30.0
+
+[sub_resource type="Resource" id="StatModifier_2_burn_resist"]
+script = ExtResource("2_mod")
+stat = "burn_resist"
+value = 0.4
+
+[resource]
+script = ExtResource("1_item")
+id = &"kor_zirhi"
+display_name = "Kor Zırhı"
+slot = 4
+rarity = 3
+price = 900
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_armor"), SubResource("StatModifier_1_max_health"), SubResource("StatModifier_2_burn_resist")])
+description = "Kül Tapınağı için dövülmüş: ağır zırh ve yanmanın %40'ına direnç."

@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
 
-[sub_resource type="Resource" id="StatModifier_crit_chance"]
+[sub_resource type="Resource" id="StatModifier_0_crit_chance"]
 script = ExtResource("2_mod")
 stat = "crit_chance"
 value = 0.12
 
-[sub_resource type="Resource" id="StatModifier_crit_multiplier"]
+[sub_resource type="Resource" id="StatModifier_1_crit_multiplier"]
 script = ExtResource("2_mod")
 stat = "crit_multiplier"
 value = 0.5
@@ -18,6 +18,7 @@ script = ExtResource("1_item")
 id = &"keskinlik_tilsimi"
 display_name = "Keskinlik Tılsımı"
 slot = 1
+rarity = 2
 price = 400
-modifiers = Array[StatModifier]([SubResource("StatModifier_crit_chance"), SubResource("StatModifier_crit_multiplier")])
-description = "Kritik şansı +%12, kritik çarpanı +0.5. Tek başına ortalama hasarı %15 artırır; tapınakta alınan kritik seviyeleriyle birlikte değeri büyür."
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_crit_chance"), SubResource("StatModifier_1_crit_multiplier")])
+description = "Kritik şansı +%12, kritik çarpanı +0.5. Tapınakta kritik yükseldikçe değeri artar."

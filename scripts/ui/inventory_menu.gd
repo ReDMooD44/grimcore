@@ -15,11 +15,11 @@ extends CanvasLayer
 enum Tab { INVENTORY, SHOP, SHRINE }
 
 const TAB_NAMES := {Tab.INVENTORY: "Envanter", Tab.SHOP: "Dükkân", Tab.SHRINE: "Tapınak"}
-const SLOT_NAMES := {
-	ItemData.Slot.WEAPON: "Silah",
-	ItemData.Slot.ACCESSORY: "Aksesuar",
-	ItemData.Slot.RANGED: "Menzilli",
-}
+## Ayrıntıda gösterilen, sıfır değilse yazılan ikincil statlar.
+const EXTRA_STATS: Array[StringName] = [
+	StatId.BURN_ON_HIT, StatId.POISON_ON_HIT, StatId.BURN_RESIST,
+	StatId.POISON_RESIST, StatId.SOUL_GAIN,
+]
 
 var _tabs: Array[Tab] = [Tab.INVENTORY]
 var _tab: Tab = Tab.INVENTORY
@@ -214,11 +214,22 @@ func _equip_or_unequip(id: StringName) -> String:
 				return "Silah çıkarılmaz; başka bir silah seçerek değiştir."
 			GameState.equip(id)
 			return "%s kuşanıldı." % item.display_name
-		_:
+		ItemData.Slot.ACCESSORY:
 			if worn > 0:
 				GameState.unequip(GameState.slot_of(id))
 				return "%s çıkarıldı." % item.display_name
 			return "İki aksesuar yuvası da dolu; önce birini çıkar."
+		_:
+			# Zırh ve yan el (menzilli ya da kalkan): tek yuva, içindekinin
+			# yerine geçer.
+			if worn > 0:
+				GameState.unequip(GameState.slot_of(id))
+				return "%s çıkarıldı." % item.display_name
+			var slot := Ledger.SLOT_ARMOR if item.slot == ItemData.Slot.ARMOR else Ledger.SLOT_OFFHAND
+			var old := GameState.equipped_in(slot)
+			GameState.equip(id, slot)
+			return "%s kuşanıldı%s." % [item.display_name,
+				" (%s çıkarıldı)" % old.display_name if old != null else ""]
 
 
 # ---------------------------------------------------------------------------
@@ -259,7 +270,8 @@ func _fill_inventory() -> void:
 		var tag := ""
 		if worn > 0:
 			tag = "   · takılı" if worn == owned else "   · %d takılı" % worn
-		_add_row(item.id, "%s   %s ×%d%s" % [SLOT_NAMES[item.slot], item.display_name, owned, tag])
+		_add_row(item.id, "%s   %s ×%d%s" % [item.slot_name(), item.display_name, owned, tag],
+			item.rarity_color())
 
 
 func _fill_shop() -> void:
@@ -269,7 +281,8 @@ func _fill_shop() -> void:
 			continue
 		var owned := GameState.item_count(item_id)
 		var have := "   · sende %d" % owned if owned > 0 else ""
-		_add_row(item_id, "%s   %s   %d altın%s" % [SLOT_NAMES[item.slot], item.display_name, item.price, have])
+		_add_row(item_id, "%s   %s   %d altın%s" % [item.slot_name(), item.display_name, item.price, have],
+			item.rarity_color())
 
 
 func _fill_shrine() -> void:
@@ -288,9 +301,11 @@ func _fill_shrine() -> void:
 		_add_row(stat, line)
 
 
-func _add_row(id: StringName, text: String) -> void:
+func _add_row(id: StringName, text: String, color: Color = Color(0, 0, 0, 0)) -> void:
 	_rows.append(id)
-	_list.add_item(text)
+	var index := _list.add_item(text)
+	if color.a > 0.0:
+		_list.set_item_custom_fg_color(index, color)
 
 
 func _refresh_details() -> void:
@@ -316,7 +331,8 @@ func _refresh_details() -> void:
 		return
 
 	var item := GameState.ITEM_CATALOG.find(id)
-	var lines := PackedStringArray([item.display_name, SLOT_NAMES[item.slot], "", item.summary()])
+	var lines := PackedStringArray([item.display_name,
+		"%s %s" % [item.rarity_name(), item.slot_name().to_lower()], "", item.summary()])
 	if not item.description.is_empty():
 		lines.append("")
 		lines.append(item.description)
@@ -332,9 +348,9 @@ func _refresh_details() -> void:
 func _refresh_gear() -> void:
 	var stats := GameState.stats
 	var lines := PackedStringArray()
-	lines.append("Silah: %s" % _gear_name(Ledger.SLOT_WEAPON))
+	lines.append("Silah: %s     Zırh: %s" % [_gear_name(Ledger.SLOT_WEAPON), _gear_name(Ledger.SLOT_ARMOR)])
 	lines.append("Aksesuar: %s, %s" % [_gear_name(Ledger.SLOT_ACCESSORY_1), _gear_name(Ledger.SLOT_ACCESSORY_2)])
-	lines.append("Menzilli: %s" % _gear_name(Ledger.SLOT_RANGED))
+	lines.append("Yan el (menzilli ya da kalkan): %s" % _gear_name(Ledger.SLOT_OFFHAND))
 	lines.append("")
 	lines.append("Can %d/%d   İksir %d/%d (%s)   %d. bölüm" % [
 		GameState.health(), GameState.max_health(), GameState.potions(), GameState.max_potions(),
@@ -347,6 +363,11 @@ func _refresh_gear() -> void:
 		_format_stat(StatId.LIFESTEAL, stats.value(StatId.LIFESTEAL)),
 		_format_stat(StatId.ARMOR_PEN, stats.value(StatId.ARMOR_PEN)),
 		_format_stat(StatId.ATTACK_SPEED, stats.value(StatId.ATTACK_SPEED))])
+	var extra := PackedStringArray(["Zırh %d" % roundi(stats.value(StatId.ARMOR))])
+	for stat in EXTRA_STATS:
+		if stats.value(stat) > 0.0:
+			extra.append("%s %s" % [StatId.display_name(stat), _format_stat(stat, stats.value(stat))])
+	lines.append("   ".join(extra))
 	_gear.text = "\n".join(lines)
 
 
@@ -381,7 +402,7 @@ func _shop_stock() -> Array[StringName]:
 
 static func _format_stat(stat: StringName, value: float) -> String:
 	match stat:
-		StatId.MAX_HEALTH, StatId.POTION_COUNT:
+		StatId.MAX_HEALTH, StatId.POTION_COUNT, StatId.ARMOR:
 			return "%d" % roundi(value)
 		StatId.DAMAGE, StatId.CRIT_MULTIPLIER:
 			return "×%.2f" % value

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StatTable" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="StatTable" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/stat_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_def.gd" id="2_def"]
@@ -72,6 +72,42 @@ upgradable = true
 per_level = 0.05
 level_costs = PackedInt32Array(80, 120, 180, 270)
 
+[sub_resource type="Resource" id="StatDef_armor"]
+script = ExtResource("2_def")
+id = "armor"
+base = 0.0
+cap = 200.0
+
+[sub_resource type="Resource" id="StatDef_burn_on_hit"]
+script = ExtResource("2_def")
+id = "burn_on_hit"
+base = 0.0
+cap = 1.0
+
+[sub_resource type="Resource" id="StatDef_poison_on_hit"]
+script = ExtResource("2_def")
+id = "poison_on_hit"
+base = 0.0
+cap = 1.0
+
+[sub_resource type="Resource" id="StatDef_burn_resist"]
+script = ExtResource("2_def")
+id = "burn_resist"
+base = 0.0
+cap = 0.75
+
+[sub_resource type="Resource" id="StatDef_poison_resist"]
+script = ExtResource("2_def")
+id = "poison_resist"
+base = 0.0
+cap = 0.75
+
+[sub_resource type="Resource" id="StatDef_soul_gain"]
+script = ExtResource("2_def")
+id = "soul_gain"
+base = 0.0
+cap = 0.5
+
 [resource]
 script = ExtResource("1_table")
-stats = Array[StatDef]([SubResource("StatDef_health"), SubResource("StatDef_damage"), SubResource("StatDef_crit_chance"), SubResource("StatDef_crit_multiplier"), SubResource("StatDef_lifesteal"), SubResource("StatDef_armor_pen"), SubResource("StatDef_attack_speed"), SubResource("StatDef_potion_count"), SubResource("StatDef_potion_heal")])
+stats = Array[StatDef]([SubResource("StatDef_health"), SubResource("StatDef_damage"), SubResource("StatDef_crit_chance"), SubResource("StatDef_crit_multiplier"), SubResource("StatDef_lifesteal"), SubResource("StatDef_armor_pen"), SubResource("StatDef_attack_speed"), SubResource("StatDef_potion_count"), SubResource("StatDef_potion_heal"), SubResource("StatDef_armor"), SubResource("StatDef_burn_on_hit"), SubResource("StatDef_poison_on_hit"), SubResource("StatDef_burn_resist"), SubResource("StatDef_poison_resist"), SubResource("StatDef_soul_gain")])

@@ -42,6 +42,11 @@ const STAT_TABLE: StatTable = preload("res://data/stat_table.tres")
 const ITEM_CATALOG: ItemCatalog = preload("res://data/items/item_catalog.tres")
 const DEFAULT_SCENE := "res://scenes/levels/test_arena.tscn"
 const DEFAULT_SHRINE := &"arena_start"
+## İlk açılışta elde olan kılıç. Bölge dengesi oyuncunun 1. bölgeye
+## bununla girdiğini varsayıyor (docs/denge.md).
+const STARTER_WEAPON := &"demir_kilic"
+## Boss'un ilk kesilişini Defter'e yazan bayrağın öneki: "boss/arena/mahzen_bekcisi".
+const FIRST_KILL_PREFIX := "boss/"
 ## Ölünce kaybedilen ruh oranı.
 const DEATH_SOUL_LOSS := 0.30
 ## Satılan eşyanın alış fiyatına oranı.
@@ -112,6 +117,11 @@ func load_game() -> void:
 		flush_now()
 	var saved_ledger := SaveManager.read(SaveManager.LEDGER)
 	ledger = Ledger.from_dict(saved_ledger) if not saved_ledger.is_empty() else Ledger.new()
+	# Hiç kayıt yoksa (ilk açılış) başlangıç kılıcıyla başlanır. new_game
+	# bunu yapmıyor: testler çıplak elle, taban statlarla başlamak istiyor.
+	if saved_ledger.is_empty():
+		ledger.inventory[STARTER_WEAPON] = 1
+		ledger.equipped[Ledger.SLOT_WEAPON] = STARTER_WEAPON
 
 	var saved_checkpoint := SaveManager.read(SaveManager.CHECKPOINT)
 	checkpoint = Checkpoint.from_dict(saved_checkpoint)
@@ -214,6 +224,40 @@ func collect(flag_id: String, souls_reward: int = 0, gold_reward: int = 0,
 	return true
 
 
+## Yenilen düşmanın ödülü. Sıradan düşman her seferinde aynı ödülü verir.
+## Boss'un ilk kesilişi büyük ödülü ve eşyasını verir, bu Defter'e bir
+## bayrakla yazılır; oyun yeniden açılıp boss yeniden kesildiğinde yalnızca
+## küçük tekrar ödülü (repeat_souls, repeat_gold) gelir. İlk kesiliş
+## olduysa true döner.
+##
+## Ruh kazancı statı (eşyalardan) bütün düşman ruhunu artırır; sandık
+## ruhunu artırmaz.
+func reward_defeat(data: EnemyData, spawn_id: String = "") -> bool:
+	if data == null:
+		return false
+	if data.is_boss and not spawn_id.is_empty():
+		var first := collect(FIRST_KILL_PREFIX + spawn_id, with_soul_gain(data.souls), data.gold,
+			data.first_kill_item)
+		if first:
+			var drop := ITEM_CATALOG.find(data.first_kill_item)
+			_log("%s yenildi! İlk zafer: %d ruh, %d altın%s" % [data.display_name,
+				with_soul_gain(data.souls), data.gold,
+				", %s" % drop.display_name if drop != null else ""])
+			return true
+		add_souls(with_soul_gain(data.repeat_souls))
+		add_gold(data.repeat_gold)
+		_log("%s yeniden yenildi: %d ruh, %d altın" % [data.display_name,
+			with_soul_gain(data.repeat_souls), data.repeat_gold])
+		return false
+	add_souls(with_soul_gain(data.souls))
+	add_gold(data.gold)
+	return false
+
+
+func with_soul_gain(amount: int) -> int:
+	return roundi(amount * (1.0 + stats.value(StatId.SOUL_GAIN)))
+
+
 ## İçeriği olmayan kalıcı bayrak: kesilen boss, açılan kapı.
 func set_flag(flag_id: String) -> bool:
 	return collect(flag_id)
@@ -277,8 +321,10 @@ func _slot_accepts(slot: StringName, item: ItemData) -> bool:
 	match item.slot:
 		ItemData.Slot.WEAPON:
 			return slot == Ledger.SLOT_WEAPON
-		ItemData.Slot.RANGED:
-			return slot == Ledger.SLOT_RANGED
+		ItemData.Slot.RANGED, ItemData.Slot.SHIELD:
+			return slot == Ledger.SLOT_OFFHAND
+		ItemData.Slot.ARMOR:
+			return slot == Ledger.SLOT_ARMOR
 		_:
 			return slot in Ledger.ACCESSORY_SLOTS
 

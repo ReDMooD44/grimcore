@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_soul_gain"]
+script = ExtResource("2_mod")
+stat = "soul_gain"
+value = 0.25
+
+[sub_resource type="Resource" id="StatModifier_1_max_health"]
+script = ExtResource("2_mod")
+stat = "max_health"
+value = 20.0
+
+[resource]
+script = ExtResource("1_item")
+id = &"ruh_feneri"
+display_name = "Ruh Feneri"
+slot = 1
+rarity = 3
+price = 800
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_soul_gain"), SubResource("StatModifier_1_max_health")])
+description = "Düşmanlardan %25 fazla ruh toplar. Gücü hemen değil, tapınakta hissedilir."

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_max_health"]
+script = ExtResource("2_mod")
+stat = "max_health"
+value = 40.0
+
+[sub_resource type="Resource" id="StatModifier_1_lifesteal"]
+script = ExtResource("2_mod")
+stat = "lifesteal"
+value = 0.06
+
+[sub_resource type="Resource" id="StatModifier_2_poison_resist"]
+script = ExtResource("2_mod")
+stat = "poison_resist"
+value = 0.35
+
+[resource]
+script = ExtResource("1_item")
+id = &"bogulmus_tac"
+display_name = "Boğulmuş Taç"
+slot = 1
+rarity = 4
+price = 1500
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_max_health"), SubResource("StatModifier_1_lifesteal"), SubResource("StatModifier_2_poison_resist")])
+description = "Boğulmuş Kral'ı ilk kez yenince düşer."

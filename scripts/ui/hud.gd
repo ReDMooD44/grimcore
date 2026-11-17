@@ -23,8 +23,9 @@ func _refresh() -> void:
 	lines.append("Can %d/%d     İksir %d/%d     Ruh %d     Altın %d" % [
 		GameState.health(), GameState.max_health(), GameState.potions(), GameState.max_potions(),
 		GameState.souls(), GameState.gold()])
-	lines.append("%d. bölüm     Silah: %s     Menzilli: %s" % [
-		GameState.chapter(), _item_name(Ledger.SLOT_WEAPON), _item_name(Ledger.SLOT_RANGED)])
+	lines.append("%d. bölüm     Silah: %s     Zırh: %s     Yan el: %s" % [
+		GameState.chapter(), _item_name(Ledger.SLOT_WEAPON), _item_name(Ledger.SLOT_ARMOR),
+		_item_name(Ledger.SLOT_OFFHAND)])
 	lines.append("Aksesuar: %s, %s" % [
 		_item_name(Ledger.SLOT_ACCESSORY_1), _item_name(Ledger.SLOT_ACCESSORY_2)])
 	if not GameState.last_event.is_empty():

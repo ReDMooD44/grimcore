@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_damage"]
+script = ExtResource("2_mod")
+stat = "damage"
+value = 0.2
+
+[sub_resource type="Resource" id="StatModifier_1_burn_on_hit"]
+script = ExtResource("2_mod")
+stat = "burn_on_hit"
+value = 0.25
+
+[resource]
+script = ExtResource("1_item")
+id = &"kor_kilici"
+display_name = "Kor Kılıcı"
+slot = 0
+rarity = 2
+price = 620
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_damage"), SubResource("StatModifier_1_burn_on_hit")])
+description = "Vurduğu yeri tutuşturur: vuruşun %25'i kadar ek hasar 2 saniyede yanarak gelir. Kül Tapınağı'nın yaratıkları ateşe dayanıklı."

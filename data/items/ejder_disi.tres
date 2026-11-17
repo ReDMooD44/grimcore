@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_damage"]
+script = ExtResource("2_mod")
+stat = "damage"
+value = 0.5
+
+[sub_resource type="Resource" id="StatModifier_1_crit_chance"]
+script = ExtResource("2_mod")
+stat = "crit_chance"
+value = 0.08
+
+[sub_resource type="Resource" id="StatModifier_2_burn_on_hit"]
+script = ExtResource("2_mod")
+stat = "burn_on_hit"
+value = 0.3
+
+[resource]
+script = ExtResource("1_item")
+id = &"ejder_disi"
+display_name = "Ejder Dişi"
+slot = 0
+rarity = 4
+price = 1800
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_damage"), SubResource("StatModifier_1_crit_chance"), SubResource("StatModifier_2_burn_on_hit")])
+description = "Kül Tapınağı'nın derinliklerinde, yüksek bir sandıkta. Sert vurur, sık kritik atar, ve dokunduğunu yakar."

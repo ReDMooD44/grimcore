@@ -21,6 +21,12 @@ var direction: int = 1
 var hit_stop: float = 0.0
 ## Hangi saldırıdan geldiği. Tuzak ya da çevre hasarında null.
 var attack: AttackData = null
+## Düşen hasarın bu oranı kadar ek hasar yanarak / zehirle gelir.
+## Alıcı, zırhtan sonra düşen can üzerinden uygular.
+var burn: float = 0.0
+var poison: float = 0.0
+## Vuruşu yapan düğüm (düşman, oyuncu). Tuzakta null.
+var source: Node = null
 
 ## Alıcının doldurduğu sonuç: zırhtan sonra gerçekten düşen can.
 ## Hurtbox.take_hit eşzamanlı çalıştığı için Hitbox bunu hemen geri

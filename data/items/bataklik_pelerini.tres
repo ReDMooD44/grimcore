@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_armor"]
+script = ExtResource("2_mod")
+stat = "armor"
+value = 15.0
+
+[sub_resource type="Resource" id="StatModifier_1_poison_resist"]
+script = ExtResource("2_mod")
+stat = "poison_resist"
+value = 0.4
+
+[resource]
+script = ExtResource("1_item")
+id = &"bataklik_pelerini"
+display_name = "Bataklık Pelerini"
+slot = 4
+rarity = 2
+price = 520
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_armor"), SubResource("StatModifier_1_poison_resist")])
+description = "Hafif, ama zehrin %40'ını süzer. Mağara Sıçanı ve Batık Ruh'a karşı."

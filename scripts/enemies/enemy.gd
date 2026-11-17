@@ -55,6 +55,8 @@ var max_health: int = 0
 var facing: int = -1
 var is_dead: bool = false
 
+var status: StatusEffects = null
+
 var _flash_tween: Tween = null
 
 
@@ -75,6 +77,10 @@ func _ready() -> void:
 	max_health = data.max_health
 	health = max_health
 	_apply_look()
+	status = StatusEffects.new()
+	status.name = &"StatusEffects"
+	add_child(status)
+	status.ticked.connect(_on_status_tick)
 	hurtbox.hit_taken.connect(_on_hit_taken)
 	state_machine.start()
 	health_changed.emit(health, max_health)
@@ -169,15 +175,36 @@ func _on_hit_taken(packet: DamagePacket) -> void:
 	packet.dealt = dealt
 	health -= dealt
 	health_changed.emit(health, max_health)
-	_flash(packet.is_crit)
+	_flash(Color(5.0, 3.6, 0.8, 1.0) if packet.is_crit else Color(5.0, 5.0, 5.0, 1.0))
 
 	if health == 0:
 		state_machine.transition_to(&"Dead")
 		return
+	apply_status(packet)
 	# Vuruş düşmanın ne yaptığını kesmiyor. Saldırıyorsa saldırısını bitirir;
 	# saldırmıyorsa yalnızca geri savrulur ve kovalamaya devam eder.
 	if not is_attacking() and data.knockback_scale > 0.0:
 		velocity = packet.knockback * data.knockback_scale
+
+
+## Vuruşun yanma ve zehrini işletir: düşen canın packet.burn / poison katı,
+## düşmanın direnci kadar azaltılmış.
+func apply_status(packet: DamagePacket) -> void:
+	if packet.dealt <= 0:
+		return
+	status.apply(StatusEffects.Kind.BURN, packet.dealt * packet.burn * (1.0 - data.burn_resist))
+	status.apply(StatusEffects.Kind.POISON, packet.dealt * packet.poison * (1.0 - data.poison_resist))
+
+
+func _on_status_tick(kind: StatusEffects.Kind, amount: int) -> void:
+	if is_dead:
+		return
+	health = maxi(health - amount, 0)
+	health_changed.emit(health, max_health)
+	_flash(StatusEffects.COLORS[kind])
+	if health == 0:
+		status.clear()
+		state_machine.transition_to(&"Dead")
 
 
 func is_attacking() -> bool:
@@ -188,6 +215,7 @@ func is_attacking() -> bool:
 ## Dead durumu çağırır. Ödül, kayıt ve solup kaybolma.
 func die() -> void:
 	is_dead = true
+	status.clear()
 	hitbox.deactivate()
 	hurtbox.set_deferred(&"monitorable", false)
 	set_telegraph(false)
@@ -216,10 +244,10 @@ func _already_dead() -> bool:
 	return GameState.is_killed(spawn_id)
 
 
-func _flash(crit: bool) -> void:
+func _flash(color: Color) -> void:
 	if _flash_tween != null and _flash_tween.is_running():
 		_flash_tween.kill()
-	visual.modulate = Color(5.0, 3.6, 0.8, 1.0) if crit else Color(5.0, 5.0, 5.0, 1.0)
+	visual.modulate = color
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(visual, ^"modulate", Color.WHITE, 0.09)
 

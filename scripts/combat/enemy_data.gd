@@ -39,6 +39,11 @@ extends Resource
 ## vuruşu bitirir. Böylece oyuncu bir düşmanı kombo içinde kilitleyip hiç
 ## karşılık görmeden öldüremez.
 @export_range(0.0, 2.0, 0.05) var knockback_scale: float = 1.0
+## Yanma ve zehir hasarını bu oranda azaltır. 1: bağışık. Kül Tapınağı'nın
+## yaratıkları ateşe, Batık Ruh zehre dayanıklı: her eşya her yerde
+## aynı işi görmesin.
+@export_range(0.0, 1.0, 0.05) var burn_resist: float = 0.0
+@export_range(0.0, 1.0, 0.05) var poison_resist: float = 0.0
 
 @export_group("Görünüş")
 @export var color: Color = Color(0.7, 0.4, 0.4, 1.0)
@@ -54,7 +59,14 @@ extends Resource
 @export var completes_chapter: int = 0
 
 @export_group("Ödül")
-## Yenildiği an Defter'e geçen ruh.
+## Yenildiği an Defter'e geçen ruh. Boss'ta: ilk kesilişin ödülü.
 @export var souls: int = 0
-## Yenildiği an Defter'e geçen altın.
+## Yenildiği an Defter'e geçen altın. Boss'ta: ilk kesilişin ödülü.
 @export var gold: int = 0
+## Yalnızca boss: ilk kesilişte düşen eşya (id). Bir kez verilir.
+@export var first_kill_item: StringName = &""
+## Yalnızca boss: oyun yeniden açılıp tekrar kesildiğinde verilen ruh ve
+## altın. İlk ödülün küçük bir kısmı; bölgenin sıradan düşmanının ruhunun
+## ~3, altınının ~5 katı. Kapat-aç-kes döngüsü bir gelir kaynağı olmasın.
+@export var repeat_souls: int = 0
+@export var repeat_gold: int = 0

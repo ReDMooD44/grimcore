@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="StatModifier_0_attack_speed"]
+script = ExtResource("2_mod")
+stat = "attack_speed"
+value = 0.15
+
+[sub_resource type="Resource" id="StatModifier_1_poison_on_hit"]
+script = ExtResource("2_mod")
+stat = "poison_on_hit"
+value = 0.3
+
+[resource]
+script = ExtResource("1_item")
+id = &"zehirli_hancer"
+display_name = "Zehirli Hançer"
+slot = 0
+rarity = 2
+price = 580
+modifiers = Array[StatModifier]([SubResource("StatModifier_0_attack_speed"), SubResource("StatModifier_1_poison_on_hit")])
+description = "Hasarı düşük, ama her vuruş vurduğunun %30'u kadar zehir bırakır (5 sn). Zehir zırhı yok sayar. Batık Ruh zehre bağışık."

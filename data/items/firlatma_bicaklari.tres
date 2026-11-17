@@ -1,22 +1,25 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="ItemData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
-[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="2_ranged"]
-[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+[ext_resource type="Script" path="res://scripts/rpg/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="3_ranged"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_attack"]
 
 [sub_resource type="Resource" id="AttackData_shot"]
-script = ExtResource("3_attack")
+script = ExtResource("4_attack")
 animation = &""
 damage = 8
 hit_stop = 0.0
 knockback = Vector2(80, -30)
+burn = 0.0
+poison = 0.0
 lunge_speed = 0.0
 gravity_scale = 1.0
 hitbox_offset = Vector2(0, 0)
 hitbox_size = Vector2(12, 4)
 
 [sub_resource type="Resource" id="RangedData_shot"]
-script = ExtResource("2_ranged")
+script = ExtResource("3_ranged")
 attack = SubResource("AttackData_shot")
 projectile_speed = 760.0
 cooldown = 0.7
@@ -32,6 +35,7 @@ script = ExtResource("1_item")
 id = &"firlatma_bicaklari"
 display_name = "Fırlatma Bıçakları"
 slot = 2
+rarity = 1
 price = 420
 modifiers = Array[StatModifier]([])
 ranged = SubResource("RangedData_shot")

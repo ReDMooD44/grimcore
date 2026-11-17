@@ -38,6 +38,7 @@ signal defeated(data: EnemyData)
 
 var health: int = 0
 var max_health: int = 0
+var status: StatusEffects = null
 
 var _flash_tween: Tween = null
 var _squash_tween: Tween = null
@@ -49,6 +50,10 @@ func _ready() -> void:
 		data = EnemyData.new()
 	max_health = data.max_health
 	health = max_health
+	status = StatusEffects.new()
+	status.name = &"StatusEffects"
+	add_child(status)
+	status.ticked.connect(_on_status_tick)
 	hurtbox.hit_taken.connect(_on_hit_taken)
 	health_changed.emit(health, max_health)
 
@@ -74,8 +79,26 @@ func _on_hit_taken(packet: DamagePacket) -> void:
 	_flash(crit_flash_color if packet.is_crit else flash_color)
 	_squash()
 
+	if dealt > 0:
+		status.apply(StatusEffects.Kind.BURN, dealt * packet.burn * (1.0 - data.burn_resist))
+		status.apply(StatusEffects.Kind.POISON, dealt * packet.poison * (1.0 - data.poison_resist))
+	_check_defeated()
+
+
+## Yanma ve zehir kuklada da işliyor: kampta eşyayı denemek için.
+func _on_status_tick(kind: StatusEffects.Kind, amount: int) -> void:
+	if _refilling:
+		return
+	health = maxi(health - amount, 0)
+	health_changed.emit(health, max_health)
+	_flash(StatusEffects.COLORS[kind])
+	_check_defeated()
+
+
+func _check_defeated() -> void:
 	if health == 0 and not _refilling:
 		_refilling = true
+		status.clear()
 		defeated.emit(data)
 		_refill()
 
