@@ -51,6 +51,15 @@ extends CharacterBody2D
 ## ve bittiğinde baştan başlatır.
 @export var attack_hold_repeats: bool = true
 
+@export_group("Menzilli")
+## Atıştan sonra kontrolün kilitli kaldığı süre. Bekleme süresi ayrı:
+## o, kuşanılmış silahın RangedData.cooldown'u.
+@export_range(0.05, 0.5, 0.01) var shoot_recovery: float = 0.18
+
+@export_group("İksir")
+## İçerken savunmasız kalınan süre. Can girer girmez doluyor.
+@export_range(0.1, 1.5, 0.05) var drink_time: float = 0.5
+
 @export_group("Hasar alma")
 ## Vurulunca kontrolün elden çıktığı ve geri savrulduğu süre.
 @export_range(0.0, 1.0, 0.01) var hurt_duration: float = 0.22
@@ -65,9 +74,12 @@ extends CharacterBody2D
 @export_range(0.0, 0.5, 0.01) var attack_buffer_time: float = 0.20
 @export_range(0.0, 0.3, 0.01) var jump_buffer_time: float = 0.12
 @export_range(0.0, 0.3, 0.01) var dash_buffer_time: float = 0.10
+@export_range(0.0, 0.3, 0.01) var shoot_buffer_time: float = 0.12
+@export_range(0.0, 0.3, 0.01) var heal_buffer_time: float = 0.12
 
 ## Klavyeden okunup kuyruğa itilen eylemler.
-const QUEUED_ACTIONS: Array[StringName] = [&"jump", &"attack", &"dash"]
+const QUEUED_ACTIONS: Array[StringName] = [&"jump", &"attack", &"dash", &"shoot", &"heal"]
+const PROJECTILE_SCENE: PackedScene = preload("res://scenes/combat/projectile.tscn")
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var hitbox: Hitbox = $Hitbox
@@ -92,6 +104,7 @@ var _hit_stop: float = 0.0
 var _anim_speed: float = 1.0
 var _hurt_tween: Tween = null
 var _invulnerable: float = 0.0
+var _shoot_cd: float = 0.0
 
 
 func _ready() -> void:
@@ -103,6 +116,8 @@ func _ready() -> void:
 	queue.set_window(&"attack", attack_buffer_time)
 	queue.set_window(&"jump", jump_buffer_time)
 	queue.set_window(&"dash", dash_buffer_time)
+	queue.set_window(&"shoot", shoot_buffer_time)
+	queue.set_window(&"heal", heal_buffer_time)
 
 	# Durum makinesini burada başlatıyoruz, kendi _ready'sinde değil:
 	# o sırada yukarıdaki @onready alanları henüz atanmamış olurdu.
@@ -132,6 +147,7 @@ func _physics_process(delta: float) -> void:
 func _tick_timers(delta: float) -> void:
 	_coyote = maxf(_coyote - delta, 0.0)
 	_dash_cd = maxf(_dash_cd - delta, 0.0)
+	_shoot_cd = maxf(_shoot_cd - delta, 0.0)
 
 	if _hit_stop > 0.0:
 		_hit_stop = maxf(_hit_stop - delta, 0.0)
@@ -176,6 +192,34 @@ func can_dash() -> bool:
 
 func start_dash_cooldown() -> void:
 	_dash_cd = dash_cooldown
+
+
+## Kuşanılmış menzilli silahın ayarları; yoksa null.
+func ranged_weapon() -> RangedData:
+	var item := GameState.equipped_in(Ledger.SLOT_RANGED)
+	return item.ranged if item != null else null
+
+
+func can_shoot() -> bool:
+	return _shoot_cd <= 0.0 and ranged_weapon() != null
+
+
+## Mermileri çıkarır ve bekleme süresini başlatır. Birden fazla mermi
+## varsa yelpaze gibi eşit aralıklarla açılırlar.
+func shoot() -> void:
+	var data := ranged_weapon()
+	if data == null:
+		return
+	_shoot_cd = data.cooldown
+	var muzzle := global_position + Vector2(facing * 18.0, -24.0)
+	for i in data.count:
+		var t := 0.0 if data.count == 1 else float(i) / float(data.count - 1) - 0.5
+		var projectile := PROJECTILE_SCENE.instantiate() as Projectile
+		get_parent().add_child(projectile)
+		projectile.global_position = muzzle
+		projectile.launch(data, facing, deg_to_rad(data.spread_degrees) * t,
+			GameState.stats, GameState.rng)
+		projectile.hit_landed.connect(_on_projectile_hit)
 
 
 ## -1, 0 veya +1.
@@ -268,6 +312,12 @@ func is_invulnerable() -> bool:
 	return _invulnerable > 0.0
 
 
+## Mermi isabetleri de can çalmaya sayılıyor. Hit stop yok: atış uzaktan,
+## oyuncunun elinde bir darbe hissi olmamalı.
+func _on_projectile_hit(packet: DamagePacket, _target: Node) -> void:
+	GameState.apply_lifesteal(packet.dealt)
+
+
 func _on_hurt(packet: DamagePacket) -> void:
 	if _invulnerable > 0.0:
 		packet.dealt = 0
@@ -281,6 +331,14 @@ func _on_hurt(packet: DamagePacket) -> void:
 	# yüklenecek, savrulmanın anlamı yok.
 	if GameState.health() > 0:
 		state_machine.transition_to(&"Hurt", {"knockback": packet.knockback})
+
+
+func flash_heal() -> void:
+	if _hurt_tween != null and _hurt_tween.is_running():
+		_hurt_tween.kill()
+	visual.modulate = Color(0.6, 3.0, 0.8, 1.0)
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(visual, ^"modulate", Color.WHITE, 0.3)
 
 
 func _flash_hurt() -> void:

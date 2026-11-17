@@ -6,7 +6,8 @@ extends Resource
 ## taşımak ya da yeniden adlandırmak eski kayıtları bozmaz. id'yi
 ## değiştirmek ise bozar: yayınlandıktan sonra id'ye dokunma.
 
-enum Slot { WEAPON, ACCESSORY }
+## Sıra kayıtlarda sayı olarak duruyor: yeni yuva hep sona eklenmeli.
+enum Slot { WEAPON, ACCESSORY, RANGED }
 
 ## Sabit, tekil kimlik. Küçük harf, Türkçe karaktersiz: "kan_yuzugu".
 @export var id: StringName = &""
@@ -15,12 +16,16 @@ enum Slot { WEAPON, ACCESSORY }
 ## Tapınak dükkânındaki altın fiyatı.
 @export var price: int = 100
 @export var modifiers: Array[StatModifier] = []
+## Yalnızca menzilli silahlarda: atış ayarları.
+@export var ranged: RangedData
 @export_multiline var description: String = ""
 
 
 ## "Can çalma +%6, Hasar +0.25" gibi kısa bir özet.
 func summary() -> String:
 	var parts := PackedStringArray()
+	if ranged != null:
+		parts.append(ranged.summary())
 	for mod in modifiers:
 		parts.append("%s %s" % [StatId.display_name(StringName(mod.stat)), _format(mod)])
 	return ", ".join(parts)

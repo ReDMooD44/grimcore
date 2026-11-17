@@ -16,6 +16,10 @@ const CRIT_MULTIPLIER := &"crit_multiplier"
 const LIFESTEAL := &"lifesteal"
 const ARMOR_PEN := &"armor_pen"
 const ATTACK_SPEED := &"attack_speed"
+## Bölüm başına iksir sayısı.
+const POTION_COUNT := &"potion_count"
+## Bir iksirin iyileştirdiği oran (maksimum canın yüzdesi).
+const POTION_HEAL := &"potion_heal"
 
 ## Ekranda gösterilecek adlar.
 const STAT_NAMES := {
@@ -26,6 +30,8 @@ const STAT_NAMES := {
 	LIFESTEAL: "Can çalma",
 	ARMOR_PEN: "Zırh delme",
 	ATTACK_SPEED: "Saldırı hızı",
+	POTION_COUNT: "İksir sayısı",
+	POTION_HEAL: "İksir gücü",
 }
 
 

@@ -6,15 +6,21 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 - Akıcı koşma, zıplama, **çift zıplama**, **dash**
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
   açılıp kapanıyor, vuruşla birlikte karakter öne kayıyor.
-- **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik) ve
-  **dükkân**
-- **Eşyalar**: 1 silah + 2 aksesuar. Can çalma, zırh delme, saldırı hızı
-  verebiliyorlar; değerler düz toplanıyor ve her statın bir tavanı var.
+- **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik, iksir)
+  ve **dükkân**
+- **Eşyalar**: 1 silah + 2 aksesuar + 1 menzilli. Can çalma, zırh delme,
+  saldırı hızı verebiliyorlar; değerler düz toplanıyor ve her statın bir
+  tavanı var. **Envanter menüsünden** kuşanılıyor, tapınakta satılıyor.
+- **Menzilli silahlar**: yay, fırlatma bıçakları, arbalet. Ayrı tuş, bekleme
+  süreli; kılıcın yanına eklenen güvenli bir dürtme.
+- **İksirler**: bölüm başına sınırlı, yalnızca bölüm sonu boss'u ölünce
+  doluyor; sayısı ve gücü tapınakta yükseltiliyor.
 - **İki katmanlı kayıt**: kalıcı olan anında yazılıyor, kontrol noktası
   tapınakta. Ölüm cezalı bir dinlenme.
-- **Düşmanlar**: fark eden, kovalayan, uyarıp vuran, sersemleyen, ölen. Üç
-  bölge için 6 tür ve 3 boss verisi; sıradan düşman dinlenince geri gelir,
-  boss bir kez ölür. Vurulan oyuncu savrulur ve kısa süre dokunulmaz olur.
+- **Düşmanlar**: fark eden, kovalayan, uyarıp vuran, ölen. Vurulmak
+  saldırılarını kesmiyor. Üç bölge için 6 tür ve 3 boss verisi; sıradan
+  düşman dinlenince geri gelir, boss bir kez ölür ve bölümü bitirir. Vurulan
+  oyuncu savrulur ve kısa süre dokunulmaz olur.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -45,20 +51,22 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 | `Space` / `K` | zıpla; havada tekrar basınca çift zıplama |
 | `Shift` / `L` | dash |
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
+| `C` / `U` | menzilli atış (menzilli silah kuşanılıysa) |
+| `Q` / `H` | iksir iç |
 | `E` / `↑` | tapınakta dinlen, sandık aç |
+| `I` / `Tab` | envanter (tapınakta: dükkân ve yükseltme de) |
 
-**Tapınakta** (arena başlangıcı), arayüz gelene kadar rakam tuşları:
-`1` Can, `2` Hasar, `3` Kritik yükselt (ruh); `4`–`8` dükkândan eşya al
-(altın: Vampir Yüzüğü, Rüzgar Yüzüğü, Keskinlik Tılsımı, Gümüş Pala,
-Kemikkıran); `0` aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
-kuşanılıyor.
+**Envanter menüsü** açıkken oyun duruyor. `↑` `↓` seç, `Enter` / `E`
+kuşan-çıkar, `S` sat (yalnızca tapınakta, alış fiyatının yarısına), `Esc`
+kapat. Tapınağın alanındayken `←` `→` ile **Dükkân** (satın al) ve **Tapınak**
+(stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor.
 
 Arenada:
 - **Solda iki 1. bölge düşmanı:** Kemik Asker ve Mağara Sıçanı. Ölürler,
   dinlenince geri gelirler.
-- **Sağda, dikenlerin önünde 1. bölge boss'u:** Mahzen Bekçisi. Sersemlemez;
-  turuncu pençe çıkınca kaç, vuruştan sonra vur. Bir kez ölür, bir daha
-  gelmez.
+- **Sağda, dikenlerin önünde 1. bölge boss'u:** Mahzen Bekçisi. Savrulmaz;
+  turuncu pençe çıkınca kaç, vuruştan sonra vur. Bir kez ölür, 1. bölümü
+  bitirir ve iksirleri doldurur.
 - İki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı). Ölmüyorlar ama
   canları bitince ruh ve altın veriyorlar.
 - Biri yerde, biri yüksek platformda iki sandık; sağ uçta diken.
@@ -74,7 +82,7 @@ dosyası:
 
 | Dosya | Ne zaman yazılır | İçinde |
 |---|---|---|
-| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar |
+| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, kesilen boss'lar, bölüm, kalan iksir |
 | `checkpoint.json` | tapınakta dinlenince | son tapınak |
 
 Sıfırdan başlamak için o klasörü sil. Testler gerçek kayda dokunmuyor,
@@ -90,17 +98,21 @@ test.cmd
 için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
 koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
 
-- **`tests/smoke_test.tscn`** (50 kontrol): hareket, kombo, isabet, savrulma,
+- **`tests/smoke_test.tscn`** (54 kontrol): hareket, kombo, isabet, savrulma,
   düşüp geri doğma; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
-  hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek.
-- **`tests/enemy_test.tscn`** (22 kontrol): fark etme, kovalama, uyarı
+  hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek.
+- **`tests/enemy_test.tscn`** (29 kontrol): fark etme, kovalama, uyarı
   süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
-  dokunulmazlığı, sersemlemenin saldırıyı kesmesi, boss'un sersemlememesi,
-  ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri gelmemesi,
-  uçurum kenarında durmak.
-- **`tests/rpg_test.tscn`** (98 kontrol): **bölge dengesi** (her düşmanın
+  dokunulmazlığı, **vuruşun düşmanın saldırısını kesmemesi**, boss'un
+  savrulmaması, ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri
+  gelmemesi, bölüm sonu boss'unun iksirleri doldurması, uçurum kenarında
+  durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**.
+- **`tests/rpg_test.tscn`** (131 kontrol): **envanter menüsü** (kuşanma,
+  silahın çıkarılmaması, satış kuralları, tapınak sekmeleri), **iksirler ve
+  bölümler** (ölüm, dinlenme ve yeniden açılışın doldurmaması), satış,
+  menzilli yuva, menzilli silahların kılıca göre gücü, **bölge dengesi** (her düşmanın
   kendi bölgesinin hedeflerini tutması, bölgeden bölgeye büyüme, gelir),
   içerik ve denge (10 seviyelik
   tablolar, eşyaların tavan altında kalması, kılıç ve aksesuar sıralaması),
@@ -139,13 +151,14 @@ scripts/
     ledger.gd         Defter: anında yazılan her şey
     checkpoint.gd     Kontrol noktası: tapınakta yazılan
     session.gd        Oturum: hiç yazılmayan
-  rpg/                stat ve eşya tanımları, PlayerStats, ZoneProfile
-  combat/             hitbox, hurtbox, hasar paketi, formüller, düşman verisi
+  rpg/                stat, eşya ve menzilli silah tanımları, PlayerStats, ZoneProfile
+  combat/             hitbox, hurtbox, mermi, hasar paketi, formüller, düşman verisi
   state_machine/      State, StateMachine, InputQueue (oyuncuya özel bir şey yok)
-  player/             gövde ve durumlar (Hurt dahil)
+  player/             gövde ve durumlar (Hurt, Shoot, Drink dahil)
   enemies/            Enemy ve durumları, kukla
   world/              tapınak, sandık
-  levels/ ui/
+  ui/                 HUD, envanter menüsü
+  levels/
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
 scenes/               player, enemies, world, levels
@@ -161,10 +174,10 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
-170 kontrolü geçiyor.
+214 kontrolü geçiyor.
 
-Henüz olmayanlar: tapınak ve dükkân **arayüzü** (şimdilik rakam tuşları),
-**oda geçişleri** (2. ve 3. bölgenin düşmanları veri olarak hazır ama
-yerleştirilecek oda yok), boss'a özel saldırı desenleri, menzilli düşmanlar.
+Henüz olmayanlar: **oda geçişleri** (2. ve 3. bölgenin düşmanları veri olarak
+hazır ama yerleştirilecek oda yok; bu yüzden arenada yalnızca 1. bölüm
+tamamlanabiliyor), boss'a özel saldırı desenleri, menzilli düşmanlar.
 Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
 [docs/dusmanlar.md](docs/dusmanlar.md) sonunda.

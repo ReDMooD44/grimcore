@@ -10,8 +10,10 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
    son tapınakta doğulur, can dolar, geçici düşmanlar yeniden doğar.
 2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınak dükkânında
    eşya alır.
-3. **Eşyalar değiştirici taşır.** 1 silah + 2 aksesuar yuvası. Aynı stat düz
-   toplanır (%5 + %5 = %10), her statın bir sert tavanı var.
+3. **Eşyalar değiştirici taşır.** 1 silah + 2 aksesuar + 1 menzilli yuvası.
+   Aynı stat düz toplanır (%5 + %5 = %10), her statın bir sert tavanı var.
+   Silah çıkarılamaz, yalnızca değiştirilir. Fazla eşyalar tapınakta alış
+   fiyatının yarısına satılır; kuşanılmış son kopya satılmaz.
 4. **Kalıcı olan anında yazılır.** Ruh, altın, envanter, açılan sandıklar,
    kesilen boss'lar değiştiği an diske gider. Ölüm de oyunu kapatmak da
    bunları geri almaz.
@@ -37,6 +39,7 @@ ayrılıyor:
 | Stat seviyeleri | Defter |
 | Envanter, kuşanılanlar | Defter |
 | Açılan sandık, toplanan eşya, kesilen boss | Defter (`flags`) |
+| Bölüm, kalan iksir | Defter — yalnızca bölüm tamamlanınca doluyor |
 | Son tapınak ve sahnesi | Kontrol noktası |
 | Anlık can | Oturum — dinlenince zaten doluyor |
 | Konum | hiçbiri — son tapınaktan türetiliyor |
@@ -192,10 +195,8 @@ hatayı geri koyunca test düşüyor.
 
 ## Bilinen eksikler
 
-- **Tapınak ve dükkân arayüzü yok.** Şimdilik rakam tuşları: 1-3 yükselt, 4-7
-  satın al, 0 aksesuarları çıkar. Alınan eşya, uygun yuva boşsa kendiliğinden
-  kuşanılıyor (`Chest.equip_on_pickup` da öyle). Arayüz gelince ikisi de
-  kapatılacak.
+- **Sandıktan çıkan eşya hâlâ kendiliğinden kuşanılıyor** (uygun yuva
+  boşsa, `Chest.equip_on_pickup`). Envanter menüsü geldiği için kapatılabilir.
 - **Oda geçişi yok.** Kontrol noktası sahne yolunu saklıyor; birden fazla oda
   olunca giriş noktaları ve bir sahne yöneticisi gerekecek. Tapınaklar
   çoğalınca sahne yolu yerine bir tapınak kataloğuna geçilmeli.

@@ -33,11 +33,12 @@ extends Resource
 ## Bu mesafede saldırmaya başlar.
 @export var attack_range: float = 56.0
 
-@export_group("Sersemleme")
-## Vurulunca saldırısı kesilip bu kadar sersemler ve geri savrulur. 0 ise
-## hiç sersemlemez ve savrulmaz (boss): vuruşlar canını götürür ama
-## saldırısını kesmez.
-@export_range(0.0, 1.0, 0.01) var hit_stun: float = 0.25
+@export_group("Vurulunca")
+## Saldırmıyorken vurulunca geri savrulmanın çarpanı. 0 ise hiç savrulmaz
+## (boss). Saldırı sırasındaki vuruşlar hiçbir düşmanı durdurmaz: başladığı
+## vuruşu bitirir. Böylece oyuncu bir düşmanı kombo içinde kilitleyip hiç
+## karşılık görmeden öldüremez.
+@export_range(0.0, 2.0, 0.05) var knockback_scale: float = 1.0
 
 @export_group("Görünüş")
 @export var color: Color = Color(0.7, 0.4, 0.4, 1.0)
@@ -48,6 +49,9 @@ extends Resource
 ## Boss: öldüğü an Defter'e kalıcı bayrak yazılır; dinlenmek, ölmek ve
 ## oyunu kapatmak onu geri getirmez. Sıradan düşman dinlenince geri gelir.
 @export var is_boss: bool = false
+## Bölüm sonu boss'u: öldüğünde bu numaralı bölüm tamamlanır ve iksirler
+## dolar. 0 ise bölüm bitirmez.
+@export var completes_chapter: int = 0
 
 @export_group("Ödül")
 ## Yenildiği an Defter'e geçen ruh.

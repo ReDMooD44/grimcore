@@ -6,7 +6,7 @@ extends Resource
 ## her seferinde buradan hesaplanır. Böylece dengeyi değiştirdiğinde eski
 ## kayıtlar bozulmaz, yeni dengeyi kendiliğinden alır.
 
-@export_enum("max_health", "damage", "crit_chance", "crit_multiplier", "lifesteal", "armor_pen", "attack_speed")
+@export_enum("max_health", "damage", "crit_chance", "crit_multiplier", "lifesteal", "armor_pen", "attack_speed", "potion_count", "potion_heal")
 var id: String = "max_health"
 
 ## Hiç yükseltme ve eşya yokken değer.

@@ -32,6 +32,8 @@ signal rested(shrine_id: StringName)
 signal respawn_requested(scene_path: String, spawn_id: StringName)
 ## Ekranda kısa süre gösterilecek bir satır ("Öldün: 36 ruh kaybedildi").
 signal event_logged(text: String)
+signal potions_changed(current: int, maximum: int)
+signal chapter_completed(chapter: int)
 
 const STAT_TABLE: StatTable = preload("res://data/stat_table.tres")
 const ITEM_CATALOG: ItemCatalog = preload("res://data/items/item_catalog.tres")
@@ -39,6 +41,8 @@ const DEFAULT_SCENE := "res://scenes/levels/test_arena.tscn"
 const DEFAULT_SHRINE := &"arena_start"
 ## Ölünce kaybedilen ruh oranı.
 const DEATH_SOUL_LOSS := 0.30
+## Satılan eşyanın alış fiyatına oranı.
+const SELL_RATIO := 0.5
 ## Doğma noktaları (tapınaklar) bu gruba girer; place_player buradan arar.
 const SPAWN_GROUP := &"spawn_points"
 
@@ -124,7 +128,12 @@ func _start_session() -> void:
 	current_shrine = &""
 	_pending_spawn = checkpoint.shrine_id
 	stats.rebuild(ledger)
+	# Yeni oyun ya da iksirlerden önceki bir kayıt: dolu başla. Diske hemen
+	# yazmıyoruz; ilk gerçek değişiklikle birlikte gidiyor.
+	if ledger.potions < 0:
+		ledger.potions = max_potions()
 	_reset_session()
+	potions_changed.emit(ledger.potions, max_potions())
 	souls_changed.emit(ledger.souls)
 	gold_changed.emit(ledger.gold)
 	stats_changed.emit()
@@ -258,9 +267,33 @@ func _add_item(item_id: StringName) -> void:
 
 
 func _slot_accepts(slot: StringName, item: ItemData) -> bool:
-	if item.slot == ItemData.Slot.WEAPON:
-		return slot == Ledger.SLOT_WEAPON
-	return slot in Ledger.ACCESSORY_SLOTS
+	match item.slot:
+		ItemData.Slot.WEAPON:
+			return slot == Ledger.SLOT_WEAPON
+		ItemData.Slot.RANGED:
+			return slot == Ledger.SLOT_RANGED
+		_:
+			return slot in Ledger.ACCESSORY_SLOTS
+
+
+## Bu eşyadan kaç tanesi kuşanılmış.
+func equipped_count(item_id: StringName) -> int:
+	return _equipped_elsewhere(item_id, &"")
+
+
+## Eşyanın takılı olduğu ilk yuva; takılı değilse &"".
+func slot_of(item_id: StringName) -> StringName:
+	for slot in Ledger.SLOTS:
+		if ledger.equipped_in(slot) == item_id:
+			return slot
+	return &""
+
+
+## Eşya bir yuvaya sığar mı (boş ya da dolu)? Envanter arayüzü "kuşan"
+## seçeneğini göstermek için soruyor.
+func has_free_slot_for(item_id: StringName) -> bool:
+	var item := ITEM_CATALOG.find(item_id)
+	return item != null and _free_slot_for(item) != &""
 
 
 func _free_slot_for(item: ItemData) -> StringName:
@@ -336,10 +369,18 @@ func upgrade_stat(stat: StringName) -> bool:
 	if not can_upgrade(stat):
 		return false
 	var cost := upgrade_cost(stat)
+	var potions_before := max_potions()
 	ledger.souls -= cost
 	ledger.stat_levels[stat] = ledger.level(stat) + 1
 	souls_changed.emit(ledger.souls)
 	_loadout_changed()
+	# Yeni iksir şişesi dolu gelir. Bölüm ortasında bir doldurma hakkı gibi
+	# görünebilir ama pahalı ve tek seferlik; yükseltmenin hemen hissedilmesi
+	# daha önemli.
+	var gained := max_potions() - potions_before
+	if gained > 0:
+		ledger.potions += gained
+		potions_changed.emit(ledger.potions, max_potions())
 	_log("%s yükseltildi: %d ruh" % [StatId.display_name(stat), cost])
 	return true
 
@@ -358,6 +399,91 @@ func buy_item(item_id: StringName) -> bool:
 	_mark_dirty()
 	_log("%s alındı: %d altın" % [item.display_name, item.price])
 	return true
+
+
+func sell_price(item_id: StringName) -> int:
+	var item := ITEM_CATALOG.find(item_id)
+	return floori(item.price * SELL_RATIO) if item != null else 0
+
+
+## Satılabilir mi: tapınaktayız ve kuşanılmamış bir kopyası var.
+func can_sell(item_id: StringName) -> bool:
+	return is_at_shrine() and ITEM_CATALOG.find(item_id) != null \
+		and ledger.count(item_id) > equipped_count(item_id)
+
+
+## Kuşanılmamış bir kopyayı alış fiyatının yarısına satar. Altın ve envanter
+## aynı yazmaya girer. Kuşanılmış son kopya satılamaz: önce çıkarılmalı.
+func sell_item(item_id: StringName) -> bool:
+	if not can_sell(item_id):
+		return false
+	var item := ITEM_CATALOG.find(item_id)
+	var price := sell_price(item_id)
+	var left := ledger.count(item_id) - 1
+	if left > 0:
+		ledger.inventory[item_id] = left
+	else:
+		ledger.inventory.erase(item_id)
+	ledger.gold += price
+	gold_changed.emit(ledger.gold)
+	inventory_changed.emit()
+	_log("%s satıldı: %d altın" % [item.display_name, price])
+	_mark_dirty()
+	return true
+
+
+# ---------------------------------------------------------------------------
+# İksirler ve bölümler (Defter)
+#
+# İksirler dinlenince, ölünce ya da oyun yeniden açılınca DOLMUYOR; yalnızca
+# bölüm sonu boss'u ölünce doluyor. Bu yüzden kalan sayı Defter'de ve her
+# içişte anında yazılıyor: oyunu kapatıp açmak iksir kazandırmamalı.
+# ---------------------------------------------------------------------------
+
+func potions() -> int:
+	return ledger.potions
+
+
+func max_potions() -> int:
+	return roundi(stats.value(StatId.POTION_COUNT))
+
+
+func potion_heal_amount() -> int:
+	return roundi(max_health() * stats.value(StatId.POTION_HEAL))
+
+
+func chapter() -> int:
+	return ledger.chapter
+
+
+## İçmeye değer mi: iksir var ve can dolu değil. Dolu canla içmek bir
+## iksiri boşa harcamak olurdu.
+func can_drink() -> bool:
+	return not _respawning and ledger.potions > 0 and session.health < max_health()
+
+
+## Bir iksir harcar ve canı iyileştirir. İyileşen canı döndürür.
+func drink_potion() -> int:
+	if not can_drink():
+		return 0
+	ledger.potions -= 1
+	var healed := heal_player(potion_heal_amount())
+	potions_changed.emit(ledger.potions, max_potions())
+	_mark_dirty()
+	return healed
+
+
+## Bölüm sonu boss'u öldü: bir sonraki bölüme geçilir ve iksirler dolar.
+## Geçilmiş bir bölümü yeniden tamamlamak bir şey vermez.
+func complete_chapter(number: int) -> void:
+	if number < ledger.chapter:
+		return
+	ledger.chapter = number + 1
+	ledger.potions = max_potions()
+	potions_changed.emit(ledger.potions, max_potions())
+	chapter_completed.emit(number)
+	_log("%d. bölüm tamamlandı: iksirler doldu." % number)
+	_mark_dirty()
 
 
 # ---------------------------------------------------------------------------

@@ -8,8 +8,10 @@ extends CharacterBody2D
 ##     Idle     oyuncuyu fark edene kadar bekler
 ##     Chase    yaklaşır; uçurum kenarında durur
 ##     Attack   uyarı (windup) -> vuruş (active) -> toparlanma (recovery)
-##     Stagger  vurulunca saldırısı kesilir (boss'ta yok)
 ##     Dead     ödül, kayıt, solup kaybolma
+##
+## Vurulmak durumu değiştirmiyor: saldıran düşman saldırısını bitiriyor,
+## saldırmayan yalnızca geri savruluyor (boss'lar hiç savrulmuyor).
 ##
 ## Gövde bu durumların ortak parçalarını sunuyor (yerçekimi, yön, oyuncuyu
 ## bulma); hangi durumda olduğunu bilmiyor. Hasar alma ve ölüm ise dışarıdan
@@ -171,9 +173,16 @@ func _on_hit_taken(packet: DamagePacket) -> void:
 
 	if health == 0:
 		state_machine.transition_to(&"Dead")
-	elif data.hit_stun > 0.0:
-		velocity = packet.knockback
-		state_machine.transition_to(&"Stagger")
+		return
+	# Vuruş düşmanın ne yaptığını kesmiyor. Saldırıyorsa saldırısını bitirir;
+	# saldırmıyorsa yalnızca geri savrulur ve kovalamaya devam eder.
+	if not is_attacking() and data.knockback_scale > 0.0:
+		velocity = packet.knockback * data.knockback_scale
+
+
+func is_attacking() -> bool:
+	var current := state_machine.current_state
+	return current != null and current.name == &"Attack"
 
 
 ## Dead durumu çağırır. Ödül, kayıt ve solup kaybolma.
@@ -191,6 +200,8 @@ func die() -> void:
 		GameState.set_flag(spawn_id)
 	else:
 		GameState.register_kill(spawn_id)
+	if data.completes_chapter > 0:
+		GameState.complete_chapter(data.completes_chapter)
 
 	var tween := create_tween()
 	tween.tween_property(visual, ^"modulate:a", 0.0, fade_time)

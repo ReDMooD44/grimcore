@@ -29,10 +29,8 @@ Oyuncuyla aynı `StateMachine` altyapısı:
 
 ```
 Idle ──fark etti──> Chase ──menzilde──> Attack ──bitti──> Chase
-  ^                   │                   │
-  └──uzaklaştı────────┘                vuruldu (boss değilse)
-                                           v
-             her durumdan ──can 0──> Dead  Stagger ──süre──> Chase
+  ^                   │
+  └──uzaklaştı────────┘          her durumdan ──can 0──> Dead
 ```
 
 - **Idle:** yerinde bekler. Oyuncu yatayda `aggro_range` içinde ve dikeyde
@@ -47,14 +45,21 @@ Idle ──fark etti──> Chase ──menzilde──> Attack ──bitti──
     Oyuncunun okuması gereken tek işaret bu.
   - **Vuruş** (`active`): hitbox açık, düşman öne atılır.
   - **Toparlanma** (`recovery`): savunmasız; karşı saldırı anı.
-- **Stagger:** vurulunca saldırı kesilir, düşman savrulur ve `hit_stun` kadar
-  sersemler. Sersemlerken yeniden vurulursa süre baştan başlıyor; küçük bir
-  düşmanı kombo içinde kilitlemek bilinçli olarak mümkün.
 - **Dead:** ödül, kayıt, solup kaybolma.
 
-**Boss'lar** (`hit_stun = 0`) hiç sersemlemiyor ve savrulmuyor: vuruşlar
-canlarını götürüyor ama saldırılarını kesmiyor. Onlara karşı oyun, uyarıyı
-okuyup kaçmak ve toparlanma anında vurmak.
+### Vurulmak düşmanı durdurmuyor
+
+İlk sürümde vurulan düşman sersemliyor ve saldırısı kesiliyordu. Oynayınca
+belli oldu ki bu, düşmanı kombo içinde kilitleyip hiç karşılık görmeden
+öldürmek demekti. Şimdi:
+
+- **Saldırırken vurulan düşman saldırısını bitiriyor.** Uyarı başladıysa vuruş
+  gelecek; ya kaç ya da hasarı göze al.
+- **Saldırmıyorken vurulan düşman yalnızca geri savruluyor** (`knockback_scale`
+  kadar) ve kovalamaya devam ediyor. Ağır türler (Paslı Şövalye, Kül Muhafızı)
+  az, hafifler (Mağara Sıçanı) çok savruluyor.
+- **Boss'lar** (`knockback_scale = 0`) hiç savrulmuyor. Onlara karşı oyun,
+  uyarıyı okuyup kaçmak ve toparlanma anında vurmak.
 
 ### Neden zamanlama AnimationPlayer'da değil
 
@@ -87,6 +92,10 @@ devam ediyor.
 |---|---|---|---|
 | Sıradan düşman | Oturum'a yazılır | geri gelir | geri gelir |
 | Boss | Defter'e kalıcı bayrak, anında diske | gelmez | gelmez |
+
+Bölüm sonu boss'u (`completes_chapter`) ölünce bölüm de tamamlanıyor: bir
+sonraki bölüme geçiliyor ve iksirler doluyor. Bayrak, ödül ve bölüm aynı
+yazmaya giriyor.
 
 Düşman `_ready`'sinde kendi kaydına bakıyor; ölmüşse durum makinesini hiç
 başlatmadan siliniyor. Ödülü (ruh, altın) `DefeatReward` düğümü veriyor;

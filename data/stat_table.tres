@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StatTable" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="StatTable" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/stat_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/rpg/stat_def.gd" id="2_def"]
@@ -54,6 +54,24 @@ id = "attack_speed"
 base = 0.0
 cap = 0.5
 
+[sub_resource type="Resource" id="StatDef_potion_count"]
+script = ExtResource("2_def")
+id = "potion_count"
+base = 2.0
+cap = 5.0
+upgradable = true
+per_level = 1.0
+level_costs = PackedInt32Array(100, 160, 250)
+
+[sub_resource type="Resource" id="StatDef_potion_heal"]
+script = ExtResource("2_def")
+id = "potion_heal"
+base = 0.35
+cap = 0.55
+upgradable = true
+per_level = 0.05
+level_costs = PackedInt32Array(80, 120, 180, 270)
+
 [resource]
 script = ExtResource("1_table")
-stats = Array[StatDef]([SubResource("StatDef_health"), SubResource("StatDef_damage"), SubResource("StatDef_crit_chance"), SubResource("StatDef_crit_multiplier"), SubResource("StatDef_lifesteal"), SubResource("StatDef_armor_pen"), SubResource("StatDef_attack_speed")])
+stats = Array[StatDef]([SubResource("StatDef_health"), SubResource("StatDef_damage"), SubResource("StatDef_crit_chance"), SubResource("StatDef_crit_multiplier"), SubResource("StatDef_lifesteal"), SubResource("StatDef_armor_pen"), SubResource("StatDef_attack_speed"), SubResource("StatDef_potion_count"), SubResource("StatDef_potion_heal")])

@@ -59,6 +59,7 @@ func _ready() -> void:
 	await _test_lifesteal()
 	await _test_attack_speed()
 	await _test_hazard_death()
+	await _test_potion()
 
 	await _step(1)
 	finish()
@@ -516,6 +517,28 @@ func _test_hazard_death() -> void:
 	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
 	_check("ceza diske hemen yazıldı: ölüp oyunu kapatmak geri almıyor",
 		on_disk.souls == 700, "diskteki ruh=%d" % on_disk.souls)
+
+
+func _test_potion() -> void:
+	await _wait_until(func() -> bool:
+		return _player.is_on_floor() and not _player.is_invulnerable() \
+			and (_state() == &"Idle" or _state() == &"Run"), 120)
+	var full := GameState.potions()
+	await _tap(&"heal")
+	_check("can doluyken iksir tuşu bir şey yapmıyor",
+		GameState.potions() == full and _state() != &"Drink",
+		"iksir=%d, durum=%s" % [GameState.potions(), _state()])
+
+	GameState.damage_player(60)
+	var hp := GameState.health()
+	var heal := GameState.potion_heal_amount()
+	await _tap(&"heal")
+	_check("iksir içiliyor: can artıyor, bir şişe gidiyor",
+		GameState.health() == hp + heal and GameState.potions() == full - 1,
+		"can %d -> %d (+%d beklenen), iksir %d" % [hp, GameState.health(), heal, GameState.potions()])
+	_check("içerken savunmasız: saldıramaz, atılamaz", _state() == &"Drink", "durum=%s" % _state())
+	var done := await _wait_until(func() -> bool: return _state() != &"Drink", 60)
+	_check("içme bitince kontrol geri geliyor", done, "durum=%s" % _state())
 
 
 # ---------------------------------------------------------------------------

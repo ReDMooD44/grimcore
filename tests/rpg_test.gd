@@ -32,6 +32,10 @@ func _ready() -> void:
 	_test_upgrades()
 	_test_additive_and_caps()
 	_test_equip_rules()
+	await _test_sell_and_ranged_slot()
+	await _test_potions_and_chapter()
+	_test_ranged_balance()
+	_test_inventory_menu()
 	await _test_shop()
 	await _test_collect()
 	await _test_enemy_reward()
@@ -210,6 +214,192 @@ func _test_equip_rules() -> void:
 			and is_equal_approx(GameState.stats.value(StatId.DAMAGE), 1.25),
 		"can çalma=%.2f, hasar=%.2f" % [
 			GameState.stats.value(StatId.LIFESTEAL), GameState.stats.value(StatId.DAMAGE)])
+
+
+func _test_sell_and_ranged_slot() -> void:
+	section("Satış ve menzilli yuva")
+	GameState.new_game()
+	GameState.collect("test/sell_1", 0, 0, &"vampir_yuzugu")
+	GameState.collect("test/sell_2", 0, 0, &"vampir_yuzugu")
+	GameState.equip(&"vampir_yuzugu")
+	_check("tapınak dışında satılmıyor", not GameState.sell_item(&"vampir_yuzugu"))
+
+	GameState.enter_shrine(&"test")
+	var price := GameState.sell_price(&"vampir_yuzugu")
+	_check("satış fiyatı alış fiyatının yarısı",
+		price == floori(GameState.ITEM_CATALOG.find(&"vampir_yuzugu").price * 0.5), "%d altın" % price)
+	var sold := GameState.sell_item(&"vampir_yuzugu")
+	_check("fazla kopya satılıyor, altın geliyor",
+		sold and GameState.gold() == price and GameState.item_count(&"vampir_yuzugu") == 1)
+	_check("kuşanılmış son kopya satılmıyor",
+		not GameState.sell_item(&"vampir_yuzugu") and GameState.item_count(&"vampir_yuzugu") == 1)
+	await get_tree().process_frame
+	var disk := _ledger_on_disk()
+	_check("satış ve altın aynı yazmada diske gitti",
+		disk.gold == price and disk.count(&"vampir_yuzugu") == 1)
+	GameState.exit_shrine(&"test")
+
+	GameState.collect("test/bow", 0, 0, &"av_yayi")
+	_check("menzilli silah ne silah ne aksesuar yuvasına giriyor",
+		not GameState.equip(&"av_yayi", Ledger.SLOT_WEAPON)
+			and not GameState.equip(&"av_yayi", Ledger.SLOT_ACCESSORY_2))
+	_check("menzilli silah kendi yuvasına giriyor",
+		GameState.equip(&"av_yayi")
+			and GameState.ledger.equipped_in(Ledger.SLOT_RANGED) == &"av_yayi")
+	_check("aksesuar menzilli yuvaya girmiyor",
+		not GameState.equip(&"vampir_yuzugu", Ledger.SLOT_RANGED))
+
+
+func _test_potions_and_chapter() -> void:
+	section("İksirler ve bölümler")
+	GameState.new_game()
+	var full := GameState.max_potions()
+	_check("yeni oyun 1. bölümde, dolu iksirlerle başlıyor",
+		GameState.potions() == full and full == 2 and GameState.chapter() == 1,
+		"iksir %d/%d, bölüm %d" % [GameState.potions(), full, GameState.chapter()])
+	_check("can doluyken iksir içilmiyor (boşa gitmesin)",
+		not GameState.can_drink() and GameState.drink_potion() == 0 and GameState.potions() == full)
+
+	GameState.damage_player(60)
+	var expected := GameState.potion_heal_amount()
+	var healed := GameState.drink_potion()
+	_check("iksir maksimum canın %35'ini iyileştirip bir şişe harcıyor",
+		healed == expected and expected == 35 and GameState.potions() == full - 1,
+		"iyileşen %d, beklenen %d" % [healed, expected])
+	await get_tree().process_frame
+	_check("içilen iksir diske hemen yazılıyor", _ledger_on_disk().potions == full - 1)
+
+	GameState.damage_player(GameState.max_health())
+	_check("ölmek iksirleri doldurmuyor", GameState.potions() == full - 1)
+	GameState.rest_at(&"test", ARENA)
+	_check("dinlenmek iksirleri doldurmuyor", GameState.potions() == full - 1)
+	GameState.load_game()
+	_check("oyunu kapatıp açmak iksirleri doldurmuyor", GameState.potions() == full - 1)
+
+	GameState.complete_chapter(1)
+	_check("bölüm tamamlanınca iksirler doluyor, sonraki bölüme geçiliyor",
+		GameState.potions() == full and GameState.chapter() == 2)
+	GameState.damage_player(60)
+	GameState.drink_potion()
+	GameState.complete_chapter(1)
+	_check("geçilmiş bölümü yeniden tamamlamak iksir vermiyor",
+		GameState.potions() == full - 1 and GameState.chapter() == 2)
+
+	GameState.add_souls(10000)
+	GameState.enter_shrine(&"test")
+	var before := GameState.potions()
+	GameState.upgrade_stat(StatId.POTION_COUNT)
+	_check("iksir sayısı yükseltilince yeni şişe dolu geliyor",
+		GameState.max_potions() == full + 1 and GameState.potions() == before + 1,
+		"iksir %d/%d" % [GameState.potions(), GameState.max_potions()])
+	var heal_before := GameState.potion_heal_amount()
+	GameState.upgrade_stat(StatId.POTION_HEAL)
+	_check("iksir gücü yükseltilince iyileştirme artıyor",
+		GameState.potion_heal_amount() > heal_before,
+		"%d -> %d" % [heal_before, GameState.potion_heal_amount()])
+	GameState.exit_shrine(&"test")
+
+
+func _test_ranged_balance() -> void:
+	section("Menzilli silahlar")
+	var library := load("res://resources/animations/player_anims.tres") as AnimationLibrary
+	var combo_time := 0.0
+	var combo_damage := 0.0
+	for i in PLAYER_ATTACKS.size():
+		combo_time += library.get_animation("attack_%d" % (i + 1)).length
+		combo_damage += (load(PLAYER_ATTACKS[i]) as AttackData).damage
+	var melee := combo_damage / combo_time
+
+	var weapons: Array[RangedData] = []
+	var names := PackedStringArray()
+	var ratio_ok := true
+	for item in GameState.ITEM_CATALOG.items:
+		if item.slot != ItemData.Slot.RANGED:
+			continue
+		weapons.append(item.ranged)
+		var ratio := item.ranged.damage_per_second() / melee
+		names.append("%s %%%d" % [item.display_name, roundi(ratio * 100.0)])
+		if ratio < 0.2 or ratio > 0.45:
+			ratio_ok = false
+	_check("her menzilli silah kombonun %20–45'i kadar hasar veriyor (asıl işi kılıç yapıyor)",
+		ratio_ok and weapons.size() == 3, ", ".join(names))
+
+	var fastest := weapons[0]
+	var piercing := weapons[0]
+	var spread := weapons[0]
+	for weapon in weapons:
+		if weapon.cooldown < fastest.cooldown:
+			fastest = weapon
+		if weapon.pierce > piercing.pierce:
+			piercing = weapon
+		if weapon.count > spread.count:
+			spread = weapon
+	_check("her menzilli silahın kendine özgü bir artısı var (hız, delme, yelpaze)",
+		fastest != piercing and piercing != spread and fastest != spread)
+
+
+func _test_inventory_menu() -> void:
+	section("Envanter menüsü")
+	GameState.new_game()
+	for i in 3:
+		GameState.collect("test/menu_ring_%d" % i, 0, 0, &"vampir_yuzugu")
+	GameState.collect("test/menu_sword", 0, 0, &"gumus_pala")
+	var menu := InventoryMenu.new()
+	add_child(menu)
+
+	menu.open()
+	_check("açılınca oyun duruyor; tapınak dışında yalnızca Envanter sekmesi var",
+		get_tree().paused and menu.tab_names() == PackedStringArray(["Envanter"]),
+		", ".join(menu.tab_names()))
+
+	menu.activate(menu.row_index(&"vampir_yuzugu"))
+	menu.activate(menu.row_index(&"vampir_yuzugu"))
+	_check("çantadaki yüzükler menüden iki aksesuar yuvasına kuşanılıyor",
+		GameState.equipped_count(&"vampir_yuzugu") == 2)
+	menu.activate(menu.row_index(&"vampir_yuzugu"))
+	_check("yuvalar doluyken aynı eşya seçilince bir kopyası çıkarılıyor",
+		GameState.equipped_count(&"vampir_yuzugu") == 1 and "çıkarıldı" in menu.message(),
+		menu.message())
+
+	menu.activate(menu.row_index(&"gumus_pala"))
+	menu.activate(menu.row_index(&"gumus_pala"))
+	_check("silah kuşanılıyor ama çıkarılamıyor, yalnızca değiştiriliyor",
+		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"gumus_pala"
+			and "çıkarılmaz" in menu.message(), menu.message())
+
+	menu.select_row(menu.row_index(&"vampir_yuzugu"))
+	menu.sell_selected()
+	_check("tapınak dışında satılmıyor",
+		GameState.item_count(&"vampir_yuzugu") == 3 and "tapınakta" in menu.message(), menu.message())
+	menu.close()
+	_check("kapanınca oyun devam ediyor", not get_tree().paused)
+
+	GameState.enter_shrine(&"test")
+	menu.open()
+	_check("tapınakta Dükkân ve Tapınak sekmeleri de açılıyor",
+		menu.tab_names() == PackedStringArray(["Envanter", "Dükkân", "Tapınak"]),
+		", ".join(menu.tab_names()))
+	for _i in 3:
+		menu.select_row(menu.row_index(&"vampir_yuzugu"))
+		menu.sell_selected()
+	var price := GameState.sell_price(&"vampir_yuzugu")
+	_check("fazla yüzükler yarı fiyatına satılıyor, takılı olan satılmıyor",
+		GameState.item_count(&"vampir_yuzugu") == 1 and GameState.gold() == price * 2
+			and "önce çıkar" in menu.message(),
+		"adet=%d, altın=%d, %s" % [GameState.item_count(&"vampir_yuzugu"), GameState.gold(), menu.message()])
+
+	menu.switch_tab(1)
+	menu.switch_tab(1)
+	var stats := menu.rows()
+	_check("Tapınak sekmesinde iksirler dahil bütün yükseltmeler var",
+		menu.current_tab() == "Tapınak" and stats.has(StatId.MAX_HEALTH) and stats.has(StatId.DAMAGE)
+			and stats.has(StatId.CRIT_CHANCE) and stats.has(StatId.POTION_COUNT)
+			and stats.has(StatId.POTION_HEAL),
+		"%s: %s" % [menu.current_tab(), str(stats)])
+
+	menu.close()
+	GameState.exit_shrine(&"test")
+	menu.queue_free()
 
 
 # ---------------------------------------------------------------------------
@@ -471,24 +661,28 @@ func _test_content_balance() -> void:
 
 	var weapons: Array[ItemData] = []
 	var accessories: Array[ItemData] = []
+	var ranged: Array[ItemData] = []
 	var over_cap := PackedStringArray()
 	for item_id in _shop_stock():
 		var item := GameState.ITEM_CATALOG.find(item_id)
 		if item == null:
 			continue
 		var copies := 1
-		if item.slot == ItemData.Slot.WEAPON:
-			weapons.append(item)
-		else:
-			accessories.append(item)
-			copies = 2
+		match item.slot:
+			ItemData.Slot.WEAPON:
+				weapons.append(item)
+			ItemData.Slot.RANGED:
+				ranged.append(item)
+			_:
+				accessories.append(item)
+				copies = 2
 		for mod in item.modifiers:
 			var def := GameState.STAT_TABLE.find(StringName(mod.stat))
 			if def.base + mod.value * copies > def.cap + 0.0001:
 				over_cap.append("%s/%s" % [item.id, mod.stat])
-	_check("dükkânda 3 yüzük/tılsım ve 2 kılıç var",
-		accessories.size() == 3 and weapons.size() == 2,
-		"aksesuar=%d, kılıç=%d" % [accessories.size(), weapons.size()])
+	_check("dükkânda 3 yüzük/tılsım, 2 kılıç ve 3 menzilli silah var",
+		accessories.size() == 3 and weapons.size() == 2 and ranged.size() == 3,
+		"aksesuar=%d, kılıç=%d, menzilli=%d" % [accessories.size(), weapons.size(), ranged.size()])
 	_check("hiçbir eşya tek başına tavanı aşmıyor (aksesuar iki tane takılsa bile)",
 		over_cap.is_empty(), ", ".join(over_cap))
 
@@ -568,19 +762,22 @@ func _test_zones() -> void:
 				kill_ok = false
 			if hits < 6.0 or hits > 12.0:
 				die_ok = false
-			if enemy.is_boss or enemy.hit_stun <= 0.0 or enemy.windup < 0.3:
+			if enemy.is_boss or enemy.knockback_scale <= 0.0 or enemy.windup < 0.3 \
+					or enemy.completes_chapter != 0:
 				shape_ok = false
 		_check("%s: düşmanlar girişte 1–4 komboda, bölge sonunda daha çabuk ölüyor" % tag,
 			kill_ok, ", ".join(kill_notes))
 		_check("%s: oyuncu girişte 6–12 darbede ölüyor" % tag, die_ok, ", ".join(die_notes))
-		_check("%s: sıradan düşmanlar sersemliyor ve en az 0.3 sn uyarıyor" % tag, shape_ok)
+		_check("%s: sıradan düşmanlar vurulunca savruluyor ve en az 0.3 sn uyarıyor" % tag, shape_ok)
 
 		var boss := zone.boss
 		var boss_combos := _combos(boss, combo, zone.exit_damage, zone.exit_armor_pen)
 		var boss_hits := float(zone.exit_health) / boss.attack.damage
+		_check("%s: boss savrulmuyor, ölünce bölümü bitiriyor" % tag,
+			boss.is_boss and boss.knockback_scale == 0.0 and boss.completes_chapter == zone.order,
+			"bölüm=%d" % boss.completes_chapter)
 		_check("%s: boss bölge sonunda 8–20 kombo sürüyor, oyuncuyu 5–10 darbede yeniyor" % tag,
-			boss.is_boss and boss.hit_stun == 0.0
-				and boss_combos >= 8.0 and boss_combos <= 20.0
+			boss_combos >= 8.0 and boss_combos <= 20.0
 				and boss_hits >= 5.0 and boss_hits <= 10.0,
 			"%s: %.1f kombo, %.1f darbe" % [boss.display_name, boss_combos, boss_hits])
 
@@ -621,14 +818,17 @@ func _test_zones() -> void:
 	for zone in zones:
 		souls_total += zone.souls_target
 		gold_total += zone.gold_target
-	_check("üç bölgenin ruhu tapınağın tamamına neredeyse yetiyor (%85–110)",
-		souls_total >= shrine_total * 0.85 and souls_total <= shrine_total * 1.10,
+	# İksir yükseltmeleri ve menzilli silahlar geldiğinden beri tapınak ve
+	# dükkân, bir oyunda kazanılandan fazlasını satıyor: her şeyi almak
+	# değil, seçmek gerekiyor. Ama gelir, ikisinin de büyük kısmına yetmeli.
+	_check("üç bölgenin ruhu tapınağın %70–100'üne yetiyor (hepsi değil, seçim gerekiyor)",
+		souls_total >= shrine_total * 0.70 and souls_total <= shrine_total,
 		"%d ruh / tapınak %d" % [souls_total, shrine_total])
 	var shop_total := 0
 	for item_id in _shop_stock():
 		shop_total += GameState.ITEM_CATALOG.find(item_id).price
-	_check("üç bölgenin altını dükkânın tamamına yetiyor, fazlası %30'u geçmiyor",
-		gold_total >= shop_total and gold_total <= shop_total * 1.30,
+	_check("üç bölgenin altını dükkânın %70–100'üne yetiyor (fazlaları satmak da gelir)",
+		gold_total >= shop_total * 0.70 and gold_total <= shop_total,
 		"%d altın / dükkân %d" % [gold_total, shop_total])
 
 

@@ -1,4 +1,4 @@
-[gd_resource type="AnimationLibrary" load_steps=10 format=3]
+[gd_resource type="AnimationLibrary" load_steps=12 format=3]
 
 ; Oyuncunun butun animasyonlari ve SALDIRI ZAMANLAMASI burada.
 ;
@@ -398,15 +398,73 @@ tracks/3/keys = {
 "values": [Vector2(0.9, 1.12), Vector2(1.12, 0.9), Vector2(1, 1)]
 }
 
+[sub_resource type="Animation" id="Animation_shoot"]
+resource_name = "shoot"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1.12, 0.9), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/SwordPivot:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_drink"]
+resource_name = "drink"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.94, 1.06), Vector2(1.04, 0.96), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/SwordPivot:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
 [resource]
 _data = {
 &"attack_1": SubResource("Animation_attack_1"),
 &"attack_2": SubResource("Animation_attack_2"),
 &"attack_3": SubResource("Animation_attack_3"),
 &"dash": SubResource("Animation_dash"),
+&"drink": SubResource("Animation_drink"),
 &"double_jump": SubResource("Animation_double_jump"),
 &"fall": SubResource("Animation_fall"),
 &"idle": SubResource("Animation_idle"),
 &"jump": SubResource("Animation_jump"),
-&"run": SubResource("Animation_run")
+&"run": SubResource("Animation_run"),
+&"shoot": SubResource("Animation_shoot")
 }

@@ -29,6 +29,14 @@ func wants_dash() -> bool:
 	return input_queue.consume(&"dash")
 
 
+func wants_shoot() -> bool:
+	return input_queue.consume(&"shoot")
+
+
+func wants_heal() -> bool:
+	return input_queue.consume(&"heal")
+
+
 ## Kuyrukta bir saldırı basması varsa ya da (Player.attack_hold_repeats
 ## açıkken) tuş basılı tutuluyorsa true.
 func wants_attack() -> bool:
@@ -37,7 +45,7 @@ func wants_attack() -> bool:
 	return player.attack_hold_repeats and input_queue.is_held(&"attack")
 
 
-## Dash veya saldırı girişi varsa geçişi yapar ve true döner. Durumlar
+## Dash, saldırı, atış ya da iksir girişi varsa geçişi yapar ve true döner. Durumlar
 ## bunu physics_update'in ilk satırında çağırıp, true ise kendi
 ## işlerini atlar.
 func try_common_transitions() -> bool:
@@ -46,6 +54,12 @@ func try_common_transitions() -> bool:
 		return true
 	if not player.attacks.is_empty() and wants_attack():
 		transition_requested.emit(&"Attack", {"combo_index": 0})
+		return true
+	if player.can_shoot() and wants_shoot():
+		transition_requested.emit(&"Shoot", {})
+		return true
+	if GameState.can_drink() and wants_heal():
+		transition_requested.emit(&"Drink", {})
 		return true
 	return false
 

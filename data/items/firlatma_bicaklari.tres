@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/rpg/ranged_data.gd" id="2_ranged"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+
+[sub_resource type="Resource" id="AttackData_shot"]
+script = ExtResource("3_attack")
+animation = &""
+damage = 8
+hit_stop = 0.0
+knockback = Vector2(80, -30)
+lunge_speed = 0.0
+gravity_scale = 1.0
+hitbox_offset = Vector2(0, 0)
+hitbox_size = Vector2(12, 4)
+
+[sub_resource type="Resource" id="RangedData_shot"]
+script = ExtResource("2_ranged")
+attack = SubResource("AttackData_shot")
+projectile_speed = 760.0
+cooldown = 0.7
+max_range = 300.0
+pierce = 0
+count = 3
+spread_degrees = 16.0
+color = Color(0.88, 0.9, 0.95, 1)
+size = Vector2(12, 4)
+
+[resource]
+script = ExtResource("1_item")
+id = &"firlatma_bicaklari"
+display_name = "Fırlatma Bıçakları"
+slot = 2
+price = 420
+modifiers = Array[StatModifier]([])
+ranged = SubResource("RangedData_shot")
+description = "Üç bıçak yelpaze gibi açılır. Kısa menzil; yakına gelen düşmana üçü birden saplanır."

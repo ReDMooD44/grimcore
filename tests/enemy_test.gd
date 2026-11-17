@@ -28,11 +28,14 @@ func _ready() -> void:
 	await _test_chases()
 	await _test_telegraph_and_hit()
 	await _test_invulnerability()
-	await _test_stagger_interrupts()
-	await _test_boss_not_staggered()
+	await _test_hits_do_not_interrupt()
+	await _test_knockback_when_not_attacking()
 	await _test_death_and_temporary_respawn()
 	await _test_boss_stays_dead()
 	await _test_ledge()
+	await _test_bow()
+	await _test_knives()
+	await _test_crossbow_pierces()
 
 	finish()
 
@@ -125,47 +128,47 @@ func _test_invulnerability() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Sersemleme
+# Vurulmak
 # ---------------------------------------------------------------------------
 
-func _test_stagger_interrupts() -> void:
-	section("Sersemleme")
+## Vuruşlar düşmanın saldırısını kesmiyor: oyuncu bir düşmanı kombo içinde
+## kilitleyip hiç karşılık görmeden öldüremesin.
+func _test_hits_do_not_interrupt() -> void:
+	section("Vurulmak")
 	await _reset(-40.0)
-	var enemy := _spawn(GRUNT, 0.0, "test/stagger")
-	var data := enemy.data
+	var enemy := _spawn(GRUNT, 0.0, "test/no_interrupt")
 	await _wait_until(func() -> bool: return _enemy_state(enemy) == &"Attack", 60)
 	var hp_before := GameState.health()
 
 	var hit := _packet(1)
 	hit.knockback = Vector2(200.0, -50.0)
 	enemy.hurtbox.take_hit(hit)
-	_check("uyarı sırasında vurulan düşman sersemliyor",
-		_enemy_state(enemy) == &"Stagger", "durum=%s" % _enemy_state(enemy))
-
-	var struck := false
-	for _i in ceili((data.windup + data.active) * Engine.physics_ticks_per_second):
-		await _step(1)
-		if enemy.hitbox.monitoring:
-			struck = true
-	_check("kesilen saldırı hiç vurmuyor",
-		not struck and GameState.health() == hp_before,
-		"vurdu=%s, can %d -> %d" % [struck, hp_before, GameState.health()])
+	_check("saldırırken vurulan düşman saldırısını bırakmıyor ve savrulmuyor",
+		_enemy_state(enemy) == &"Attack" and absf(enemy.velocity.x) < 1.0,
+		"durum=%s, vx=%.0f" % [_enemy_state(enemy), enemy.velocity.x])
+	var hurt := await _wait_until(func() -> bool: return GameState.health() < hp_before, 90)
+	_check("vuruşa rağmen saldırısı isabet ediyor", hurt)
 
 
-func _test_boss_not_staggered() -> void:
-	await _reset(-60.0)
-	var boss := _spawn(BOSS, 0.0, "test/boss_stagger")
-	await _wait_until(func() -> bool: return _enemy_state(boss) == &"Attack", 60)
-	var hp_before := GameState.health()
-
+func _test_knockback_when_not_attacking() -> void:
+	await _reset(-200.0)
+	var enemy := _spawn(GRUNT, 0.0, "test/knockback")
+	await _wait_until(func() -> bool: return _enemy_state(enemy) == &"Chase", 30)
 	var hit := _packet(1)
-	hit.knockback = Vector2(300.0, -100.0)
-	boss.hurtbox.take_hit(hit)
-	_check("boss vurulunca ne sersemliyor ne savruluyor",
-		_enemy_state(boss) == &"Attack" and absf(boss.velocity.x) < 1.0,
-		"durum=%s, vx=%.0f" % [_enemy_state(boss), boss.velocity.x])
-	var hurt := await _wait_until(func() -> bool: return GameState.health() < hp_before, 120)
-	_check("boss'un saldırısı vuruşa rağmen isabet ediyor", hurt)
+	hit.knockback = Vector2(200.0, -50.0)
+	enemy.hurtbox.take_hit(hit)
+	_check("saldırmıyorken vurulan düşman geri savruluyor ama kovalamayı bırakmıyor",
+		enemy.velocity.x > 100.0 and _enemy_state(enemy) == &"Chase",
+		"durum=%s, vx=%.0f" % [_enemy_state(enemy), enemy.velocity.x])
+
+	await _reset(-200.0)
+	var boss := _spawn(BOSS, 0.0, "test/immovable")
+	await _wait_until(func() -> bool: return _enemy_state(boss) == &"Chase", 30)
+	var push := _packet(1)
+	push.knockback = Vector2(300.0, -100.0)
+	boss.hurtbox.take_hit(push)
+	_check("boss vurulunca hiç savrulmuyor",
+		boss.velocity.x <= 0.0, "vx=%.0f" % boss.velocity.x)
 
 
 # ---------------------------------------------------------------------------
@@ -208,9 +211,15 @@ func _test_boss_stays_dead() -> void:
 	await _reset(-700.0)
 	var boss := _spawn(BOSS, 0.0, "test/boss")
 	await _step(5)
+	GameState.ledger.potions = 0
+	var chapter_before := GameState.chapter()
 	boss.hurtbox.take_hit(_packet(99999))
 	_check("boss'un ölümü kalıcı bayrak olarak yazılıyor",
 		GameState.has_flag("test/boss") and not GameState.is_killed("test/boss"))
+	_check("bölüm sonu boss'u ölünce bölüm tamamlanıyor ve iksirler doluyor",
+		GameState.chapter() == chapter_before + 1 and GameState.potions() == GameState.max_potions(),
+		"bölüm %d -> %d, iksir %d/%d" % [chapter_before, GameState.chapter(),
+			GameState.potions(), GameState.max_potions()])
 
 	await get_tree().process_frame
 	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
@@ -225,8 +234,99 @@ func _test_boss_stays_dead() -> void:
 
 
 # ---------------------------------------------------------------------------
+# Menzilli silahlar
+# ---------------------------------------------------------------------------
+
+func _test_bow() -> void:
+	section("Menzilli")
+	await _reset(-300.0)
+	_equip_ranged(&"av_yayi")
+	# 300 piksel uzakta: düşmanın fark etme mesafesinin (260) dışında.
+	var enemy := _spawn(GRUNT, 0.0, "test/bow_target")
+	await _step(5)
+	var hp := enemy.health
+	var spawned := _count_projectiles()
+
+	await _wait_until(func() -> bool: return _player.can_shoot(), 120)
+	await _tap(&"shoot")
+	_check("atış tuşu bir ok çıkarıyor", spawned[0] == 1, "mermi=%d" % spawned[0])
+	await _tap(&"shoot")
+	_check("bekleme süresi dolmadan ikinci ok çıkmıyor", spawned[0] == 1, "mermi=%d" % spawned[0])
+
+	var bow := GameState.ITEM_CATALOG.find(&"av_yayi").ranged
+	var hit := await _wait_until(func() -> bool: return enemy.health < hp, 60)
+	_check("ok uçup düşmana saldırının hasarı kadar vuruyor",
+		hit and hp - enemy.health == bow.attack.damage,
+		"düşen=%d, ok=%d" % [hp - enemy.health, bow.attack.damage])
+	await _step(3)
+	_check("isabet eden ok kayboluyor", _projectiles().is_empty())
+
+
+func _test_knives() -> void:
+	await _reset(-300.0)
+	_equip_ranged(&"firlatma_bicaklari")
+	var spawned := _count_projectiles()
+	await _wait_until(func() -> bool: return _player.can_shoot(), 120)
+	await _tap(&"shoot")
+	var angles := {}
+	for projectile in _projectiles():
+		angles[snappedf(projectile.rotation, 0.01)] = true
+	var knives := GameState.ITEM_CATALOG.find(&"firlatma_bicaklari").ranged
+	_check("bıçaklar tek atışta yelpaze gibi farklı açılarla çıkıyor",
+		spawned[0] == knives.count and angles.size() == knives.count,
+		"mermi=%d, açı=%d" % [spawned[0], angles.size()])
+	# Menzilleri kısa; uçup kaybolsunlar.
+	await _wait_until(func() -> bool: return _projectiles().is_empty(), 120)
+
+
+func _test_crossbow_pierces() -> void:
+	await _reset(-300.0)
+	_equip_ranged(&"agir_arbalet")
+	var front := _spawn(GRUNT, 0.0, "test/pierce_front")
+	var back := _spawn(GRUNT, 60.0, "test/pierce_back")
+	await _step(5)
+	var front_hp := front.health
+	var back_hp := back.health
+	await _wait_until(func() -> bool: return _player.can_shoot(), 120)
+	await _tap(&"shoot")
+	await _wait_until(func() -> bool: return back.health < back_hp, 60)
+	_check("arbalet cıvatası öndeki düşmanı delip arkadakini de vuruyor",
+		front.health < front_hp and back.health < back_hp,
+		"ön %d -> %d, arka %d -> %d" % [front_hp, front.health, back_hp, back.health])
+
+
+# ---------------------------------------------------------------------------
 # Yardımcılar
 # ---------------------------------------------------------------------------
+
+func _equip_ranged(item_id: StringName) -> void:
+	GameState.collect("test/own_%s" % item_id, 0, 0, item_id)
+	GameState.equip(item_id)
+	_player.set_facing(1)
+
+
+func _projectiles() -> Array[Projectile]:
+	var found: Array[Projectile] = []
+	for child in _world.get_children():
+		if child is Projectile and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+## Bundan sonra dünyaya eklenen mermileri sayar. Dizinin ilk elemanı sayaç.
+func _count_projectiles() -> Array:
+	var counter := [0]
+	_world.child_entered_tree.connect(func(node: Node) -> void:
+		if node is Projectile:
+			counter[0] += 1)
+	return counter
+
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await _step(2)
+	Input.action_release(action)
+
 
 func _build_world() -> void:
 	_world = Node2D.new()

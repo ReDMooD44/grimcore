@@ -82,6 +82,46 @@ zırhlı.
   Tavanın ulaşılabilir ama yalnızca bilinçli bir yapıyla ulaşılabilir olması
   bilinçli.
 
+## İksirler
+
+Her bölüm iksirlerle başlıyor ve iksirler **yalnızca bölüm sonu boss'u
+ölünce doluyor**. Dinlenmek, ölmek ve oyunu kapatıp açmak doldurmuyor; kalan
+sayı Defter'de duruyor ve her içişte anında yazılıyor. Bu yüzden iksir bir
+bölüm boyunca idareli kullanılması gereken bir kaynak.
+
+| Seviye | İksir sayısı | Fiyat | | İksir gücü | Fiyat |
+|---|---|---|---|---|---|
+| — | 2 | | | %35 | |
+| 1 | 3 | 100 | | %40 | 80 |
+| 2 | 4 | 160 | | %45 | 120 |
+| 3 | 5 | 250 | | %50 | 180 |
+| 4 | | | | %55 | 270 |
+
+- İçmek canı **anında** iyileştiriyor ama 0.5 sn savunmasız bırakıyor:
+  saldıramaz, atılamaz, zıplayamazsın. Düşmanın dibinde içmek bir risk.
+- Can doluyken iksir içilmiyor; şişe boşa gitmesin.
+- İksir sayısı yükseltilince **yeni şişe dolu geliyor**. Bölüm ortasında bir
+  doldurma hakkı gibi görünebilir, ama pahalı ve tek seferlik.
+- İksir gücü maksimum canın yüzdesi: can yükseldikçe iksir de büyüyor.
+
+## Menzilli silahlar
+
+Ayrı bir yuva, ayrı bir tuş (C / U). Kılıç her zaman elde; menzilli silah
+yanına ekleniyor. Mermi yok, sınırı bekleme süresi. Hasar kılıçla aynı yoldan
+hesaplanıyor: tapınaktaki hasar, kritik, zırh delme ve can çalma mermilere de
+işliyor.
+
+| Eşya | Atış | Bekleme | Menzil | Artısı | Kombonun | Fiyat |
+|---|---|---|---|---|---|---|
+| Av Yayı | 14 | 0.55 sn | 560 | en hızlı | %30 | 300 |
+| Fırlatma Bıçakları | 3 × 8 | 0.70 sn | 300 | yelpaze, yakında hepsi saplanır | %40 | 420 |
+| Ağır Arbalet | 32 | 1.10 sn | 720 | ilk düşmanı delip arkadakini vurur | %34 | 620 |
+
+**Bilerek kılıçtan zayıf:** saniyedeki hasarları 3'lü kombonun %30–40'ı.
+Uzaktan güvenli bir dürtme; yaklaşan düşmanı eritmek, kaçan boss'u
+kovalamadan vurmak için. Asıl işi kombo yapıyor. `rpg_test` bunu %20–45
+bandında tutuyor.
+
 ## Bölgeler ve düşmanlar
 
 Düşmanlar oyuncunun **en üst** gücüne göre değil, o bölgeye gelirken
@@ -101,8 +141,8 @@ okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karş�
 - Oyuncu bölgeye girerken sıradan düşmanın **6–12 darbesiyle** ölür.
 - Boss, bölge sonundaki güçle **8–20 kombo** sürer ve oyuncuyu **5–10 darbede**
   yener.
-- Sıradan düşmanlar sersemler ve en az **0.3 sn** uyarı verir; boss'lar
-  sersemlemez.
+- Sıradan düşmanlar en az **0.3 sn** uyarı verir. Saldırmıyorken vurulunca
+  geri savrulurlar; boss'lar hiç savrulmaz ve ölünce bölümü bitirir.
 - Her bölgenin en zayıf düşmanı, öncekinin en güçlüsünden güçlü ve değerli.
 
 ### Beklenen oyuncu
@@ -149,9 +189,12 @@ bilinçli olarak sonuna kadar zor.
 | 3. bölge | 3700 | 1000 | ~30 düşman + boss + 200 altınlık sandık |
 | **Toplam** | **6500** | **2800** | |
 
-Toplam ruh, tapınağın tamamının (6880) %94'ü: üç statın da son seviyesi ancak
-oyunun sonunda, biraz da geri dönüp avlanarak alınıyor. Toplam altın,
-dükkânın tamamını (2560) %9 farkla karşılıyor.
+Toplam ruh, tapınağın tamamının (8040, iksir yükseltmeleri dahil) %81'i;
+toplam altın, dükkânın tamamının (3900, menzilli silahlar dahil) %72'si. Yani
+bir oyunda **her şey alınamıyor, seçmek gerekiyor**: saldırı mı, can mı,
+iksir mi; yay mı, ikinci yüzük mü. Fazla eşyaları tapınakta yarı fiyatına
+satmak bu açığı biraz kapatıyor. `rpg_test` iki oranın da %70–100 arasında
+kaldığını kontrol ediyor: hepsine yetmesin, ama çoğuna yetsin.
 
 Bu gelirle 1. bölge sonunda Can ve Hasar'da 4–5'er seviye (~830 ruh) ve bir
 dükkân eşyası alınıyor; Kemikkıran 2. bölgenin sonu civarında.

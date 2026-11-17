@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="2_hurtbox"]
@@ -9,7 +9,6 @@
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_idle.gd" id="7_idle"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_chase.gd" id="8_chase"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_attack.gd" id="9_attack"]
-[ext_resource type="Script" path="res://scripts/enemies/states/enemy_stagger.gd" id="10_stagger"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_dead.gd" id="11_dead"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
@@ -105,9 +104,6 @@ script = ExtResource("8_chase")
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("9_attack")
-
-[node name="Stagger" type="Node" parent="StateMachine"]
-script = ExtResource("10_stagger")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("11_dead")

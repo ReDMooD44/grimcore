@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2_dummy"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="10_kemik_asker"]
 [ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="11_magara_sicani"]
 [ext_resource type="Resource" path="res://data/enemies/z1_mahzen_bekcisi.tres" id="12_mahzen_bekcisi"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="13_inventory"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1800, 120)
@@ -71,7 +72,7 @@ debug_color = Color(0.886275, 0.321569, 0.329412, 0.14902)
 [node name="Shrine" parent="World" instance=ExtResource("4_shrine")]
 position = Vector2(-120, 0)
 shrine_id = &"arena_start"
-shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"kemikkiran"])
+shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"kemikkiran", &"av_yayi", &"firlatma_bicaklari", &"agir_arbalet"])
 
 [node name="ChestFloor" parent="World" instance=ExtResource("5_chest")]
 position = Vector2(40, 0)
@@ -122,10 +123,17 @@ spawn_id = "arena/mahzen_bekcisi"
 offset_left = 20.0
 offset_top = 16.0
 offset_right = 520.0
-offset_bottom = 120.0
+offset_bottom = 190.0
 theme_override_colors/font_color = Color(0.792157, 0.819608, 0.882353, 1)
 theme_override_font_sizes/font_size = 15
-text = "A / D  ·  ← →      hareket\nSPACE / K            zıpla  (havada tekrar: çift zıplama)\nSHIFT / L             dash\nJ / X                      saldır  (bas ya da basılı tut: 3'lü kombo)\nE / ↑                      dinlen, sandık aç"
+text = "A / D  ·  ← →      hareket
+SPACE / K            zıpla  (havada tekrar: çift zıplama)
+SHIFT / L             dash
+J / X                      saldır  (bas ya da basılı tut: 3'lü kombo)
+C / U                      menzilli atış  (menzilli silah kuşanılıysa)
+Q / H                      iksir iç
+E / ↑                      dinlen, sandık aç
+I / Tab                   envanter  (tapınakta: dükkân ve yükseltme)"
 
 [node name="Hud" type="Label" parent="UI"]
 anchors_preset = 1
@@ -140,3 +148,6 @@ theme_override_colors/font_color = Color(0.92549, 0.937255, 0.968627, 1)
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 2
 script = ExtResource("7_hud")
+
+[node name="InventoryMenu" type="CanvasLayer" parent="."]
+script = ExtResource("13_inventory")

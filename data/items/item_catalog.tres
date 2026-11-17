@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemCatalog" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="ItemCatalog" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/item_catalog.gd" id="1_catalog"]
 [ext_resource type="Resource" path="res://data/items/demir_kilic.tres" id="2_demir_kilic"]
@@ -10,7 +10,10 @@
 [ext_resource type="Resource" path="res://data/items/keskinlik_tilsimi.tres" id="8_keskinlik_tilsimi"]
 [ext_resource type="Resource" path="res://data/items/gumus_pala.tres" id="9_gumus_pala"]
 [ext_resource type="Resource" path="res://data/items/kemikkiran.tres" id="10_kemikkiran"]
+[ext_resource type="Resource" path="res://data/items/av_yayi.tres" id="11_av_yayi"]
+[ext_resource type="Resource" path="res://data/items/agir_arbalet.tres" id="12_agir_arbalet"]
+[ext_resource type="Resource" path="res://data/items/firlatma_bicaklari.tres" id="13_firlatma_bicaklari"]
 
 [resource]
 script = ExtResource("1_catalog")
-items = Array[ItemData]([ExtResource("2_demir_kilic"), ExtResource("3_kan_yuzugu"), ExtResource("4_delici_tilsim"), ExtResource("5_cevik_bilezik"), ExtResource("6_vampir_yuzugu"), ExtResource("7_ruzgar_yuzugu"), ExtResource("8_keskinlik_tilsimi"), ExtResource("9_gumus_pala"), ExtResource("10_kemikkiran")])
+items = Array[ItemData]([ExtResource("2_demir_kilic"), ExtResource("3_kan_yuzugu"), ExtResource("4_delici_tilsim"), ExtResource("5_cevik_bilezik"), ExtResource("6_vampir_yuzugu"), ExtResource("7_ruzgar_yuzugu"), ExtResource("8_keskinlik_tilsimi"), ExtResource("9_gumus_pala"), ExtResource("10_kemikkiran"), ExtResource("11_av_yayi"), ExtResource("12_agir_arbalet"), ExtResource("13_firlatma_bicaklari")])

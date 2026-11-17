@@ -18,8 +18,9 @@ extends Resource
 const SLOT_WEAPON := &"weapon"
 const SLOT_ACCESSORY_1 := &"accessory_1"
 const SLOT_ACCESSORY_2 := &"accessory_2"
+const SLOT_RANGED := &"ranged"
 ## Boş yuva aranırken bu sıra kullanılır.
-const SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ACCESSORY_1, SLOT_ACCESSORY_2]
+const SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ACCESSORY_1, SLOT_ACCESSORY_2, SLOT_RANGED]
 const ACCESSORY_SLOTS: Array[StringName] = [SLOT_ACCESSORY_1, SLOT_ACCESSORY_2]
 
 var souls: int = 0
@@ -33,6 +34,12 @@ var equipped: Dictionary = {}
 ## kalıcı dünya bayrakları: persist_id -> true. Açılmış sandık, toplanmış
 ## eşya, kesilmiş boss. Yalnızca eklenir, hiç silinmez.
 var flags: Dictionary = {}
+## İçinde bulunulan bölüm. Bölüm sonu boss'u ölünce artar.
+var chapter: int = 1
+## Kalan iksir. Dinlenmek, ölmek ve oyunu yeniden açmak doldurmuyor,
+## yalnızca bölüm tamamlanınca doluyor; bu yüzden Defter'de.
+## -1: "henüz belirlenmedi, dolu başla" (yeni oyun ve iksirden önceki kayıtlar).
+var potions: int = -1
 
 
 func _init() -> void:
@@ -75,6 +82,8 @@ func to_dict() -> Dictionary:
 		"inventory": items,
 		"equipped": gear,
 		"flags": Array(flag_list),
+		"chapter": chapter,
+		"potions": potions,
 	}
 
 
@@ -99,6 +108,9 @@ static func from_dict(data: Dictionary) -> Ledger:
 	var gear := _as_dict(data.get("equipped"))
 	for slot in SLOTS:
 		ledger.equipped[slot] = StringName(str(gear.get(String(slot), "")))
+
+	ledger.chapter = maxi(int(data.get("chapter", 1)), 1)
+	ledger.potions = int(data.get("potions", -1))
 
 	var flag_list = data.get("flags")
 	if flag_list is Array:
