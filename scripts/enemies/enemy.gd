@@ -18,7 +18,7 @@ extends CharacterBody2D
 ## gelen olaylar, bu yüzden geçişi burası başlatıyor.
 ##
 ## Ölüm kaydı: sıradan düşman Oturum'a yazılır, dinlenince geri gelir. Boss
-## Defter'e kalıcı bayrak olarak yazılır, bir daha hiç gelmez.
+## dinlenince ve ölünce gelmez, oyun yeniden açılınca gelir.
 
 signal health_changed(current: int, maximum: int)
 ## Canı bittiği an. DefeatReward bunu dinleyip ruhu ve altını geçiriyor.
@@ -197,7 +197,7 @@ func die() -> void:
 	if spawn_id.is_empty():
 		push_warning("Enemy '%s': spawn_id boş, ölümü kaydedilmedi." % name)
 	elif data.is_boss:
-		GameState.set_flag(spawn_id)
+		GameState.defeat_boss(spawn_id)
 	else:
 		GameState.register_kill(spawn_id)
 	if data.completes_chapter > 0:
@@ -212,7 +212,7 @@ func _already_dead() -> bool:
 	if spawn_id.is_empty():
 		return false
 	if data.is_boss:
-		return GameState.has_flag(spawn_id)
+		return GameState.is_boss_defeated(spawn_id)
 	return GameState.is_killed(spawn_id)
 
 

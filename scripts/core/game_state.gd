@@ -13,7 +13,10 @@ extends Node
 ##   - Ruh ve altın kazanıldığı an Defter'e geçer.
 ##   - Dükkân ve stat yükseltmesi yalnızca tapınakta.
 ##   - Ölüm cezalı bir dinlenmedir: ruhların %30'u silinir, son tapınakta
-##     doğulur, can dolar, geçici düşmanlar yeniden doğar.
+##     doğulur, can ve iksirler dolar, geçici düşmanlar yeniden doğar.
+##   - Tapınakta dinlenmek canı ve iksirleri doldurur. Boss öldürmek iksir
+##     doldurmaz.
+##   - Boss'lar dinlenince ve ölünce geri gelmez; oyun yeniden açılınca gelir.
 ##   - Oyunu kapatıp açmak kabul edilmiş bir kaçış yolu: ceza yok,
 ##     son tapınakta doğulur.
 ##
@@ -65,6 +68,9 @@ var current_shrine: StringName = &""
 ## dinlenme) son olayı buradan okuyabilsin diye.
 var last_event: String = ""
 
+## Bu açılışta yenilen boss'lar. Kayda yazılmıyor ve dinlenince, ölünce
+## silinmiyor; yalnızca oyun yeniden açılınca (load_game, new_game).
+var _defeated_bosses: Dictionary = {}
 var _pending_spawn: StringName = &""
 var _flush_queued: bool = false
 var _respawning: bool = false
@@ -128,22 +134,23 @@ func _start_session() -> void:
 	current_shrine = &""
 	_pending_spawn = checkpoint.shrine_id
 	stats.rebuild(ledger)
-	# Yeni oyun ya da iksirlerden önceki bir kayıt: dolu başla. Diske hemen
-	# yazmıyoruz; ilk gerçek değişiklikle birlikte gidiyor.
-	if ledger.potions < 0:
-		ledger.potions = max_potions()
+	# Oyun her açıldığında boss'lar geri doğuyor; dinlenince ve ölünce değil.
+	_defeated_bosses.clear()
 	_reset_session()
-	potions_changed.emit(ledger.potions, max_potions())
 	souls_changed.emit(ledger.souls)
 	gold_changed.emit(ledger.gold)
 	stats_changed.emit()
 	inventory_changed.emit()
 
 
+## Dinlenme, ölüm ve oyunun açılışı: can ve iksirler dolar, geçici düşmanlar
+## geri gelir.
 func _reset_session() -> void:
 	session = Session.new()
 	session.health = stats.max_health()
+	session.potions = max_potions()
 	health_changed.emit(session.health, stats.max_health())
+	potions_changed.emit(session.potions, max_potions())
 
 
 # ---------------------------------------------------------------------------
@@ -379,8 +386,8 @@ func upgrade_stat(stat: StringName) -> bool:
 	# daha önemli.
 	var gained := max_potions() - potions_before
 	if gained > 0:
-		ledger.potions += gained
-		potions_changed.emit(ledger.potions, max_potions())
+		session.potions += gained
+		potions_changed.emit(session.potions, max_potions())
 	_log("%s yükseltildi: %d ruh" % [StatId.display_name(stat), cost])
 	return true
 
@@ -433,15 +440,16 @@ func sell_item(item_id: StringName) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# İksirler ve bölümler (Defter)
+# İksirler (Oturum) ve bölümler (Defter)
 #
-# İksirler dinlenince, ölünce ya da oyun yeniden açılınca DOLMUYOR; yalnızca
-# bölüm sonu boss'u ölünce doluyor. Bu yüzden kalan sayı Defter'de ve her
-# içişte anında yazılıyor: oyunu kapatıp açmak iksir kazandırmamalı.
+# İksirler tapınakta dinlenince doluyor. Ölüm cezalı bir dinlenme, oyunu
+# açmak da dinlenmekle aynı sonucu veriyor; ikisi de dolduruyor. Bu yüzden
+# kalan sayı kayda yazılmıyor, Oturum'da duruyor. Boss öldürmek iksir
+# doldurmuyor; yalnızca bölümü ilerletiyor.
 # ---------------------------------------------------------------------------
 
 func potions() -> int:
-	return ledger.potions
+	return session.potions
 
 
 func max_potions() -> int:
@@ -459,31 +467,46 @@ func chapter() -> int:
 ## İçmeye değer mi: iksir var ve can dolu değil. Dolu canla içmek bir
 ## iksiri boşa harcamak olurdu.
 func can_drink() -> bool:
-	return not _respawning and ledger.potions > 0 and session.health < max_health()
+	return not _respawning and session.potions > 0 and session.health < max_health()
 
 
 ## Bir iksir harcar ve canı iyileştirir. İyileşen canı döndürür.
 func drink_potion() -> int:
 	if not can_drink():
 		return 0
-	ledger.potions -= 1
+	session.potions -= 1
 	var healed := heal_player(potion_heal_amount())
-	potions_changed.emit(ledger.potions, max_potions())
-	_mark_dirty()
+	potions_changed.emit(session.potions, max_potions())
 	return healed
 
 
-## Bölüm sonu boss'u öldü: bir sonraki bölüme geçilir ve iksirler dolar.
-## Geçilmiş bir bölümü yeniden tamamlamak bir şey vermez.
+## Bölüm sonu boss'u öldü: bir sonraki bölüme geçilir. İksir doldurmuyor;
+## iksirler tapınakta doluyor. Geçilmiş bir bölümü yeniden tamamlamak
+## (yeniden doğan boss'u tekrar kesmek) bölümü geri almıyor.
 func complete_chapter(number: int) -> void:
 	if number < ledger.chapter:
 		return
 	ledger.chapter = number + 1
-	ledger.potions = max_potions()
-	potions_changed.emit(ledger.potions, max_potions())
 	chapter_completed.emit(number)
-	_log("%d. bölüm tamamlandı: iksirler doldu." % number)
+	_log("%d. bölüm tamamlandı." % number)
 	_mark_dirty()
+
+
+# ---------------------------------------------------------------------------
+# Boss'lar (açılış boyunca)
+#
+# Yenilen boss dinlenince ve ölünce geri gelmiyor, ama oyun yeniden
+# açılınca geliyor. Bu yüzden ne Defter'de ne Oturum'da: GameState'in
+# kendisinde, yalnızca load_game ve new_game'in temizlediği bir listede.
+# Ödülü (ruh, altın) ve bölüm ilerlemesi ise Defter'e anında yazılıyor.
+# ---------------------------------------------------------------------------
+
+func defeat_boss(spawn_id: String) -> void:
+	_defeated_bosses[spawn_id] = true
+
+
+func is_boss_defeated(spawn_id: String) -> bool:
+	return _defeated_bosses.has(spawn_id)
 
 
 # ---------------------------------------------------------------------------

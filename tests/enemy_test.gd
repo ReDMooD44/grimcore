@@ -31,7 +31,7 @@ func _ready() -> void:
 	await _test_hits_do_not_interrupt()
 	await _test_knockback_when_not_attacking()
 	await _test_death_and_temporary_respawn()
-	await _test_boss_stays_dead()
+	await _test_boss_persistence()
 	await _test_ledge()
 	await _test_bow()
 	await _test_knives()
@@ -207,30 +207,43 @@ func _test_death_and_temporary_respawn() -> void:
 	_check("dinlenince geri geliyor", is_instance_valid(back) and not back.is_dead)
 
 
-func _test_boss_stays_dead() -> void:
+## Boss: dinlenince ve ölünce geri gelmiyor, oyun yeniden açılınca geliyor.
+## Ölümü bölümü ilerletiyor ama iksir doldurmuyor.
+func _test_boss_persistence() -> void:
 	await _reset(-700.0)
 	var boss := _spawn(BOSS, 0.0, "test/boss")
 	await _step(5)
-	GameState.ledger.potions = 0
+	GameState.damage_player(60)
+	GameState.drink_potion()
+	var potions_before := GameState.potions()
 	var chapter_before := GameState.chapter()
+	var souls_before := GameState.souls()
 	boss.hurtbox.take_hit(_packet(99999))
-	_check("boss'un ölümü kalıcı bayrak olarak yazılıyor",
-		GameState.has_flag("test/boss") and not GameState.is_killed("test/boss"))
-	_check("bölüm sonu boss'u ölünce bölüm tamamlanıyor ve iksirler doluyor",
-		GameState.chapter() == chapter_before + 1 and GameState.potions() == GameState.max_potions(),
-		"bölüm %d -> %d, iksir %d/%d" % [chapter_before, GameState.chapter(),
-			GameState.potions(), GameState.max_potions()])
+	_check("bölüm sonu boss'u ölünce bölüm ilerliyor ama iksir dolmuyor",
+		GameState.chapter() == chapter_before + 1 and GameState.potions() == potions_before,
+		"bölüm %d -> %d, iksir %d" % [chapter_before, GameState.chapter(), GameState.potions()])
 
 	await get_tree().process_frame
 	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
-	_check("boss'un ölümü ve ödülü aynı anda diske yazıldı",
-		on_disk.has_flag("test/boss") and on_disk.souls == GameState.souls())
+	_check("boss'un ödülü ve bölüm diske anında yazıldı",
+		on_disk.souls == GameState.souls() and GameState.souls() > souls_before
+			and on_disk.chapter == GameState.chapter())
 
 	GameState.rest_at(&"test", "res://scenes/levels/test_arena.tscn")
-	GameState.load_game()
-	var again := _spawn(BOSS, 0.0, "test/boss")
+	var after_rest := _spawn(BOSS, 0.0, "test/boss")
 	await _step(2)
-	_check("dinlenmek ve oyunu yeniden açmak boss'u geri getirmiyor", not is_instance_valid(again))
+	_check("dinlenince boss geri gelmiyor", not is_instance_valid(after_rest))
+
+	GameState.damage_player(GameState.max_health())
+	var after_death := _spawn(BOSS, 0.0, "test/boss")
+	await _step(2)
+	_check("ölünce boss geri gelmiyor", not is_instance_valid(after_death))
+
+	GameState.load_game()
+	var after_load := _spawn(BOSS, 0.0, "test/boss")
+	await _step(2)
+	_check("oyun yeniden açılınca boss geri geliyor",
+		is_instance_valid(after_load) and not after_load.is_dead)
 
 
 # ---------------------------------------------------------------------------

@@ -46,11 +46,11 @@ extends Resource
 @export_range(0.5, 3.0, 0.05) var body_scale: float = 1.0
 
 @export_group("Kalıcılık")
-## Boss: öldüğü an Defter'e kalıcı bayrak yazılır; dinlenmek, ölmek ve
-## oyunu kapatmak onu geri getirmez. Sıradan düşman dinlenince geri gelir.
+## Boss: dinlenmek ve ölmek onu geri getirmez, oyunu yeniden açmak getirir.
+## Sıradan düşman dinlenince geri gelir.
 @export var is_boss: bool = false
-## Bölüm sonu boss'u: öldüğünde bu numaralı bölüm tamamlanır ve iksirler
-## dolar. 0 ise bölüm bitirmez.
+## Bölüm sonu boss'u: öldüğünde bu numaralı bölüm tamamlanır (iksir
+## doldurmaz; iksirler tapınakta doluyor). 0 ise bölüm bitirmez.
 @export var completes_chapter: int = 0
 
 @export_group("Ödül")

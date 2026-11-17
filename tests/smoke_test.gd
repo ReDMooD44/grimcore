@@ -60,6 +60,7 @@ func _ready() -> void:
 	await _test_attack_speed()
 	await _test_hazard_death()
 	await _test_potion()
+	await _test_rest_at_shrine()
 
 	await _step(1)
 	finish()
@@ -539,6 +540,37 @@ func _test_potion() -> void:
 	_check("içerken savunmasız: saldıramaz, atılamaz", _state() == &"Drink", "durum=%s" % _state())
 	var done := await _wait_until(func() -> bool: return _state() != &"Drink", 60)
 	_check("içme bitince kontrol geri geliyor", done, "durum=%s" % _state())
+
+
+## Gerçek tapınağa yürüyüp E'ye basmak: kodu doğrudan çağırmak değil,
+## oyuncunun yaptığını yapmak. Can azken ve iksir harcanmışken dinlenince
+## ikisi de dolmalı.
+func _test_rest_at_shrine() -> void:
+	await _wait_until(func() -> bool: return _state() != &"Drink", 60)
+	GameState.damage_player(40)
+	await _wait_until(func() -> bool: return not _player.is_invulnerable() and _state() != &"Hurt", 120)
+	GameState.drink_potion()
+	var shrine := _arena.get_node(^"World/Shrine") as Shrine
+	_player.velocity = Vector2.ZERO
+	_player.global_position = shrine.global_position + Vector2(200.0, -10.0)
+	await _step(10)
+	_player.global_position = shrine.global_position + Vector2(0.0, -10.0)
+	var inside := await _wait_until(func() -> bool: return shrine.player_inside, 30)
+	var hp := GameState.health()
+	var potions := GameState.potions()
+	var rested := [false]
+	var on_rest := func(_id: StringName) -> void: rested[0] = true
+	GameState.rested.connect(on_rest)
+	await _tap(&"interact")
+	GameState.rested.disconnect(on_rest)
+	_check("tapınakta E'ye basınca dinleniliyor", inside and rested[0],
+		"içeride=%s, dinlendi=%s" % [inside, rested[0]])
+	_check("can azken dinlenince can doluyor",
+		hp < GameState.max_health() and GameState.health() == GameState.max_health(),
+		"can %d -> %d/%d" % [hp, GameState.health(), GameState.max_health()])
+	_check("dinlenince iksirler doluyor",
+		potions < GameState.max_potions() and GameState.potions() == GameState.max_potions(),
+		"iksir %d -> %d/%d" % [potions, GameState.potions(), GameState.max_potions()])
 
 
 # ---------------------------------------------------------------------------

@@ -13,14 +13,15 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   tavanı var. **Envanter menüsünden** kuşanılıyor, tapınakta satılıyor.
 - **Menzilli silahlar**: yay, fırlatma bıçakları, arbalet. Ayrı tuş, bekleme
   süreli; kılıcın yanına eklenen güvenli bir dürtme.
-- **İksirler**: bölüm başına sınırlı, yalnızca bölüm sonu boss'u ölünce
-  doluyor; sayısı ve gücü tapınakta yükseltiliyor.
+- **İksirler**: tapınakta dinlenince doluyor (ölünce ve oyun açılınca da);
+  boss öldürmek doldurmuyor. Sayısı ve gücü tapınakta yükseltiliyor.
 - **İki katmanlı kayıt**: kalıcı olan anında yazılıyor, kontrol noktası
   tapınakta. Ölüm cezalı bir dinlenme.
 - **Düşmanlar**: fark eden, kovalayan, uyarıp vuran, ölen. Vurulmak
   saldırılarını kesmiyor. Üç bölge için 6 tür ve 3 boss verisi; sıradan
-  düşman dinlenince geri gelir, boss bir kez ölür ve bölümü bitirir. Vurulan
-  oyuncu savrulur ve kısa süre dokunulmaz olur.
+  düşman dinlenince geri gelir; boss ölünce bölümü bitirir, dinlenince
+  dönmez, oyun yeniden açılınca döner. Vurulan oyuncu savrulur ve kısa süre
+  dokunulmaz olur.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -65,8 +66,8 @@ Arenada:
 - **Solda iki 1. bölge düşmanı:** Kemik Asker ve Mağara Sıçanı. Ölürler,
   dinlenince geri gelirler.
 - **Sağda, dikenlerin önünde 1. bölge boss'u:** Mahzen Bekçisi. Savrulmaz;
-  turuncu pençe çıkınca kaç, vuruştan sonra vur. Bir kez ölür, 1. bölümü
-  bitirir ve iksirleri doldurur.
+  turuncu pençe çıkınca kaç, vuruştan sonra vur. Ölünce 1. bölümü bitirir;
+  dinlenince dönmez, oyunu yeniden açınca döner.
 - İki kukla (sağdaki zırhsız, soldaki platformdaki zırhlı). Ölmüyorlar ama
   canları bitince ruh ve altın veriyorlar.
 - Biri yerde, biri yüksek platformda iki sandık; sağ uçta diken.
@@ -78,11 +79,12 @@ Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 ## Kayıt
 
 Kayıt `%APPDATA%\Godot\app_userdata\Grimcore\saves\` altında, iki JSON
-dosyası:
+dosyası. Can ve iksirler kayda yazılmıyor: tapınakta dinlenince, ölünce ve oyun
+açılınca doluyorlar.
 
 | Dosya | Ne zaman yazılır | İçinde |
 |---|---|---|
-| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, kesilen boss'lar, bölüm, kalan iksir |
+| `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, bölüm |
 | `checkpoint.json` | tapınakta dinlenince | son tapınak |
 
 Sıfırdan başlamak için o klasörü sil. Testler gerçek kayda dokunmuyor,
@@ -98,20 +100,22 @@ test.cmd
 için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
 koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
 
-- **`tests/smoke_test.tscn`** (54 kontrol): hareket, kombo, isabet, savrulma,
+- **`tests/smoke_test.tscn`** (57 kontrol): hareket, kombo, isabet, savrulma,
   düşüp geri doğma; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
-  hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek.
-- **`tests/enemy_test.tscn`** (29 kontrol): fark etme, kovalama, uyarı
+  hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek,
+  gerçek tapınakta `E` ile dinlenip can ve iksirin dolması.
+- **`tests/enemy_test.tscn`** (30 kontrol): fark etme, kovalama, uyarı
   süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
   dokunulmazlığı, **vuruşun düşmanın saldırısını kesmemesi**, boss'un
   savrulmaması, ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri
-  gelmemesi, bölüm sonu boss'unun iksirleri doldurması, uçurum kenarında
+  gelmemesi, boss'un dinlenince dönmeyip açılışta dönmesi, ölümünün iksir
+  doldurmaması, uçurum kenarında
   durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**.
 - **`tests/rpg_test.tscn`** (131 kontrol): **envanter menüsü** (kuşanma,
   silahın çıkarılmaması, satış kuralları, tapınak sekmeleri), **iksirler ve
-  bölümler** (ölüm, dinlenme ve yeniden açılışın doldurmaması), satış,
+  bölümler** (dinlenme, ölüm ve açılışın doldurması, boss'un doldurmaması), satış,
   menzilli yuva, menzilli silahların kılıca göre gücü, **bölge dengesi** (her düşmanın
   kendi bölgesinin hedeflerini tutması, bölgeden bölgeye büyüme, gelir),
   içerik ve denge (10 seviyelik
@@ -174,7 +178,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
-214 kontrolü geçiyor.
+218 kontrolü geçiyor.
 
 Henüz olmayanlar: **oda geçişleri** (2. ve 3. bölgenin düşmanları veri olarak
 hazır ama yerleştirilecek oda yok; bu yüzden arenada yalnızca 1. bölüm

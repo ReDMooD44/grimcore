@@ -10,6 +10,8 @@ extends RefCounted
 
 ## Anlık can. Dinlenince ve ölünce maksimuma döner.
 var health: int = 0
+## Kalan iksir. Dinlenince, ölünce ve oyun açılınca maksimuma döner.
+var potions: int = 0
 ## Bu döngüde öldürülen geçici düşmanların spawn kimlikleri.
 var killed: Dictionary = {}
 ## Can çalmanın tam sayıya yuvarlanmayan artığı. Taşınmasaydı %6 can

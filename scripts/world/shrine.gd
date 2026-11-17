@@ -3,9 +3,9 @@ extends Interactable
 
 ## Tapınak: dinlenme noktası, doğma noktası, dükkân ve stat yükseltme.
 ##
-## Dinlenmek (E) kontrol noktasını yazar, canı doldurur ve odayı yeniden
-## yükleyip geçici düşmanları geri getirir. İksirleri DOLDURMAZ; onlar
-## yalnızca bölüm tamamlanınca doluyor. Ölünce de en son dinlenilen
+## Dinlenmek (E) kontrol noktasını yazar, canı ve iksirleri doldurur, odayı
+## yeniden yükleyip geçici düşmanları geri getirir. Yenilen boss'lar geri
+## gelmez (oyun yeniden açılana kadar). Ölünce de en son dinlenilen
 ## tapınakta doğulur.
 ##
 ## Dükkân ve yükseltme envanter menüsünde (I); tapınağın alanındayken menüye

@@ -91,11 +91,17 @@ devam ediyor.
 | | Ölünce | Dinlenince | Oyun yeniden açılınca |
 |---|---|---|---|
 | Sıradan düşman | Oturum'a yazılır | geri gelir | geri gelir |
-| Boss | Defter'e kalıcı bayrak, anında diske | gelmez | gelmez |
+| Boss | açılış boyunca hatırlanır, kayda yazılmaz | gelmez | **geri gelir** |
 
-Bölüm sonu boss'u (`completes_chapter`) ölünce bölüm de tamamlanıyor: bir
-sonraki bölüme geçiliyor ve iksirler doluyor. Bayrak, ödül ve bölüm aynı
-yazmaya giriyor.
+Ölmek de dinlenmek gibi: sıradan düşmanlar geri gelir, yenilen boss gelmez.
+
+Bölüm sonu boss'u (`completes_chapter`) ölünce bölüm tamamlanıyor ve bu
+Defter'e anında yazılıyor; boss yeniden doğup yeniden kesilse de bölüm geri
+gitmiyor. Boss ölümü **iksir doldurmuyor**; iksirler tapınakta doluyor.
+
+Boss'un ödülü (ruh, altın) her kesilişte yeniden veriliyor. Oyunu kapatıp
+açıp boss'u tekrar kesmek bu yüzden bir gelir kaynağı; şimdilik bilerek
+açık bırakıldı.
 
 Düşman `_ready`'sinde kendi kaydına bakıyor; ölmüşse durum makinesini hiç
 başlatmadan siliniyor. Ödülü (ruh, altın) `DefeatReward` düğümü veriyor;

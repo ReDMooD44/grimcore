@@ -266,24 +266,31 @@ func _test_potions_and_chapter() -> void:
 	_check("iksir maksimum canın %35'ini iyileştirip bir şişe harcıyor",
 		healed == expected and expected == 35 and GameState.potions() == full - 1,
 		"iyileşen %d, beklenen %d" % [healed, expected])
-	await get_tree().process_frame
-	_check("içilen iksir diske hemen yazılıyor", _ledger_on_disk().potions == full - 1)
 
-	GameState.damage_player(GameState.max_health())
-	_check("ölmek iksirleri doldurmuyor", GameState.potions() == full - 1)
 	GameState.rest_at(&"test", ARENA)
-	_check("dinlenmek iksirleri doldurmuyor", GameState.potions() == full - 1)
-	GameState.load_game()
-	_check("oyunu kapatıp açmak iksirleri doldurmuyor", GameState.potions() == full - 1)
+	_check("tapınakta dinlenince can ve iksirler doluyor",
+		GameState.potions() == full and GameState.health() == GameState.max_health())
 
-	GameState.complete_chapter(1)
-	_check("bölüm tamamlanınca iksirler doluyor, sonraki bölüme geçiliyor",
-		GameState.potions() == full and GameState.chapter() == 2)
+	GameState.damage_player(60)
+	GameState.drink_potion()
+	GameState.damage_player(GameState.max_health())
+	_check("ölünce (cezalı dinlenme) iksirler doluyor", GameState.potions() == full)
+
+	GameState.damage_player(60)
+	GameState.drink_potion()
+	GameState.load_game()
+	_check("oyun açılınca iksirler dolu (açılış dinlenmekle aynı)", GameState.potions() == full)
+
 	GameState.damage_player(60)
 	GameState.drink_potion()
 	GameState.complete_chapter(1)
-	_check("geçilmiş bölümü yeniden tamamlamak iksir vermiyor",
-		GameState.potions() == full - 1 and GameState.chapter() == 2)
+	_check("bölüm tamamlanınca sonraki bölüme geçiliyor ama iksir dolmuyor",
+		GameState.chapter() == 2 and GameState.potions() == full - 1,
+		"bölüm %d, iksir %d/%d" % [GameState.chapter(), GameState.potions(), full])
+	GameState.complete_chapter(1)
+	_check("geçilmiş bölümü yeniden tamamlamak bölümü geri almıyor", GameState.chapter() == 2)
+	await get_tree().process_frame
+	_check("bölüm diske hemen yazılıyor", _ledger_on_disk().chapter == 2)
 
 	GameState.add_souls(10000)
 	GameState.enter_shrine(&"test")
@@ -924,8 +931,8 @@ func _test_world_ids() -> void:
 				if GameState.ITEM_CATALOG.find(item_id) == null:
 					unknown_items.append(String(item_id))
 		elif node is Enemy:
-			# Boss bayrakları sandıklarla aynı Defter'de duruyor: bir boss
-			# bir sandıkla aynı kimliği taşırsa sandığı açmak boss'u öldürür.
+			# Ölüm kayıtları bu kimlikle tutuluyor; iki düşman aynı kimliği
+			# taşırsa birini öldürmek ikisini de öldürür.
 			var enemy := node as Enemy
 			if enemy.spawn_id.is_empty():
 				empty += 1

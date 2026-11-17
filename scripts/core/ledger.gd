@@ -36,10 +36,6 @@ var equipped: Dictionary = {}
 var flags: Dictionary = {}
 ## İçinde bulunulan bölüm. Bölüm sonu boss'u ölünce artar.
 var chapter: int = 1
-## Kalan iksir. Dinlenmek, ölmek ve oyunu yeniden açmak doldurmuyor,
-## yalnızca bölüm tamamlanınca doluyor; bu yüzden Defter'de.
-## -1: "henüz belirlenmedi, dolu başla" (yeni oyun ve iksirden önceki kayıtlar).
-var potions: int = -1
 
 
 func _init() -> void:
@@ -83,7 +79,6 @@ func to_dict() -> Dictionary:
 		"equipped": gear,
 		"flags": Array(flag_list),
 		"chapter": chapter,
-		"potions": potions,
 	}
 
 
@@ -110,7 +105,6 @@ static func from_dict(data: Dictionary) -> Ledger:
 		ledger.equipped[slot] = StringName(str(gear.get(String(slot), "")))
 
 	ledger.chapter = maxi(int(data.get("chapter", 1)), 1)
-	ledger.potions = int(data.get("potions", -1))
 
 	var flag_list = data.get("flags")
 	if flag_list is Array:

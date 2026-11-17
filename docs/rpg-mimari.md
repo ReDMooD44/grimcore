@@ -7,18 +7,22 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
 ## Tasarım kuralları
 
 1. **Ölüm cezalı bir dinlenmedir.** Ruhların %30'u silinir (aşağı yuvarlanır),
-   son tapınakta doğulur, can dolar, geçici düşmanlar yeniden doğar.
+   son tapınakta doğulur, can ve iksirler dolar, geçici düşmanlar yeniden
+   doğar.
+   **Tapınakta dinlenmek** canı ve iksirleri doldurur, kontrol noktasını yazar.
+   Boss öldürmek iksir doldurmaz.
 2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınak dükkânında
    eşya alır.
 3. **Eşyalar değiştirici taşır.** 1 silah + 2 aksesuar + 1 menzilli yuvası.
    Aynı stat düz toplanır (%5 + %5 = %10), her statın bir sert tavanı var.
    Silah çıkarılamaz, yalnızca değiştirilir. Fazla eşyalar tapınakta alış
    fiyatının yarısına satılır; kuşanılmış son kopya satılmaz.
-4. **Kalıcı olan anında yazılır.** Ruh, altın, envanter, açılan sandıklar,
-   kesilen boss'lar değiştiği an diske gider. Ölüm de oyunu kapatmak da
-   bunları geri almaz.
+4. **Kalıcı olan anında yazılır.** Ruh, altın, envanter, açılan sandıklar
+   ve bölüm değiştiği an diske gider. Ölüm de oyunu kapatmak da bunları geri
+   almaz.
 5. **Oyunu kapatıp açmak kabul edilmiş bir kaçış yolu.** Ceza yok; son
-   tapınakta doğulur.
+   tapınakta doğulur. Açılış dinlenmekle aynı sonucu verir (can, iksir,
+   geçici düşmanlar), üstüne **yenilen boss'lar da geri doğar**.
 6. **Saldırı hızı bütün vuruşu hızlandırır.** Daralan kombo penceresini
    kaçırmamak için 0.2 saniyelik girdi kuyruğu var.
 
@@ -39,7 +43,9 @@ ayrılıyor:
 | Stat seviyeleri | Defter |
 | Envanter, kuşanılanlar | Defter |
 | Açılan sandık, toplanan eşya, kesilen boss | Defter (`flags`) |
-| Bölüm, kalan iksir | Defter — yalnızca bölüm tamamlanınca doluyor |
+| Bölüm | Defter |
+| Kalan iksir | Oturum — dinlenince, ölünce ve açılışta dolar |
+| Bu açılışta yenilen boss'lar | GameState — yalnızca oyun yeniden açılınca silinir |
 | Son tapınak ve sahnesi | Kontrol noktası |
 | Anlık can | Oturum — dinlenince zaten doluyor |
 | Konum | hiçbiri — son tapınaktan türetiliyor |

@@ -84,10 +84,11 @@ zırhlı.
 
 ## İksirler
 
-Her bölüm iksirlerle başlıyor ve iksirler **yalnızca bölüm sonu boss'u
-ölünce doluyor**. Dinlenmek, ölmek ve oyunu kapatıp açmak doldurmuyor; kalan
-sayı Defter'de duruyor ve her içişte anında yazılıyor. Bu yüzden iksir bir
-bölüm boyunca idareli kullanılması gereken bir kaynak.
+İksirler **tapınakta dinlenince doluyor**. Ölüm cezalı bir dinlenme olduğu
+için ölünce de, oyun açılışı dinlenmekle aynı sonucu verdiği için açılışta da
+doluyor. **Boss öldürmek iksir doldurmuyor**; yalnızca bölümü ilerletiyor.
+Kalan sayı kayda yazılmıyor, oturumda tutuluyor: iki tapınak arasında idareli
+kullanılması gereken bir kaynak.
 
 | Seviye | İksir sayısı | Fiyat | | İksir gücü | Fiyat |
 |---|---|---|---|---|---|
@@ -100,8 +101,8 @@ bölüm boyunca idareli kullanılması gereken bir kaynak.
 - İçmek canı **anında** iyileştiriyor ama 0.5 sn savunmasız bırakıyor:
   saldıramaz, atılamaz, zıplayamazsın. Düşmanın dibinde içmek bir risk.
 - Can doluyken iksir içilmiyor; şişe boşa gitmesin.
-- İksir sayısı yükseltilince **yeni şişe dolu geliyor**. Bölüm ortasında bir
-  doldurma hakkı gibi görünebilir, ama pahalı ve tek seferlik.
+- İksir sayısı yükseltilince **yeni şişe dolu geliyor** (yükseltme zaten
+  tapınakta yapılıyor).
 - İksir gücü maksimum canın yüzdesi: can yükseldikçe iksir de büyüyor.
 
 ## Menzilli silahlar
@@ -143,6 +144,9 @@ okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karş�
   yener.
 - Sıradan düşmanlar en az **0.3 sn** uyarı verir. Saldırmıyorken vurulunca
   geri savrulurlar; boss'lar hiç savrulmaz ve ölünce bölümü bitirir.
+- Boss'lar dinlenince ve ölünce geri gelmez, **oyun yeniden açılınca gelir**.
+  Ödülleri de her seferinde yeniden alınabiliyor; aşağıdaki gelir hesabı
+  boss'u bir kez sayıyor, tekrar kesmek fazladan gelir.
 - Her bölgenin en zayıf düşmanı, öncekinin en güçlüsünden güçlü ve değerli.
 
 ### Beklenen oyuncu
