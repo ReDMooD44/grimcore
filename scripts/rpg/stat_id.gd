@@ -55,3 +55,15 @@ const STAT_NAMES := {
 
 static func display_name(stat: StringName) -> String:
 	return STAT_NAMES.get(stat, String(stat))
+
+
+## Arayüzde stat değeri: can, iksir ve zırh tam sayı; hasar ve kritik
+## çarpanı ×1.25; geri kalanı yüzde.
+static func format_value(stat: StringName, value: float) -> String:
+	match stat:
+		MAX_HEALTH, POTION_COUNT, ARMOR:
+			return "%d" % roundi(value)
+		DAMAGE, CRIT_MULTIPLIER:
+			return "×%.2f" % value
+		_:
+			return "%%%d" % roundi(value * 100.0)

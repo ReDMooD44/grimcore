@@ -453,13 +453,7 @@ func _shop_stock() -> Array[StringName]:
 
 
 static func _format_stat(stat: StringName, value: float) -> String:
-	match stat:
-		StatId.MAX_HEALTH, StatId.POTION_COUNT, StatId.ARMOR:
-			return "%d" % roundi(value)
-		StatId.DAMAGE, StatId.CRIT_MULTIPLIER:
-			return "×%.2f" % value
-		_:
-			return "%%%d" % roundi(value * 100.0)
+	return StatId.format_value(stat, value)
 
 
 func _build() -> void:

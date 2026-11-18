@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="1_respawn_zone"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
@@ -9,9 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="7_dummy"]
 [ext_resource type="Resource" path="res://data/enemies/armored_dummy.tres" id="8_armored_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
-[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="10_inventory_menu"]
-[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="11_pause_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="12_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="10_shrine_menu"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="11_inventory_menu"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="12_pause_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="13_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(2200, 120)
@@ -135,11 +136,13 @@ data = ExtResource("8_armored_dummy")
 
 [node name="Hud" parent="UI" instance=ExtResource("9_hud")]
 
+[node name="ShrineMenu" parent="." instance=ExtResource("10_shrine_menu")]
+
 [node name="InventoryMenu" type="CanvasLayer" parent="."]
-script = ExtResource("10_inventory_menu")
+script = ExtResource("11_inventory_menu")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
-script = ExtResource("11_pause_menu")
+script = ExtResource("12_pause_menu")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("12_touch_controls")
+script = ExtResource("13_touch_controls")

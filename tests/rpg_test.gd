@@ -54,6 +54,7 @@ func _ready() -> void:
 	await _test_potions_and_chapter()
 	_test_ranged_balance()
 	_test_inventory_menu()
+	await _test_shrine_menu()
 	_test_paper_doll()
 	await _test_shop()
 	await _test_collect()
@@ -502,6 +503,51 @@ func _test_inventory_menu() -> void:
 	menu.close()
 	GameState.exit_shrine(&"test")
 	GameState.exit_shop(&"test")
+	menu.queue_free()
+
+
+func _test_shrine_menu() -> void:
+	section("Tapınak menüsü")
+	GameState.new_game()
+	GameState.enter_shrine(&"test")
+	var menu: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	UiEvents.shrine_menu_requested.emit(&"test", ARENA)
+	await get_tree().process_frame
+	var upgradable := GameState.STAT_TABLE.stats.filter(func(d: StatDef) -> bool: return d.upgradable).size()
+	_check("istekle açılıyor, oyunu durduruyor, her yükseltilebilir stat'a bir satır",
+		menu.is_open() and get_tree().paused and menu.rows().size() == upgradable
+			and menu.row_for(StatId.MAX_HEALTH) != null and menu.row_for(StatId.DAMAGE) != null,
+		"açık=%s, satır=%d/%d" % [menu.is_open(), menu.rows().size(), upgradable])
+	_check("ilk satırlar maksimum can ve hasar",
+		menu.rows()[0].stat == StatId.MAX_HEALTH and menu.rows()[1].stat == StatId.DAMAGE)
+	_check("açılınca odak Dinlen düğmesinde", menu.rest_button().has_focus())
+	var row := menu.row_for(StatId.DAMAGE)
+	_check("ruh yokken Yükselt düğmesi kapalı", row.button().disabled, row.button().text)
+	GameState.add_souls(GameState.upgrade_cost(StatId.DAMAGE))
+	await get_tree().process_frame
+	_check("ruh yetince düğme açılıyor (sinyalle)", not row.button().disabled, row.button().text)
+	var level := GameState.ledger.level(StatId.DAMAGE)
+	row.button().pressed.emit()
+	await get_tree().process_frame
+	_check("tıklayınca ruh düşüyor, seviye artıyor, düğme yeniden kapalı",
+		GameState.ledger.level(StatId.DAMAGE) == level + 1 and GameState.souls() == 0
+			and row.button().disabled,
+		"seviye %d -> %d, ruh %d" % [level, GameState.ledger.level(StatId.DAMAGE), GameState.souls()])
+	var heal := GameState.STAT_TABLE.find(StatId.POTION_HEAL)
+	GameState.ledger.stat_levels[StatId.POTION_HEAL] = heal.max_level()
+	GameState.add_souls(100000)
+	await get_tree().process_frame
+	var top := menu.row_for(StatId.POTION_HEAL)
+	_check("tavandaki stat 'En üst' ve kapalı",
+		top.button().text == "En üst" and top.button().disabled, top.button().text)
+	menu.rest_button().pressed.emit()
+	await get_tree().process_frame
+	_check("Dinlen menüyü kapatıp oyunu devam ettiriyor ve kontrol noktasını yazıyor",
+		not menu.is_open() and not get_tree().paused and GameState.checkpoint.shrine_id == &"test",
+		"açık=%s, durdu=%s, kontrol=%s" % [menu.is_open(), get_tree().paused, GameState.checkpoint.shrine_id])
+	GameState.exit_shrine(&"test")
 	menu.queue_free()
 
 

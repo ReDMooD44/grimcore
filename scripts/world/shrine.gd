@@ -3,15 +3,16 @@ extends Interactable
 
 ## Tapınak: dinlenme noktası, doğma noktası, dükkân ve stat yükseltme.
 ##
-## Dinlenmek (E) kontrol noktasını yazar, canı ve iksirleri doldurur, odayı
-## yeniden yükleyip geçici düşmanları geri getirir. Yenilen boss'lar geri
-## gelmez (oyun yeniden açılana kadar). Ölünce de en son dinlenilen
+## E, Tapınak menüsünü açar: tapınak UiEvents.shrine_menu_requested yayar,
+## menü (scenes/ui/shrine_menu.tscn) dinler; ikisi birbirini tanımaz.
+## Menüdeki Dinlen kontrol noktasını yazar, canı ve iksirleri doldurur,
+## odayı yeniden yükleyip geçici düşmanları geri getirir. Yenilen boss'lar
+## geri gelmez (oyun yeniden açılana kadar). Ölünce de en son dinlenilen
 ## tapınakta doğulur.
 ##
-## Dükkân ve yükseltme envanter menüsünde (I); tapınağın alanındayken menüye
-## Dükkân ve Tapınak sekmeleri ekleniyor. "Yalnızca tapınakta" kuralı ne
-## burada ne menüde, GameState'te uygulanıyor; bu düğüm yalnızca oyuncunun
-## içeride olduğunu bildiriyor.
+## Yükseltme menüde; "yalnızca tapınakta" kuralı GameState'te uygulanıyor,
+## bu düğüm yalnızca oyuncunun içeride olduğunu bildiriyor. Dükkân yandaki
+## tezgâhta (ShopCounter); stoğu shop_stock.
 
 ## Kalıcı, tekil kimlik. Kontrol noktası bunu saklar: yayınlandıktan
 ## sonra değiştirme.
@@ -32,11 +33,11 @@ func _enter_tree() -> void:
 
 
 func interact() -> void:
-	GameState.rest_at(shrine_id, _room_path())
+	UiEvents.shrine_menu_requested.emit(shrine_id, _room_path())
 
 
 func prompt_text() -> String:
-	return "[E] Dinlen      [I] Dükkân ve yükseltme"
+	return "[E] Tapınak"
 
 
 func _player_entered() -> void:
