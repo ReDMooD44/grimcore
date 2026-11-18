@@ -13,6 +13,9 @@ const FIRE_SCENE := "res://scenes/traps/fire_statue.tscn"
 const LAUNCHER_SCENE := "res://scenes/traps/arrow_launcher.tscn"
 const CRUSHER_SCENE := "res://scenes/traps/crusher.tscn"
 const PENDULUM_SCENE := "res://scenes/traps/pendulum_blade.tscn"
+const WATER_SCENE := "res://scenes/traps/poison_water.tscn"
+const FALLING_SCENE := "res://scenes/traps/falling_platform.tscn"
+const MOVING_SCENE := "res://scenes/traps/moving_platform.tscn"
 
 var _world: Node2D = null
 var _player: Player = null
@@ -43,6 +46,12 @@ func _ready() -> void:
 	await _test_crusher()
 	await _test_pendulum()
 	_test_trap_damage_by_zone()
+
+	await _test_poison_water()
+	await _test_antidote_in_water()
+	await _test_falling_platform()
+	await _test_platform_does_not_respawn_inside_player()
+	await _test_moving_platform()
 
 	finish()
 
@@ -296,6 +305,139 @@ func _test_trap_damage_by_zone() -> void:
 		damages.append((load("res://data/zones/zone_%d.tres" % (i + 1)) as ZoneProfile).trap_damage)
 	_check("tuzak hasarı bölgeyle artıyor",
 		damages[0] > 0 and damages[0] < damages[1] and damages[1] < damages[2], str(damages))
+
+
+# ---------------------------------------------------------------------------
+# Ortam tuzakları
+# ---------------------------------------------------------------------------
+
+func _test_poison_water() -> void:
+	section("Ortam")
+	await _place(-200.0)
+	var water := _add_water(0.0)
+	Input.action_press(&"move_right")
+	await _wait_until(func() -> bool: return _player.global_position.x > -20.0, 120)
+	var top_speed := 0.0
+	for i in 40:
+		await _step(1)
+		top_speed = maxf(top_speed, absf(_player.velocity.x))
+	Input.action_release(&"move_right")
+	_player.velocity = Vector2.ZERO
+	await _step(100)
+	var poisoned := _player.status.is_active(StatusEffects.Kind.POISON)
+	_check("zehirli su yavaşlatıyor ve zehirliyor",
+		top_speed <= _player.max_speed * 0.5 + 1.0 and poisoned,
+		"en yüksek hız=%.0f (sınır %.0f), zehir=%s" % [top_speed, _player.max_speed * 0.5, poisoned])
+	_player.global_position = Vector2(-600.0, 0.0)
+	await _step(3)
+	Input.action_press(&"move_left")
+	await _step(40)
+	var outside := absf(_player.velocity.x)
+	Input.action_release(&"move_left")
+	_check("sudan çıkınca hız normale dönüyor", outside > _player.max_speed * 0.9,
+		"hız=%.0f" % outside)
+	water.queue_free()
+	_player.status.clear()
+	await _step(2)
+
+
+func _test_antidote_in_water() -> void:
+	var lost_plain := await _water_loss_in(3.0)
+	GameState.collect("test/own_panzehir", 0, 0, &"panzehir_muskasi")
+	GameState.equip(&"panzehir_muskasi")
+	var lost_resist := await _water_loss_in(3.0)
+	GameState.unequip(Ledger.SLOT_ACCESSORY_1)
+	_check("Panzehir Muskası sudaki zehri de süzüyor",
+		lost_plain > 0 and lost_resist < lost_plain,
+		"muskasız %d, muskalı %d" % [lost_plain, lost_resist])
+
+
+func _test_falling_platform() -> void:
+	await _place(-600.0)
+	var platform := _add_falling(400.0, -100.0)
+	_player.global_position = Vector2(400.0, -101.0)
+	var shook := await _wait_until(func() -> bool: return platform.state() == &"shaking", 60)
+	var start := Time.get_ticks_msec()
+	await _wait_until(func() -> bool: return platform.state() == &"fallen", 120)
+	var fallen_at := Time.get_ticks_msec()
+	var shake_secs := (fallen_at - start) / 1000.0
+	var fell_through := await _wait_until(func() -> bool: return _player.global_position.y > -5.0, 90)
+	start = fallen_at
+	await _wait_until(func() -> bool: return platform.state() == &"solid", 400)
+	var back_secs := (Time.get_ticks_msec() - start) / 1000.0
+	_check("düşen platform basınca titreyip düşüyor, sonra geri geliyor",
+		shook and fell_through and absf(shake_secs - platform.shake_time) < 0.15
+			and absf(back_secs - platform.respawn_time) < 0.3,
+		"titreme %.2f sn, oyuncu düştü=%s, geri gelme %.2f sn" % [shake_secs, fell_through, back_secs])
+	platform.queue_free()
+	await _step(2)
+
+
+func _test_platform_does_not_respawn_inside_player() -> void:
+	await _place(-600.0)
+	# Alçak platform: düştükten sonra yerde duran oyuncunun gövdesi onun
+	# eski yerine giriyor.
+	var platform := _add_falling(800.0, -30.0)
+	_player.global_position = Vector2(800.0, -31.0)
+	await _wait_until(func() -> bool: return platform.state() == &"fallen", 120)
+	await _step(int((platform.respawn_time + 0.5) * 60.0))
+	var still_fallen := platform.state() == &"fallen"
+	_player.global_position = Vector2(500.0, 0.0)
+	var back := await _wait_until(func() -> bool: return platform.state() == &"solid", 60)
+	_check("geri gelen platform oyuncuyu içine almıyor",
+		still_fallen and back, "oyuncu altındayken düşük kaldı=%s, çekilince geldi=%s" % [still_fallen, back])
+	platform.queue_free()
+	await _step(2)
+
+
+func _test_moving_platform() -> void:
+	await _place(-1500.0)
+	var platform := load(MOVING_SCENE).instantiate() as MovingPlatform
+	platform.travel = Vector2(300.0, 0.0)
+	platform.period = 3.0
+	platform.position = Vector2(-1000.0, -100.0)
+	_world.add_child(platform)
+	await _step(2)
+	_player.global_position = Vector2(-1000.0, -101.0)
+	await _step(6)
+	var start_x := _player.global_position.x
+	await _step(90)
+	var moved := _player.global_position.x - start_x
+	_check("hareketli platform üstündeki oyuncuyu taşıyor",
+		moved >= platform.travel.x * 0.8, "girdisiz yer değiştirme=%.0f piksel" % moved)
+	platform.queue_free()
+	await _step(2)
+
+
+func _add_water(x: float) -> PoisonWater:
+	var water := load(WATER_SCENE).instantiate() as PoisonWater
+	# Yüzey düğümün konumunda, su aşağı uzanıyor: zeminde duran oyuncu
+	# yüzeyin 40 piksel altında, suyun içinde.
+	water.size = Vector2(500.0, 60.0)
+	water.position = Vector2(x, -40.0)
+	_world.add_child(water)
+	return water
+
+
+## Oyuncuyu suyun içinde seconds kadar bekletip kaybettiği canı döner.
+func _water_loss_in(seconds: float) -> int:
+	await _place(-200.0)
+	_player.status.clear()
+	var water := _add_water(-200.0)
+	await _step(2)
+	var hp := GameState.health()
+	await _step(int(seconds * 60.0))
+	water.queue_free()
+	await _step(2)
+	_player.status.clear()
+	return hp - GameState.health()
+
+
+func _add_falling(x: float, y: float) -> FallingPlatform:
+	var platform := load(FALLING_SCENE).instantiate() as FallingPlatform
+	platform.position = Vector2(x, y)
+	_world.add_child(platform)
+	return platform
 
 
 ## Tuzağın uyarı karesini ve oyuncunun ilk hasar aldığı kareyi döner.

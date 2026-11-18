@@ -119,6 +119,9 @@ var _grounded_time: float = 0.0
 
 ## Yanma ve zehir. Tikler dokunulmazlığı delip geçer ve sersemletmez.
 var status: StatusEffects = null
+## Zehirli suyun içinde 1'den küçük: yatay hız bununla çarpılıyor, zıplama
+## zayıflıyor. Suyu PoisonWater ayarlıyor. Dash etkilenmiyor (kaçış hakkı).
+var water_slow: float = 1.0
 
 ## Bir vuruş kalkanla karşılandı. perfect: tam zamanında, hasarsız.
 signal blocked(perfect: bool)
@@ -306,7 +309,13 @@ func apply_horizontal(delta: float, dir: int, speed_scale: float = 1.0) -> void:
 		apply_friction(delta, ground_friction if is_on_floor() else air_friction)
 		return
 	set_facing(dir)
-	velocity.x = move_toward(velocity.x, dir * max_speed * speed_scale, acceleration * delta)
+	velocity.x = move_toward(velocity.x, dir * max_speed * speed_scale * water_slow,
+		acceleration * delta)
+
+
+## Zıplamanın dikey hızı. Suyun içinde zayıf.
+func jump_strength() -> float:
+	return jump_velocity * (1.0 if water_slow >= 1.0 else 0.75)
 
 
 func apply_friction(delta: float, amount: float) -> void:
@@ -433,6 +442,12 @@ func _apply_status(packet: DamagePacket, dealt: float) -> void:
 		dealt * packet.burn * (1.0 - stats.value(StatId.BURN_RESIST)))
 	status.apply(StatusEffects.Kind.POISON,
 		dealt * packet.poison * (1.0 - stats.value(StatId.POISON_RESIST)))
+
+
+## Vuruşsuz zehir (zehirli su): zehir direnci kadar azaltılıp havuza eklenir.
+func take_poison(total: float) -> void:
+	status.apply(StatusEffects.Kind.POISON,
+		total * (1.0 - GameState.stats.value(StatId.POISON_RESIST)))
 
 
 ## Yanma ve zehir tiki: dokunulmazlığı yok sayar, sersemletmez.

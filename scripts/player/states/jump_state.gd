@@ -12,7 +12,7 @@ var _cut: bool = false
 func enter(msg: Dictionary = {}) -> void:
 	var from_air := bool(msg.get("air", false))
 	_cut = false
-	player.velocity.y = player.jump_velocity
+	player.velocity.y = player.jump_strength()
 
 	if from_air:
 		player.air_jumps_left -= 1
