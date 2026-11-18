@@ -37,10 +37,17 @@ signal respawn_requested(scene_path: String, spawn_id: StringName)
 signal event_logged(text: String)
 signal potions_changed(current: int, maximum: int)
 signal chapter_completed(chapter: int)
+## Portal geçişi istendi. auto_change_scene açıksa SceneFader sahneyi
+## karartıp değiştirir; değilse (testler) yalnızca bu sinyal yayılır.
+signal travel_requested(scene_path: String, portal_id: StringName)
+## Bir düşman öldü (geçici ya da boss). Kısım saati sayıyor.
+signal enemy_killed(spawn_id: String)
 
 const STAT_TABLE: StatTable = preload("res://data/stat_table.tres")
 const ITEM_CATALOG: ItemCatalog = preload("res://data/items/item_catalog.tres")
 const LOOT_TABLE: LootTable = preload("res://data/loot_table.tres")
+## Tapınak -> sahne. Eski kayıtların kontrol noktasını doğru kısma yönlendirir.
+const SHRINE_INDEX: ShrineIndex = preload("res://data/world/shrine_index.tres")
 const DEFAULT_SCENE := "res://scenes/levels/test_arena.tscn"
 const DEFAULT_SHRINE := &"arena_start"
 ## İlk açılışta elde olan kılıç. Bölge dengesi oyuncunun 1. bölgeye
@@ -80,6 +87,11 @@ var _defeated_bosses: Dictionary = {}
 var _pending_spawn: StringName = &""
 var _flush_queued: bool = false
 var _respawning: bool = false
+## Portal geçişi sürüyor: oyuncu kilitli ve dokunulmaz.
+var _traveling: bool = false
+## Oyuncunun geldiği portal. O portal, oyuncu bir kez dışarı çıkana kadar
+## tetiklenmiyor (geri fırlatmasın).
+var _arrival_portal: StringName = &""
 
 
 func _ready() -> void:
@@ -128,6 +140,11 @@ func load_game() -> void:
 	checkpoint = Checkpoint.from_dict(saved_checkpoint)
 	if not checkpoint.is_valid():
 		checkpoint = _default_checkpoint()
+	# Kısımlardan önceki kayıtlar tapınağı eski sahnede gösteriyor. Diske
+	# yazmıyoruz; bir sonraki dinlenme doğru yolu zaten yazacak.
+	var indexed: String = SHRINE_INDEX.scenes.get(checkpoint.shrine_id, "")
+	if not indexed.is_empty() and indexed != checkpoint.scene_path:
+		checkpoint.scene_path = indexed
 
 	_start_session()
 
@@ -584,6 +601,7 @@ func complete_chapter(number: int) -> void:
 
 func defeat_boss(spawn_id: String) -> void:
 	_defeated_bosses[spawn_id] = true
+	enemy_killed.emit(spawn_id)
 
 
 func is_boss_defeated(spawn_id: String) -> bool:
@@ -645,6 +663,7 @@ func apply_lifesteal(damage_dealt: int) -> int:
 ## dinlenince, ölünce ve oyun yüklenince liste temizlenir.
 func register_kill(spawn_id: String) -> void:
 	session.killed[spawn_id] = true
+	enemy_killed.emit(spawn_id)
 
 
 func is_killed(spawn_id: String) -> bool:
@@ -696,7 +715,8 @@ func _respawn_at_checkpoint() -> void:
 	respawn_requested.emit(scene_path, checkpoint.shrine_id)
 	if auto_change_scene and is_inside_tree():
 		_respawning = true
-		get_tree().change_scene_to_file.call_deferred(scene_path)
+		_arrival_portal = &""
+		SceneFader.change_scene.call_deferred(scene_path)
 
 
 ## Player her odada yeniden oluşuyor ve _ready'sinde bunu çağırıyor:
@@ -713,6 +733,45 @@ func place_player(player: Node2D) -> void:
 		if point != null and point.get(&"spawn_id") == target:
 			player.global_position = point.global_position
 			return
+
+
+# ---------------------------------------------------------------------------
+# Portal geçişi
+# ---------------------------------------------------------------------------
+
+## Hedef sahnedeki portala yolculuk. Hiçbir şey kaydetmez. Oyuncu, ekran
+## açılıp end_travel çağrılana kadar kilitli ve dokunulmaz.
+func travel(target_scene: String, target_portal: StringName) -> void:
+	if _traveling:
+		return
+	_traveling = true
+	_pending_spawn = target_portal
+	_arrival_portal = target_portal
+	current_shrine = &""
+	travel_requested.emit(target_scene, target_portal)
+	if auto_change_scene and is_inside_tree():
+		if not ResourceLoader.exists(target_scene):
+			push_error("GameState: portal hedefi '%s' yok." % target_scene)
+			end_travel()
+			return
+		SceneFader.change_scene(target_scene)
+
+
+## Karartma bitti (SceneFader çağırır; testler elle).
+func end_travel() -> void:
+	_traveling = false
+
+
+func is_traveling() -> bool:
+	return _traveling
+
+
+func arrival_portal() -> StringName:
+	return _arrival_portal
+
+
+func clear_arrival() -> void:
+	_arrival_portal = &""
 
 
 # ---------------------------------------------------------------------------

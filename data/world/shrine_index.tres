@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShrineIndex" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/shrine_index.gd" id="1_index"]
+
+[resource]
+script = ExtResource("1_index")
+scenes = {
+&"arena_start": "res://scenes/levels/test_arena.tscn",
+&"batik_kale": "res://scenes/levels/test_arena.tscn",
+&"kul_tapinagi": "res://scenes/levels/test_arena.tscn",
+&"mahzen_derinlik": "res://scenes/levels/test_arena.tscn"
+}

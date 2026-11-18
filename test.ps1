@@ -5,14 +5,16 @@
 # bekler. Bu yuzden her paketin bir zaman asimi var, ve basarili sayilmasi
 # icin ciktisinda "N kontrol, 0 kaldı" satirinin gorunmesi sart.
 
-param([int]$TimeoutSeconds = 120)
+# -Only world_test,rpg_test: yalnizca bu paketler.
+param([int]$TimeoutSeconds = 120, [string[]]$Only = @())
 
 $ErrorActionPreference = "Stop"
 $project = $PSScriptRoot
 $godot = (Get-Command godot_console -ErrorAction SilentlyContinue).Source
 if (-not $godot) { $godot = "$env:LOCALAPPDATA\Microsoft\WinGet\Links\godot_console.exe" }
 
-$suites = @("smoke_test", "rpg_test", "enemy_test")
+$suites = @("smoke_test", "rpg_test", "enemy_test", "world_test")
+if ($Only) { $suites = $Only }
 $failed = @()
 
 # Yeni bir class_name eklenince Godot'nun sinif onbellegi (.godot/) ancak

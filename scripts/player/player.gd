@@ -198,10 +198,12 @@ func _read_input(delta: float) -> void:
 	# eskimeden donmanın bitmesini bekler.
 	queue.paused = _hit_stop > 0.0
 	queue.tick(delta)
+	# Portal geçişi sırasında kontrol kilitli: hiçbir tuş okunmuyor.
+	var locked := GameState.is_traveling()
 	for action in QUEUED_ACTIONS:
-		if Input.is_action_just_pressed(action):
+		if not locked and Input.is_action_just_pressed(action):
 			queue.press(action)
-		queue.set_held(action, Input.is_action_pressed(action))
+		queue.set_held(action, not locked and Input.is_action_pressed(action))
 
 
 # ---------------------------------------------------------------------------
@@ -290,6 +292,8 @@ func shoot() -> void:
 
 ## -1, 0 veya +1.
 func input_direction() -> int:
+	if GameState.is_traveling():
+		return 0
 	return int(signf(Input.get_axis(&"move_left", &"move_right")))
 
 
@@ -376,8 +380,9 @@ func _on_hit_landed(packet: DamagePacket, _target: Node) -> void:
 	GameState.apply_lifesteal(packet.dealt)
 
 
+## Vuruş sonrası kısa dokunulmazlık ya da portal geçişi.
 func is_invulnerable() -> bool:
-	return _invulnerable > 0.0
+	return _invulnerable > 0.0 or GameState.is_traveling()
 
 
 ## Mermi isabetleri de can çalmaya sayılıyor. Hit stop yok: atış uzaktan,
@@ -388,7 +393,7 @@ func _on_projectile_hit(packet: DamagePacket, _target: Node) -> void:
 
 ## Gelen vuruş: önce zırh, sonra kalkan, en son yanma ve zehir.
 func _on_hurt(packet: DamagePacket) -> void:
-	if _invulnerable > 0.0:
+	if is_invulnerable():
 		packet.dealt = 0
 		return
 	var amount := CombatMath.mitigate(packet.amount, GameState.stats.value(StatId.ARMOR), 0.0)
