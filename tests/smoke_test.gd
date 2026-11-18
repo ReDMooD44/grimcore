@@ -272,9 +272,12 @@ func _test_combo() -> void:
 	_check("kukla geriye savruldu",
 		_dummy.global_position.x - dummy_x > 5.0,
 		"x kayması=%.1f piksel" % (_dummy.global_position.x - dummy_x))
-	_check("duran karakter vururken öne atılmıyor",
-		absf(_player.global_position.x - player_x) < 1.0,
-		"oyuncu x kayması=%.1f piksel" % (_player.global_position.x - player_x))
+	# Vuruşta karakter öne atılmıyor ama ayağını yere basıp milimlik bir
+	# adım atıyor: üç vuruşun toplamı 6–24 piksel, yönü baktığı taraf.
+	var step := (_player.global_position.x - player_x) * float(_player.facing)
+	_check("duran karakter her vuruşta milimlik bir adım atıyor, öne atılmıyor",
+		step >= 6.0 and step <= 24.0,
+		"üç vuruşta öne kayma=%.1f piksel" % step)
 
 	# Eskiden ilk iki vuruşun savrulması o kadar zayıftı ki kukla yerinde
 	# duruyor, sadece finiş onu itiyordu.

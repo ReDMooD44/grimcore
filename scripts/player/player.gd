@@ -391,8 +391,9 @@ func anim_combo_window(open: bool) -> void:
 	combo_window_open = open
 
 
-## Vuruş anı. Oyuncunun vuruşlarında lunge_speed 0: karakter öne atılmıyor,
-## vuruşta ayağını yere basıp koşudan kalan kaymayı da kesiyor.
+## Vuruş anı. Oyuncunun vuruşlarında lunge_speed küçük (120–150): karakter
+## öne atılmıyor, attack_friction ile birkaç pikselde duran milimlik bir
+## adım atıyor (üç vuruşta ~13 px). Koşudan kalan kaymayı da kesiyor.
 func anim_lunge() -> void:
 	if current_attack != null:
 		velocity.x = facing * current_attack.lunge_speed
