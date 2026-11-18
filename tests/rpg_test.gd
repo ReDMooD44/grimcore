@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _test_potions_and_chapter()
 	_test_ranged_balance()
 	_test_inventory_menu()
+	_test_paper_doll()
 	await _test_shop()
 	await _test_collect()
 	await _test_enemy_reward()
@@ -385,6 +386,47 @@ func _test_ranged_balance() -> void:
 			spread = weapon
 	_check("her menzilli silahın kendine özgü bir artısı var (hız, delme, yelpaze)",
 		fastest != piercing and piercing != spread and fastest != spread)
+
+
+## Siluetli envanter: beş yuva, yuva seçince süzülen liste, stat paneli.
+func _test_paper_doll() -> void:
+	section("Siluet ve statlar")
+	GameState.new_game()
+	for item_id in [&"demir_kilic", &"kan_yuzugu", &"deri_yelek", &"kor_kilici"]:
+		GameState.collect("test/doll_%s" % item_id, 0, 0, item_id)
+	GameState.equip(&"demir_kilic")
+	var menu := InventoryMenu.new()
+	add_child(menu)
+	menu.open()
+
+	var doll: PaperDoll = menu.paper_doll()
+	var slots_ok := true
+	for slot in Ledger.SLOTS:
+		slots_ok = slots_ok and doll.slot_rect(slot).size.x > 0.0
+	_check("siluette beş yuva var, kuşanılan eşyanın adı yuvasında",
+		slots_ok and doll.slot_text(Ledger.SLOT_WEAPON).contains("Demir"),
+		"silah yuvası: '%s'" % doll.slot_text(Ledger.SLOT_WEAPON))
+
+	menu.select_slot(Ledger.SLOT_ARMOR)
+	_check("yuva seçince liste yalnızca o yuvaya uyanları gösteriyor",
+		menu.slot_filter() == Ledger.SLOT_ARMOR and menu.rows() == [&"deri_yelek"],
+		", ".join(menu.rows()))
+
+	menu.select_slot(Ledger.SLOT_ACCESSORY_2)
+	menu.activate(menu.row_index(&"kan_yuzugu"))
+	_check("listeden seçmek o yuvaya kuşanıyor",
+		GameState.ledger.equipped_in(Ledger.SLOT_ACCESSORY_2) == &"kan_yuzugu", menu.message())
+	menu.select_slot(Ledger.SLOT_ACCESSORY_2)
+	_check("aynı yuvaya yeniden dokunmak süzmeyi kaldırıyor", menu.slot_filter() == &"")
+
+	var before := "\n".join(menu.stat_lines())
+	GameState.equip(&"kor_kilici")
+	var after := "\n".join(menu.stat_lines())
+	_check("stat panelinde can, hasar, saldırı hızı her zaman; yakma kılıçla çıkıyor",
+		before.contains("Can") and before.contains("Hasar") and before.contains("Saldırı hızı")
+			and not before.contains("Yakma") and after.contains("Yakma"), after)
+	menu.close()
+	menu.queue_free()
 
 
 func _test_inventory_menu() -> void:

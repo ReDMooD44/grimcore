@@ -15,11 +15,18 @@ extends CanvasLayer
 enum Tab { INVENTORY, SHOP, SHRINE }
 
 const TAB_NAMES := {Tab.INVENTORY: "Envanter", Tab.SHOP: "Dükkân", Tab.SHRINE: "Tapınak"}
-## Ayrıntıda gösterilen, sıfır değilse yazılan ikincil statlar.
-const EXTRA_STATS: Array[StringName] = [
-	StatId.BURN_ON_HIT, StatId.POISON_ON_HIT, StatId.BURN_RESIST,
+## Stat panelinde sıfır değilse yazılanlar (can, hasar, saldırı hızı hep var).
+const PANEL_STATS: Array[StringName] = [
+	StatId.CRIT_CHANCE, StatId.CRIT_MULTIPLIER, StatId.ARMOR, StatId.ARMOR_PEN,
+	StatId.LIFESTEAL, StatId.BURN_ON_HIT, StatId.POISON_ON_HIT, StatId.BURN_RESIST,
 	StatId.POISON_RESIST, StatId.SOUL_GAIN,
 ]
+## Yuva -> o yuvaya giren eşya türleri.
+const SLOT_FITS := {
+	&"weapon": [ItemData.Slot.WEAPON], &"armor": [ItemData.Slot.ARMOR],
+	&"accessory_1": [ItemData.Slot.ACCESSORY], &"accessory_2": [ItemData.Slot.ACCESSORY],
+	&"ranged": [ItemData.Slot.RANGED, ItemData.Slot.SHIELD],
+}
 
 var _tabs: Array[Tab] = [Tab.INVENTORY]
 var _tab: Tab = Tab.INVENTORY
@@ -32,6 +39,9 @@ var _tab_bar: Label
 var _list: ItemList
 var _details: Label
 var _gear: Label
+var _doll: PaperDoll
+## Siluette seçili yuva: liste yalnızca ona uyan eşyaları gösteriyor.
+var _slot_filter: StringName = &""
 var _status: Label
 var _hint: Label
 
@@ -66,6 +76,7 @@ func open() -> void:
 		_tabs.append(Tab.SHRINE)
 	_tab = Tab.INVENTORY
 	_message = ""
+	_slot_filter = &""
 	visible = true
 	get_tree().paused = true
 	_refresh()
@@ -116,6 +127,48 @@ func message() -> String:
 	return _message
 
 
+func paper_doll() -> PaperDoll:
+	return _doll
+
+
+func slot_filter() -> StringName:
+	return _slot_filter
+
+
+## Siluette bir yuvaya dokunmak: liste o yuvaya uyanlara süzülür, seçmek
+## o yuvaya kuşanır. Aynı yuvaya yeniden dokunmak süzmeyi kaldırır.
+func select_slot(slot: StringName) -> void:
+	_slot_filter = &"" if _slot_filter == slot else slot
+	if _tab != Tab.INVENTORY:
+		_tab = Tab.INVENTORY
+	_message = ""
+	_refresh()
+
+
+## Stat panelinin satırları. Can, hasar ve saldırı hızı her zaman; gerisi
+## sıfır değilse. En sonda yan elin bilgisi.
+func stat_lines() -> PackedStringArray:
+	var stats := GameState.stats
+	var lines := PackedStringArray([
+		"Can   %d / %d" % [GameState.health(), GameState.max_health()],
+		"Hasar   %s" % _format_stat(StatId.DAMAGE, stats.value(StatId.DAMAGE)),
+		"Saldırı hızı   +%s" % _format_stat(StatId.ATTACK_SPEED, stats.value(StatId.ATTACK_SPEED)),
+	])
+	for stat in PANEL_STATS:
+		var value := stats.value(stat)
+		if value > 0.0:
+			lines.append("%s   %s" % [StatId.display_name(stat), _format_stat(stat, value)])
+	lines.append("İksir   %d / %d  (%s)" % [GameState.potions(), GameState.max_potions(),
+		_format_stat(StatId.POTION_HEAL, stats.value(StatId.POTION_HEAL))])
+	var offhand := GameState.equipped_in(Ledger.SLOT_OFFHAND)
+	if offhand != null and offhand.ranged != null:
+		lines.append("Yan el   %s: saniyede %.1f hasar" % [offhand.display_name,
+			offhand.ranged.effective_damage_per_second()])
+	elif offhand != null and offhand.shield != null:
+		lines.append("Yan el   %s: önden %%%d blok" % [offhand.display_name,
+			roundi(offhand.shield.block_reduction * 100.0)])
+	return lines
+
 func _input(event: InputEvent) -> void:
 	if not visible:
 		if event.is_action_pressed(&"inventory"):
@@ -159,7 +212,7 @@ func activate(index: int = -1) -> void:
 	var id := _rows[index]
 	match _tab:
 		Tab.INVENTORY:
-			_message = _equip_or_unequip(id)
+			_message = _equip_into(id, _slot_filter) if _slot_filter != &"" else _equip_or_unequip(id)
 		Tab.SHOP:
 			var item := GameState.ITEM_CATALOG.find(id)
 			if GameState.buy_item(id):
@@ -195,6 +248,19 @@ func sell_selected() -> void:
 		GameState.sell_item(id)
 		_message = "%s satıldı: +%d altın." % [item.display_name, price]
 	_refresh()
+
+
+## Siluette seçili yuvaya kuşan; o yuvadaysa çıkar (silah çıkarılmaz).
+func _equip_into(id: StringName, slot: StringName) -> String:
+	var item := GameState.ITEM_CATALOG.find(id)
+	if GameState.ledger.equipped_in(slot) == id:
+		if slot == Ledger.SLOT_WEAPON:
+			return "Silah çıkarılmaz; başka bir silah seçerek değiştir."
+		GameState.unequip(slot)
+		return "%s çıkarıldı." % item.display_name
+	if GameState.equip(id, slot):
+		return "%s kuşanıldı." % item.display_name
+	return "%s'nın boşta kopyası yok." % item.display_name
 
 
 func _equip_or_unequip(id: StringName) -> String:
@@ -259,12 +325,15 @@ func _refresh() -> void:
 	_hint.text = _hint_text()
 	_refresh_details()
 	_refresh_gear()
+	_doll.refresh(_slot_filter)
 
 
 func _fill_inventory() -> void:
 	for item in GameState.ITEM_CATALOG.items:
 		var owned := GameState.item_count(item.id)
 		if owned == 0:
+			continue
+		if _slot_filter != &"" and not (SLOT_FITS[_slot_filter] as Array).has(item.slot):
 			continue
 		var worn := GameState.equipped_count(item.id)
 		var tag := ""
@@ -346,29 +415,7 @@ func _refresh_details() -> void:
 
 
 func _refresh_gear() -> void:
-	var stats := GameState.stats
-	var lines := PackedStringArray()
-	lines.append("Silah: %s     Zırh: %s" % [_gear_name(Ledger.SLOT_WEAPON), _gear_name(Ledger.SLOT_ARMOR)])
-	lines.append("Aksesuar: %s, %s" % [_gear_name(Ledger.SLOT_ACCESSORY_1), _gear_name(Ledger.SLOT_ACCESSORY_2)])
-	lines.append("Yan el (menzilli ya da kalkan): %s" % _gear_name(Ledger.SLOT_OFFHAND))
-	lines.append("")
-	lines.append("Can %d/%d   İksir %d/%d (%s)   %d. bölüm" % [
-		GameState.health(), GameState.max_health(), GameState.potions(), GameState.max_potions(),
-		_format_stat(StatId.POTION_HEAL, stats.value(StatId.POTION_HEAL)), GameState.chapter()])
-	lines.append("Ruh %d   Altın %d" % [GameState.souls(), GameState.gold()])
-	lines.append("Hasar %s   Kritik %s ×%.2f   Can çalma %s   Zırh delme %s   Saldırı hızı +%s" % [
-		_format_stat(StatId.DAMAGE, stats.value(StatId.DAMAGE)),
-		_format_stat(StatId.CRIT_CHANCE, stats.value(StatId.CRIT_CHANCE)),
-		stats.value(StatId.CRIT_MULTIPLIER),
-		_format_stat(StatId.LIFESTEAL, stats.value(StatId.LIFESTEAL)),
-		_format_stat(StatId.ARMOR_PEN, stats.value(StatId.ARMOR_PEN)),
-		_format_stat(StatId.ATTACK_SPEED, stats.value(StatId.ATTACK_SPEED))])
-	var extra := PackedStringArray(["Zırh %d" % roundi(stats.value(StatId.ARMOR))])
-	for stat in EXTRA_STATS:
-		if stats.value(stat) > 0.0:
-			extra.append("%s %s" % [StatId.display_name(stat), _format_stat(stat, stats.value(stat))])
-	lines.append("   ".join(extra))
-	_gear.text = "\n".join(lines)
+	_gear.text = "\n".join(stat_lines())
 
 
 func _hint_text() -> String:
@@ -442,6 +489,10 @@ func _build() -> void:
 	body.add_theme_constant_override("separation", 18)
 	root.add_child(body)
 
+	_doll = PaperDoll.new()
+	_doll.slot_pressed.connect(select_slot)
+	body.add_child(_doll)
+
 	_list = ItemList.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.size_flags_stretch_ratio = 1.15
@@ -458,7 +509,11 @@ func _build() -> void:
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(_details)
-	_gear = _label(13)
+	var stats_title := _label(15)
+	stats_title.text = "Statlar"
+	stats_title.add_theme_color_override("font_color", Color(0.85, 0.8, 0.65))
+	side.add_child(stats_title)
+	_gear = _label(14)
 	_gear.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(_gear)
 
