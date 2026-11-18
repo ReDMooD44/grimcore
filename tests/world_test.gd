@@ -65,6 +65,7 @@ func _ready() -> void:
 	await _test_touch_texts()
 	await _test_hud()
 	await _test_touch_controls()
+	await _test_joystick()
 
 	finish()
 
@@ -571,6 +572,74 @@ func _test_touch_controls() -> void:
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
+
+
+func _test_joystick() -> void:
+	section("Joystick")
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "joystick")
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	add_child(touch)
+	await _step(2)
+	var stick: TouchJoystick = touch.joystick()
+	var view := get_viewport().get_visible_rect().size
+	var at := Vector2(view.x * 0.2, view.y * 0.7)
+	_touch(3, at, true)
+	await _step(1)
+	_drag(3, at + Vector2(60, 0))
+	await _step(1)
+	_check("joystick sağa sürüklenince sağa yürüyor",
+		Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"move_left"))
+	_drag(3, at + Vector2(10, 0))
+	await _step(1)
+	_check("ölü bölgeye dönünce bırakılıyor", not Input.is_action_pressed(&"move_right"))
+	_drag(3, at + Vector2(-70, 0))
+	await _step(1)
+	_check("sola geçince sol basılı, sağ bırakılmış",
+		Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	_drag(3, at + Vector2(0, -80))
+	await _step(1)
+	_check("dikey sapma bir şey basmıyor",
+		not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	var attack_at := Vector2(view.x - 105, view.y - 105)
+	_drag(3, attack_at)
+	await _step(1)
+	_check("joystick parmağı Saldır'a kayınca saldırmıyor, sağa yürüyor",
+		not Input.is_action_pressed(&"attack") and Input.is_action_pressed(&"move_right"))
+	_touch(3, attack_at, false)
+	await _step(1)
+	_check("parmak kalkınca hepsi bırakılıyor",
+		not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	var outside := Vector2(view.x * 0.5, view.y * 0.2)
+	_touch(4, outside, true)
+	await _step(1)
+	_check("bölge dışındaki dokunuş joystick açmıyor", stick.direction() == 0 and not stick.owns(4))
+	_touch(4, outside, false)
+	# Menü açılırken basılı joystick bırakılıyor.
+	_touch(5, at, true)
+	_drag(5, at + Vector2(70, 0))
+	await _step(1)
+	var held := Input.is_action_pressed(&"move_right")
+	get_tree().paused = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("oyun durunca basılı joystick bırakılıyor",
+		held and not Input.is_action_pressed(&"move_right"))
+	get_tree().paused = false
+	_touch(5, at, false)
+	await _step(1)
+	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	touch.queue_free()
+	await _step(2)
+
+
+func _drag(index: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = get_viewport().get_final_transform() * at
+	Input.parse_input_event(event)
 
 
 func _wait_seconds(seconds: float) -> void:

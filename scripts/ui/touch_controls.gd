@@ -47,6 +47,9 @@ var _buttons: Dictionary = {}   # eylem -> TouchVisual
 var _radius: Dictionary = {}    # eylem -> yarıçap
 var _places: Dictionary = {}    # eylem -> [köşe, uzaklık]
 var _fingers: Dictionary = {}   # dokunuş numarası -> eylem
+var _joystick: TouchJoystick = null
+## Joystick'in şu an bastığı yön eylemi (&"" yoksa).
+var _stick_action: StringName = &""
 
 
 func _ready() -> void:
@@ -83,9 +86,17 @@ func rebuild() -> void:
 	_buttons.clear()
 	_radius.clear()
 	_places.clear()
+	if _joystick != null:
+		remove_child(_joystick)
+		_joystick.queue_free()
+		_joystick = null
 	var entries: Array = LAYOUT.duplicate()
 	if move_style() == &"dpad":
 		entries.append_array(DPAD_LAYOUT)
+	else:
+		_joystick = TouchJoystick.new()
+		_joystick.direction_changed.connect(_on_stick_direction)
+		add_child(_joystick)
 	for entry in entries:
 		var visual := TouchVisual.new()
 		visual.radius = entry[2]
@@ -109,6 +120,11 @@ func button_for(action: StringName) -> TouchVisual:
 	return _buttons.get(action)
 
 
+## Joystick modunda sol el joystick'i; yön tuşu modunda null.
+func joystick() -> TouchJoystick:
+	return _joystick
+
+
 ## Her düğmenin kapladığı kare (çakışma kontrolü için).
 func button_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
@@ -125,11 +141,19 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch != null:
 		if touch.pressed:
+			# Önce joystick: bölgesindeki ilk parmak onun.
+			if _joystick != null and _joystick.press(touch.index, touch.position):
+				return
 			_press_finger(touch.index, _action_at(touch.position))
+		elif _joystick != null and _joystick.owns(touch.index):
+			_joystick.release(touch.index)
 		else:
 			_press_finger(touch.index, &"")
 		return
 	var drag := event as InputEventScreenDrag
+	if drag != null and _joystick != null and _joystick.owns(drag.index):
+		_joystick.drag(drag.index, drag.position)
+		return
 	if drag != null and _fingers.has(drag.index):
 		var under := _action_at(drag.position)
 		if under != _fingers[drag.index]:
@@ -155,6 +179,23 @@ func _press_finger(index: int, action: StringName) -> void:
 func _release_all() -> void:
 	for index in _fingers.keys():
 		_press_finger(index, &"")
+	if _joystick != null:
+		_joystick.release_all()
+
+
+func _on_stick_direction(dir: int) -> void:
+	var action: StringName = &""
+	if dir < 0:
+		action = &"move_left"
+	elif dir > 0:
+		action = &"move_right"
+	if action == _stick_action:
+		return
+	if _stick_action != &"":
+		_send(_stick_action, false)
+	_stick_action = action
+	if action != &"":
+		_send(action, true)
 
 
 func _send(action: StringName, pressed: bool) -> void:
@@ -177,6 +218,10 @@ func _action_at(at: Vector2) -> StringName:
 
 func _layout() -> void:
 	var size := get_viewport().get_visible_rect().size
+	if _joystick != null:
+		# Sol %40, alt %65; boştayken taban sol altta.
+		_joystick.zone = Rect2(0.0, size.y * 0.35, size.x * 0.4, size.y * 0.65)
+		_joystick.home = Vector2(150.0, size.y - 150.0)
 	for action in _buttons:
 		var place: Array = _places[action]
 		var offset: Vector2 = place[1]
