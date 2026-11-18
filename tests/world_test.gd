@@ -57,6 +57,7 @@ func _ready() -> void:
 	await _test_dash_lengths()
 
 	await _test_pause_menu()
+	await _test_hud()
 
 	finish()
 
@@ -91,6 +92,76 @@ func _test_shield_does_not_stop_blade() -> void:
 	blade.queue_free()
 	GameState.unequip(Ledger.SLOT_OFFHAND)
 	await _step(2)
+
+
+func _test_hud() -> void:
+	section("HUD")
+	await _place(0.0)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var hud := Control.new()
+	hud.set_script(load("res://scripts/ui/hud.gd"))
+	layer.add_child(hud)
+	await _step(5)
+
+	# Can barı: hasar anında düşüyor, arkadaki iz 0.4 sn sonra yetişiyor.
+	GameState.heal_player(GameState.max_health())
+	await _step(70)
+	GameState.damage_player(30)
+	await get_tree().process_frame
+	var shown: float = hud.shown_health()
+	await _wait_seconds(0.25)
+	var trail_early: float = hud.trail_health()
+	await _wait_seconds(1.2)
+	var trail_late: float = hud.trail_health()
+	_check("hasar alınca bar hemen düşüyor, iz 0.4 sn sonra yetişiyor",
+		is_equal_approx(shown, GameState.health()) and trail_early > shown + 20.0
+			and is_equal_approx(trail_late, GameState.health()),
+		"bar=%.0f, iz 0.25 sn=%.0f, 1.45 sn=%.0f, can=%d" % [shown, trail_early, trail_late, GameState.health()])
+
+	# Altın sayacı sayarak hedefe gidiyor.
+	var gold_before := GameState.gold()
+	GameState.add_gold(100)
+	await _wait_seconds(0.1)
+	var mid: int = hud.shown_gold()
+	await _wait_seconds(0.6)
+	_check("altın sayacı sayarak 0.5 sn içinde hedefe varıyor",
+		mid > gold_before and mid < GameState.gold() and hud.shown_gold() == GameState.gold(),
+		"%d → (0.1 sn) %d → %d, hedef %d" % [gold_before, mid, hud.shown_gold(), GameState.gold()])
+
+	_check("kampta (kısım saati yokken) zamanlayıcı gizli", hud.timer_text() == "",
+		"'%s'" % hud.timer_text())
+	var clock := SectionClock.new()
+	clock.section_id = "hud"
+	_world.add_child(clock)
+	await _wait_seconds(1.1)
+	var regex := RegEx.create_from_string("^\\d+:\\d\\d$")
+	_check("kısımda zamanlayıcı mm:ss biçiminde sayıyor",
+		regex.search(hud.timer_text()) != null and hud.timer_text() != "0:00", hud.timer_text())
+	clock.queue_free()
+
+	GameState.event_logged.emit("Deneme olayı")
+	await get_tree().process_frame
+	var seen: String = hud.event_text()
+	await _wait_seconds(3.3)
+	_check("olay satırı görünüp 3 sn sonra kayboluyor",
+		seen == "Deneme olayı" and hud.event_text() == "", "'%s' → '%s'" % [seen, hud.event_text()])
+
+	var texts := " | ".join(hud.visible_texts())
+	_check("HUD'da tuş listesi ve eşya satırı yok",
+		not texts.contains("Silah") and not texts.contains("zıpla") and not texts.contains("Aksesuar"),
+		texts)
+	var camp: Node = load("res://scenes/levels/test_arena.tscn").instantiate()
+	_check("kampta ekranda tuş listesi düğümü yok", camp.get_node_or_null(^"UI/Hints") == null)
+	camp.free()
+	layer.queue_free()
+	await _step(2)
+
+
+func _wait_seconds(seconds: float) -> void:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
 
 
 func _press_pause() -> void:
