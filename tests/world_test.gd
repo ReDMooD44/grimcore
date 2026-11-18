@@ -9,6 +9,10 @@ const PORTAL_SCENE := "res://scenes/world/portal.tscn"
 const SELF_SCENE := "res://tests/world_test.tscn"
 const ENEMY_SCENE := "res://scenes/enemies/enemy.tscn"
 const GRUNT := "res://data/enemies/z1_kemik_asker.tres"
+const FIRE_SCENE := "res://scenes/traps/fire_statue.tscn"
+const LAUNCHER_SCENE := "res://scenes/traps/arrow_launcher.tscn"
+const CRUSHER_SCENE := "res://scenes/traps/crusher.tscn"
+const PENDULUM_SCENE := "res://scenes/traps/pendulum_blade.tscn"
 
 var _world: Node2D = null
 var _player: Player = null
@@ -32,6 +36,13 @@ func _ready() -> void:
 	await _test_boss_exit_locked()
 	_test_old_checkpoint_redirect()
 	_test_section_clock_line()
+
+	await _test_fire_statue()
+	await _test_arrow_crosses_section()
+	await _test_shield_blocks_arrow()
+	await _test_crusher()
+	await _test_pendulum()
+	_test_trap_damage_by_zone()
 
 	finish()
 
@@ -178,6 +189,151 @@ func _test_section_clock_line() -> void:
 	section("Kısım saati")
 	var line := SectionClock.format_line("1-2", 702.4, 1, 17)
 	_check("kısım saati log satırı biçimi", line == "[Kısım] 1-2: 11:42, ölüm 1, öldürülen 17", line)
+
+
+# ---------------------------------------------------------------------------
+# Zamanlı tuzaklar
+# ---------------------------------------------------------------------------
+
+func _test_fire_statue() -> void:
+	section("Tuzaklar")
+	await _place(80.0)
+	var statue := load(FIRE_SCENE).instantiate() as FireStatue
+	statue.damage = 15
+	statue.direction = 1
+	statue.position = Vector2(0.0, -20.0)
+	_world.add_child(statue)
+	var result := await _watch_first_hit(statue, 300)
+	_check("ateş heykeli uyarı süresi kadar bekleyip yakıyor",
+		result.warned >= 0 and result.hit >= 0
+			and (result.hit - result.warned) / 60.0 >= statue.warn_time - 0.02
+			and result.dropped == statue.damage
+			and _player.status.is_active(StatusEffects.Kind.BURN),
+		"uyarı→vuruş %.2f sn (en az %.2f), düşen=%d, yanma=%s" % [
+			(result.hit - result.warned) / 60.0, statue.warn_time, result.dropped,
+			_player.status.is_active(StatusEffects.Kind.BURN)])
+	statue.queue_free()
+	_player.status.clear()
+
+
+func _test_arrow_crosses_section() -> void:
+	await _place(0.0)
+	var launcher := _add_launcher(-1200.0, 13)
+	var result := await _watch_first_hit(launcher, 400)
+	_check("ok uyarıdan sonra atılıyor ve 1200 pikseli boydan boya geçip vuruyor",
+		result.warned >= 0 and result.hit > result.warned and result.dropped == 13,
+		"uyarı=%d. kare, vuruş=%d. kare, düşen=%d" % [result.warned, result.hit, result.dropped])
+	launcher.queue_free()
+	_clear_arrows()
+	await _step(2)
+
+
+func _test_shield_blocks_arrow() -> void:
+	await _place(0.0)
+	GameState.collect("test/own_tahta_kalkan", 0, 0, &"tahta_kalkan")
+	GameState.equip(&"tahta_kalkan")
+	_player.set_facing(-1)
+	Input.action_press(&"shoot")
+	await _step(20)
+	var shield := GameState.ITEM_CATALOG.find(&"tahta_kalkan").shield
+	var launcher := _add_launcher(-1200.0, 20)
+	var flags := [false]
+	_player.blocked.connect(func(_perfect: bool) -> void: flags[0] = true)
+	var hp := GameState.health()
+	await _wait_until(func() -> bool: return flags[0] or GameState.health() < hp, 400)
+	Input.action_release(&"shoot")
+	var expected := roundi(20 * (1.0 - shield.block_reduction))
+	_check("kalkan önden gelen oku karşılıyor",
+		flags[0] and hp - GameState.health() == expected,
+		"bloklandı=%s, düşen=%d, beklenen=%d" % [flags[0], hp - GameState.health(), expected])
+	launcher.queue_free()
+	_clear_arrows()
+	GameState.unequip(Ledger.SLOT_OFFHAND)
+	await _step(2)
+
+
+func _test_crusher() -> void:
+	await _place(0.0)
+	var crusher := load(CRUSHER_SCENE).instantiate() as Crusher
+	crusher.damage = 25
+	crusher.position = Vector2(0.0, -220.0)
+	_world.add_child(crusher)
+	var result := await _watch_first_hit(crusher, 400)
+	_check("ezen tavan uyarıdan sonra iniyor, altındakini vurup savuruyor",
+		result.warned >= 0 and (result.hit - result.warned) / 60.0 >= crusher.warn_time - 0.02
+			and result.dropped == 25 and result.state == &"Hurt",
+		"uyarı→vuruş %.2f sn, düşen=%d, durum=%s" % [
+			(result.hit - result.warned) / 60.0, result.dropped, result.state])
+	crusher.queue_free()
+	await _step(2)
+
+
+func _test_pendulum() -> void:
+	await _place(0.0)
+	var blade := load(PENDULUM_SCENE).instantiate() as PendulumBlade
+	blade.damage = 18
+	blade.position = Vector2(0.0, -200.0)
+	_world.add_child(blade)
+	# Bıçak kenardan (en geniş açıdan) başlıyor; ortaya gelince vurur.
+	var hp := GameState.health()
+	var hit_frame := -1
+	for frame in 120:
+		await _step(1)
+		if GameState.health() < hp:
+			hit_frame = frame + 1
+			break
+	var quarter := blade.period / 4.0
+	_check("sallanan bıçak salınımın ortasında vuruyor, kenarında vurmuyor",
+		hit_frame > 0 and hit_frame / 60.0 >= quarter - 0.25 and hit_frame / 60.0 <= quarter + 0.2,
+		"ilk vuruş %.2f sn, çeyrek periyot %.2f sn" % [hit_frame / 60.0, quarter])
+	blade.queue_free()
+	await _step(2)
+
+
+func _test_trap_damage_by_zone() -> void:
+	var damages: Array[int] = []
+	for i in 3:
+		damages.append((load("res://data/zones/zone_%d.tres" % (i + 1)) as ZoneProfile).trap_damage)
+	_check("tuzak hasarı bölgeyle artıyor",
+		damages[0] > 0 and damages[0] < damages[1] and damages[1] < damages[2], str(damages))
+
+
+## Tuzağın uyarı karesini ve oyuncunun ilk hasar aldığı kareyi döner.
+func _watch_first_hit(trap: Node, max_frames: int) -> Dictionary:
+	var result := {"warned": -1, "hit": -1, "dropped": 0, "state": &""}
+	var frame := [0]
+	trap.warned.connect(func() -> void:
+		if result.warned < 0:
+			result.warned = frame[0])
+	var hp := GameState.health()
+	for _i in max_frames:
+		await _step(1)
+		frame[0] += 1
+		if GameState.health() < hp:
+			result.hit = frame[0]
+			result.dropped = hp - GameState.health()
+			result.state = _player.state_machine.current_state.name
+			break
+	return result
+
+
+## Silinen fırlatıcının uçuştaki okları sahnede kalıyor; sonraki teste
+## çarpmasınlar.
+func _clear_arrows() -> void:
+	for child in _world.get_children():
+		if child is TrapArrow:
+			child.queue_free()
+
+
+func _add_launcher(x: float, damage: int) -> ArrowLauncher:
+	var launcher := load(LAUNCHER_SCENE).instantiate() as ArrowLauncher
+	launcher.damage = damage
+	launcher.direction = 1
+	# Hemen uyarıya girsin: döngü uyarının başından başlıyor.
+	launcher.phase = launcher.period - launcher.warn_time - launcher.active_time
+	launcher.position = Vector2(x, -20.0)
+	_world.add_child(launcher)
+	return launcher
 
 
 # ---------------------------------------------------------------------------

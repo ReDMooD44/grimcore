@@ -21,3 +21,4 @@ enemy_count = 30
 chest_gold = 200
 souls_target = 800
 gold_target = 600
+trap_damage = 12

@@ -45,6 +45,10 @@ ZONES = [
     (3, "Kül Tapınağı", (2.31, 0.25, 260), (2.45, 0.25, 300),
      ["z3_kul_muhafizi", "z3_alev_cini"], "z3_kul_lordu", 30, 200, 3700, 1000),
 ]
+# Bölge sırası -> tuzak vuruş hasarı. Bölgenin sıradan düşman vuruşunun
+# kabaca yarısı ile üçte ikisi arası: tuzak cezalandırır ama tek başına
+# öldürmez.
+TRAP_DAMAGE = {1: 12, 2: 22, 3: 32}
 
 # Yanma / zehir saldırıları, dirençler, boss'ların ilk kesiliş eşyası ve
 # ganimet listesi (her kesilişte listeden sahip olunmayan bir eşya düşer;
@@ -164,6 +168,7 @@ enemy_count = {count}
 chest_gold = {chest}
 souls_target = {souls}
 gold_target = {gold}
+trap_damage = {TRAP_DAMAGE[order]}
 """
     with open(os.path.join(ZONE_DIR, f"zone_{order}.tres"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)

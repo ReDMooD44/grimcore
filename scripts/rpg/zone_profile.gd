@@ -42,3 +42,8 @@ extends Resource
 ## fiyatları bunlara göre kuruldu (docs/denge.md).
 @export var souls_target: int = 800
 @export var gold_target: int = 600
+
+@export_group("Tuzaklar")
+## Bu bölgedeki tuzakların vuruş hasarı. Aynı tuzak 3. bölgede daha çok
+## vuruyor; kısım üreticisi (tools/gen_sections.py) tuzaklara bunu yazar.
+@export var trap_damage: int = 12
