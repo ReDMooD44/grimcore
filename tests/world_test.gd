@@ -580,8 +580,9 @@ func _test_touch_controls() -> void:
 	# Basılıyken düşman yaklaşsa da parmak ilk eylemini tutuyor.
 	var chest_2 := _touch_chest("test/touch_chest_2")
 	await _step(5)
+	var mode_before: StringName = touch.attack_action()
 	_touch(0, attack_button.global_position, true)
-	await _step(1)
+	var pressed_first := await _wait_until(func() -> bool: return Input.is_action_pressed(&"interact"), 10)
 	var foe := load(ENEMY_SCENE).instantiate() as Enemy
 	foe.data = load("res://data/enemies/z1_kemik_asker.tres") as EnemyData
 	foe.spawn_id = "test/touch_foe"
@@ -589,10 +590,14 @@ func _test_touch_controls() -> void:
 	_world.add_child(foe)
 	await _step(3)
 	var kept := Input.is_action_pressed(&"interact") and not Input.is_action_pressed(&"attack")
+	var mode_after: StringName = touch.attack_action()
 	_touch(0, attack_button.global_position, false)
-	await _step(1)
+	var let_go := await _wait_until(func() -> bool: return not Input.is_action_pressed(&"interact"), 10)
 	_check("basılı parmak düşman yaklaşsa da etkileşimi tutuyor, kalkınca bırakıyor",
-		kept and not Input.is_action_pressed(&"interact"))
+		pressed_first and kept and let_go,
+		"basmadan önce=%s, ilk kare interact=%s, tuttu=%s, sonra=%s, bırakınca interact=%s, sandık içeride=%s" % [
+			mode_before, pressed_first, kept, mode_after, Input.is_action_pressed(&"interact"),
+			chest_2.player_inside])
 	chest_2.queue_free()
 
 	var chest_3 := _touch_chest("test/touch_chest_3")

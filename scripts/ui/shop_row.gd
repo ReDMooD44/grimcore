@@ -25,6 +25,10 @@ var mode: StringName = &"buy"
 
 
 func _ready() -> void:
+	# Satırın herhangi bir yerine dokunmak eşyayı seçer (ayrıntı paneli);
+	# parası yetmeyen eşyanın düğmesi kapalı olduğu için telefonda tek yol bu.
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	gui_input.connect(_on_row_input)
 	_button.pressed.connect(_on_pressed)
 	_button.focus_entered.connect(func() -> void: focused.emit(item_id))
 	_button.mouse_entered.connect(func() -> void: focused.emit(item_id))
@@ -64,3 +68,10 @@ func _on_pressed() -> void:
 	else:
 		GameState.buy_item(item_id)
 	refresh()
+
+
+func _on_row_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	var touch := event as InputEventScreenTouch
+	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) 			or (touch != null and touch.pressed):
+		focused.emit(item_id)

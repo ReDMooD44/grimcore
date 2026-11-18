@@ -586,6 +586,19 @@ func _test_shop_menu() -> void:
 			and GameState.gold() == gold_before + GameState.sell_price(&"demir_kilic")
 			and (left == null or left.button().disabled),
 		"adet=%d, altın %d -> %d" % [GameState.item_count(&"demir_kilic"), gold_before, GameState.gold()])
+	menu.show_tab(&"buy")
+	GameState.add_gold(-GameState.gold())
+	await get_tree().process_frame
+	var ring := menu.row_for(&"kan_yuzugu")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	ring.gui_input.emit(click)
+	await get_tree().process_frame
+	_check("parası yetmeyen eşyanın satırına dokununca ayrıntısı görünüyor",
+		ring.button().disabled
+			and menu.details_text().begins_with(GameState.ITEM_CATALOG.find(&"kan_yuzugu").display_name),
+		menu.details_text())
 	menu.close()
 	_check("kapanınca oyun devam ediyor", not get_tree().paused)
 	GameState.exit_shop(&"test")
