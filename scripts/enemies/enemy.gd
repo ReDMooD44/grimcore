@@ -39,6 +39,9 @@ const VERTICAL_SIGHT := 110.0
 @export var friction: float = 1800.0
 ## Ölünce solup kaybolma süresi.
 @export var fade_time: float = 0.45
+## 0'dan büyükse düşman boştayken doğduğu yerin ± bu kadar içinde devriye
+## gezer (Patrol). Oyuncuyu görünce kovalar, bırakınca alanına döner.
+@export var patrol_range: float = 0.0
 
 @onready var visual: Node2D = $Visual
 @onready var body_polygon: Polygon2D = $Visual/Body
@@ -56,6 +59,10 @@ var facing: int = -1
 var is_dead: bool = false
 
 var status: StatusEffects = null
+## Devriyenin merkezi: doğduğu yer.
+var home_x: float = 0.0
+## Devriye beklemeleri için; spawn_id'den tohumlanıyor, her açılışta aynı.
+var patrol_rng := RandomNumberGenerator.new()
 
 var _flash_tween: Tween = null
 
@@ -76,6 +83,8 @@ func _ready() -> void:
 
 	max_health = data.max_health
 	health = max_health
+	home_x = global_position.x
+	patrol_rng.seed = hash(spawn_id)
 	_apply_look()
 	status = StatusEffects.new()
 	status.name = &"StatusEffects"

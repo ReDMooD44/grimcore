@@ -40,8 +40,91 @@ func _ready() -> void:
 	await _test_status_on_enemies()
 	await _test_shield_block()
 	await _test_armor_and_poison()
+	await _test_patrol()
+	await _test_patrol_on_platform()
+	await _test_patrol_chase_and_return()
 
 	finish()
+
+
+# ---------------------------------------------------------------------------
+# Devriye
+# ---------------------------------------------------------------------------
+
+func _spawn_patrol(x: float, y: float, patrol_range: float, spawn_id: String) -> Enemy:
+	var enemy := load(ENEMY_SCENE).instantiate() as Enemy
+	enemy.data = load(GRUNT) as EnemyData
+	enemy.spawn_id = spawn_id
+	enemy.patrol_range = patrol_range
+	enemy.position = Vector2(x, y)
+	_world.add_child(enemy)
+	return enemy
+
+
+func _test_patrol() -> void:
+	section("Devriye")
+	await _reset(-900.0)
+	var enemy := _spawn_patrol(0.0, 0.0, 200.0, "test/patrol")
+	await _step(5)
+	var travelled := 0.0
+	var last_x := enemy.global_position.x
+	var max_offset := 0.0
+	var top_speed := 0.0
+	for i in 480:
+		await _step(1)
+		travelled += absf(enemy.global_position.x - last_x)
+		last_x = enemy.global_position.x
+		max_offset = maxf(max_offset, absf(enemy.global_position.x - enemy.home_x))
+		top_speed = maxf(top_speed, absf(enemy.velocity.x))
+		if i == 180:
+			_check("devriye düşmanı oyuncu yokken hareket ediyor (3 sn'de 60+ piksel)",
+				travelled >= 60.0, "yol=%.0f piksel" % travelled)
+	_check("devriye alanının dışına çıkmıyor", max_offset <= 205.0,
+		"en uzak=%.0f, alan=200" % max_offset)
+	var expected := enemy.data.move_speed * 0.4
+	_check("devriye hızı move_speed'in %40'ı", absf(top_speed - expected) <= expected * 0.1,
+		"en yüksek=%.0f, beklenen=%.0f" % [top_speed, expected])
+	enemy.queue_free()
+	await _step(2)
+
+
+func _test_patrol_on_platform() -> void:
+	await _reset(-900.0)
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(200.0, 20.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, 10.0)
+	body.add_child(shape)
+	body.position = Vector2(-300.0, -150.0)
+	_world.add_child(body)
+	var enemy := _spawn_patrol(-300.0, -151.0, 300.0, "test/patrol_platform")
+	await _step(480)
+	_check("devriye platformdan düşmüyor (alan platformdan geniş)",
+		is_instance_valid(enemy) and absf(enemy.global_position.y + 150.0) < 5.0
+			and absf(enemy.global_position.x + 300.0) <= 100.0,
+		"konum=%s" % enemy.global_position)
+	enemy.queue_free()
+	body.queue_free()
+	await _step(2)
+
+
+func _test_patrol_chase_and_return() -> void:
+	await _reset(-900.0)
+	var enemy := _spawn_patrol(0.0, 0.0, 150.0, "test/patrol_chase")
+	await _step(30)
+	_player.global_position = Vector2(-180.0, 0.0)
+	var chased := await _wait_until(func() -> bool: return _enemy_state(enemy) == &"Chase", 60)
+	_check("devriye düşmanı oyuncuyu görünce kovalıyor", chased, "durum=%s" % _enemy_state(enemy))
+	_player.global_position = Vector2(-950.0, 0.0)
+	var back := await _wait_until(func() -> bool:
+		return absf(enemy.global_position.x - enemy.home_x) <= 155.0 \
+			and _enemy_state(enemy) == &"Patrol", 360)
+	_check("oyuncu gidince alanına dönüp devriyeye devam ediyor", back,
+		"x=%.0f, durum=%s" % [enemy.global_position.x, _enemy_state(enemy)])
+	enemy.queue_free()
+	await _step(2)
 
 
 # ---------------------------------------------------------------------------
