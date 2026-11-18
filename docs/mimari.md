@@ -166,6 +166,26 @@ paylaşıyor: bekleme → uyarı → etkin. Hasarı `TrapDamage` veriyor: yalnı
 oyuncunun hurtbox'ını tarıyor, paketin kaynağı tuzak; bu yüzden kalkan önden
 gelen ateşi ve oku karşılıyor.
 
+## Dokunmatik kontroller
+
+- `TouchControls` (`scripts/ui/touch_controls.gd`) dokunuşları kendisi
+  izliyor ve eylemleri gerçek `InputEventAction` olarak yayıyor; oyuncu kodu
+  klavyedekiyle aynı yoldan çalışıyor. Oyun durunca gizlenip basılı her şeyi
+  bırakıyor.
+- Sol el: `grimcore/touch_move_style` `"joystick"` ise `TouchJoystick`
+  (`scripts/ui/touch_joystick.gd`): sol %40 / alt %65 bölgesindeki ilk parmak
+  onun; yatay sapma ölü bölgeyi geçince `move_left` / `move_right`. `"dpad"`
+  ise iki yön tuşu (çizilmiş üçgenler).
+- Sağ el kümesi ve sağ üst düğmeler `LAYOUT` tablosundan; ayrı etkileşim
+  düğmesi yok. Saldır, `can_interact()` olan bir `Interactable`'ın içindeyken
+  ve ona 320×200 px yakında canlı düşman yokken `interact` basıyor; yazısı
+  nesnenin `touch_label()`'ı. Parmak bastığı eylemi kalkana kadar tutuyor.
+- `TouchControls.is_touch_device()` telefonda klavye yazılarını gizleyen her
+  yerin sorduğu tek yer (bilgi yazısı, envanter ipucu, pause'taki Tuşlar).
+- Arayüz yazıları yalnızca yerleşik yazı tipindeki karakterleri kullanıyor
+  (ok, nokta, elmas yok; web'de ve telefonda boş kutu çıkıyorlardı). Bir
+  dünya testi bütün menüleri ve sahne yazılarını tarıyor.
+
 ## Menüler ve HUD
 
 - Arayüz oyunla yalnızca sinyallerle konuşuyor. `UiEvents` autoload'u

@@ -81,7 +81,7 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 |---|---|
 | `A` / `D` · `←` `→` | hareket |
 | `Space` / `K` | zıpla; havada tekrar basınca çift zıplama |
-| `Shift` / `L` | dash: bas-bırak kısa, basılı tut uzun |
+| `Shift` / `L` | dash (tek uzunluk, ~62 piksel) |
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
 | `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
@@ -149,11 +149,20 @@ SDK, `~/.android/debug.keystore`) düzenleyici ayarlarında. Ön ayar
 sürüm imzasının parolası girebilir). Play Store için ayrı bir sürüm imzası
 gerekiyor.
 
-Telefonda ekranda dokunmatik düğmeler var: sol altta oklar; sağ altta
-Saldır, Zıpla, Dash (bas: kısa, basılı tut: uzun), Yan el; sağ üstte İksir,
-Çanta, Pause; tapınak, tezgâh ve sandık yanında Etkileşim. Geri tuşu açık
-menüyü kapatır, yoksa pause'u açar (oyunu kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
-`grimcore/force_touch_controls`.
+Telefonda ekranda dokunmatik kontroller var:
+- **Sol el:** yüzen joystick (ekranın sol tarafında dokunulan yerde belirir)
+  ya da iki yön tuşu; proje ayarı `grimcore/touch_move_style`
+  (`"joystick"` / `"dpad"`, 2. adımda Ayarlar menüsüne taşınacak).
+- **Sağ alt:** Saldır (köşede, en büyük), Zıpla, Dash, Yan el, İksir.
+  Sandık, tapınak ya da tezgâhın önünde ve yakında düşman yokken Saldır'ın
+  yazısı "Aç" / "Tapınak" / "Dükkân" olur ve etkileşime girer.
+- **Sağ üst:** Menü (II) ve Çanta.
+
+Telefonda hiçbir yerde klavye tuşu yazmaz ("[E]" yok, pause'ta Tuşlar
+gizli). Geri tuşu açık menüyü kapatır, yoksa pause'u açar (oyunu
+kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
+`grimcore/force_touch_controls`. Tarayıcıda denemek için `export_web.cmd`,
+sonra `python -m http.server 8060 -d build\web`.
 
 ## Kayıt
 
@@ -199,7 +208,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (207 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (208 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -222,7 +231,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (72 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (92 kontrol): **bıçak kalkanı geçiyor**, **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
