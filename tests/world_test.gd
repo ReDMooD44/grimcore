@@ -53,7 +53,98 @@ func _ready() -> void:
 	await _test_platform_does_not_respawn_inside_player()
 	await _test_moving_platform()
 
+	await _test_shield_does_not_stop_blade()
+	await _test_dash_lengths()
+
 	finish()
+
+
+# ---------------------------------------------------------------------------
+# Oyun hissi: bıçak ve dash
+# ---------------------------------------------------------------------------
+
+func _test_shield_does_not_stop_blade() -> void:
+	section("Oyun hissi")
+	await _place(0.0)
+	GameState.collect("test/own_tahta_kalkan_2", 0, 0, &"tahta_kalkan")
+	GameState.equip(&"tahta_kalkan")
+	_player.set_facing(1)
+	Input.action_press(&"shoot")
+	await _step(20)
+	var blade := load(PENDULUM_SCENE).instantiate() as PendulumBlade
+	blade.damage = 18
+	blade.position = Vector2(0.0, -200.0)
+	_world.add_child(blade)
+	var hp := GameState.health()
+	var state := [&""]
+	var hit := await _wait_until(func() -> bool:
+		if GameState.health() < hp:
+			state[0] = _player.state_machine.current_state.name
+			return true
+		return false, 120)
+	Input.action_release(&"shoot")
+	_check("kalkan sallanan bıçağı engellemiyor: tam hasar ve sersemleme",
+		hit and hp - GameState.health() == 18 and state[0] == &"Hurt",
+		"düşen=%d, durum=%s" % [hp - GameState.health(), state[0]])
+	blade.queue_free()
+	GameState.unequip(Ledger.SLOT_OFFHAND)
+	await _step(2)
+
+
+## Dash'in yalnızca Dash durumundayken aldığı yol (sonraki kayma hariç).
+func _dash_distance(hold_frames: int) -> float:
+	await _place(-800.0)
+	await _wait_until(func() -> bool: return _player.can_dash(), 120)
+	_player.set_facing(1)
+	Input.action_press(&"dash")
+	var entered := await _wait_until(func() -> bool:
+		return _player.state_machine.current_state.name == &"Dash", 10)
+	# Dash durumuna girildiği kareden çıkılan kareye kadar.
+	var start := _player.global_position.x
+	var end := start
+	var held := 1
+	while _player.state_machine.current_state.name == &"Dash" and held < 120:
+		if held >= hold_frames:
+			Input.action_release(&"dash")
+		end = _player.global_position.x
+		await _step(1)
+		held += 1
+	Input.action_release(&"dash")
+	var distance := end - start
+	await _step(30)
+	return distance if entered else 0.0
+
+
+func _test_dash_lengths() -> void:
+	var short := await _dash_distance(2)
+	var long := await _dash_distance(40)
+	_check("bas-bırak kısa dash (~62 piksel)", absf(short - 62.0) <= 12.0, "%.0f piksel" % short)
+	_check("basılı tut uzun dash (~174 piksel)", absf(long - 174.0) <= 20.0, "%.0f piksel" % long)
+	_check("uzun dash kısanın en az 2.5 katı", short > 0.0 and long >= short * 2.5,
+		"kısa %.0f, uzun %.0f" % [short, long])
+
+	# Tamponlanmış: saldırının ortasında dash'e bir kare basılıp bırakılıyor;
+	# dash başladığında tuş artık basılı değil.
+	await _place(-800.0)
+	await _wait_until(func() -> bool: return _player.can_dash(), 120)
+	_player.set_facing(1)
+	Input.action_press(&"attack")
+	await _step(2)
+	Input.action_release(&"attack")
+	await _step(2)
+	Input.action_press(&"dash")
+	await _step(1)
+	Input.action_release(&"dash")
+	await _wait_until(func() -> bool: return _player.state_machine.current_state.name == &"Dash", 20)
+	var start := _player.global_position.x
+	var end := start
+	while _player.state_machine.current_state.name == &"Dash":
+		end = _player.global_position.x
+		await _step(1)
+	var buffered := end - start
+	_check("tamponlanmış bas-bırak kısa dash", buffered > 20.0 and buffered <= 74.0,
+		"%.0f piksel" % buffered)
+	await _step(30)
 
 
 # ---------------------------------------------------------------------------

@@ -3,12 +3,16 @@ extends PlayerState
 ## Atılma. Süresi boyunca yerçekimi ve yatay kontrol kapalı: dash bir
 ## taahhüt, yarısında fikir değiştirilemez. Grimvalor'daki atılmanın
 ## keskin hissi buradan geliyor.
+##
+## İki boy: her dash kısa süreyle başlar; kısa süre dolduğunda tuş hâlâ
+## basılıysa uzun süreye kadar sürer, tuş bırakıldığı an biter. Tamponda
+## bekleyen (çoktan bırakılmış) bir basma da bu yüzden kısa dash verir.
 
-var _timer: float = 0.0
+var _elapsed: float = 0.0
 
 
 func enter(_msg: Dictionary = {}) -> void:
-	_timer = player.dash_duration
+	_elapsed = 0.0
 	player.start_dash_cooldown()
 
 	# Saldırının ortasından dash'e geçilmiş olabilir: kılıcı kapat,
@@ -26,8 +30,10 @@ func enter(_msg: Dictionary = {}) -> void:
 
 
 func physics_update(delta: float) -> void:
-	_timer -= delta
-	if _timer > 0.0:
+	_elapsed += delta
+	if _elapsed < player.dash_short_duration:
+		return
+	if input_queue.is_held(&"dash") and _elapsed < player.dash_long_duration:
 		return
 
 	if player.is_on_floor():

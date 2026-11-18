@@ -17,6 +17,9 @@ var poison: float = 0.0
 var knockback: Vector2 = Vector2(220.0, -160.0)
 var repeat_delay: float = 0.8
 var source: Node2D = null
+## false: kalkan bu tuzağı karşılayamaz (paket kaynaksız gider). Savrulma
+## yönü yine tuzağın konumundan.
+var blockable: bool = true
 
 var _cooldowns: Dictionary = {}
 
@@ -57,7 +60,7 @@ func strike() -> void:
 		packet.amount = damage
 		packet.burn = burn
 		packet.poison = poison
-		packet.source = origin
+		packet.source = origin if blockable else null
 		packet.direction = 1 if hurtbox.global_position.x >= origin.global_position.x else -1
 		packet.knockback = Vector2(knockback.x * packet.direction, knockback.y)
 		hurtbox.take_hit(packet)

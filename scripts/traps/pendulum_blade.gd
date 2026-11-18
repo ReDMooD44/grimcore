@@ -41,6 +41,8 @@ func _ready() -> void:
 	_area.damage = damage
 	_area.knockback = knockback
 	_area.source = self
+	# Sallanan bıçak kalkanı geçer: kalkanla durulmaz, zamanlamayla geçilir.
+	_area.blockable = false
 	_area.set_rect(Vector2(40.0, 22.0), Vector2(0.0, length))
 	_arm.add_child(_area)
 	_apply_angle()
