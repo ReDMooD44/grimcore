@@ -20,6 +20,7 @@ Esc                        pause"""
 var _panel: Control = null
 var _buttons: VBoxContainer = null
 var _keys: Label = null
+var _keys_button: Button = null
 var _open: bool = false
 
 
@@ -80,6 +81,10 @@ func _notification(what: int) -> void:
 		open()
 
 
+func keys_button() -> Button:
+	return _keys_button
+
+
 func _on_keys() -> void:
 	_keys.visible = not _keys.visible
 
@@ -125,6 +130,10 @@ func _build() -> void:
 		button.add_theme_font_size_override(&"font_size", 24)
 		button.pressed.connect(entry[1])
 		_buttons.add_child(button)
+		if entry[0] == "Tuşlar":
+			_keys_button = button
+			# Telefonda klavye listesinin anlamı yok.
+			button.visible = not TouchControls.is_touch_device()
 	_keys = Label.new()
 	_keys.text = KEYS_TEXT
 	_keys.add_theme_font_size_override(&"font_size", 16)

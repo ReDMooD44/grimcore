@@ -36,8 +36,8 @@ func interact() -> void:
 	UiEvents.shrine_menu_requested.emit(shrine_id, _room_path())
 
 
-func prompt_text() -> String:
-	return "[E] Tapınak"
+func touch_label() -> String:
+	return "Tapınak"
 
 
 func _player_entered() -> void:

@@ -292,7 +292,14 @@ func _refresh_gear() -> void:
 	_gear.text = "\n".join(stat_lines())
 
 
+## Alt satırdaki ipucu: telefonda tuşsuz.
+func hint_text() -> String:
+	return _hint_text()
+
+
 func _hint_text() -> String:
+	if TouchControls.is_touch_device():
+		return "Eşyaya dokun: kuşan · çıkar    Siluette yuvaya dokun: süz"
 	return "yukarı/aşağı seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   I/Esc kapat"
 
 

@@ -44,8 +44,8 @@ func interact() -> void:
 	_refresh_look()
 
 
-func prompt_text() -> String:
-	return "[E] Aç"
+func touch_label() -> String:
+	return "Aç"
 
 
 func _refresh_look() -> void:

@@ -1,3 +1,4 @@
+class_name TouchControls
 extends CanvasLayer
 
 ## Telefon için ekran düğmeleri. Dokunuşları kendisi izliyor: her parmak
@@ -55,6 +56,13 @@ func _ready() -> void:
 
 
 func visible_on_this_device() -> bool:
+	return is_touch_device()
+
+
+## Telefon mu: dokunmatik ekran var ya da grimcore/force_touch_controls açık.
+## Klavye yazılarını gizleyen her yer bunu soruyor. Her çağrıda yeniden
+## okunuyor (testler ayarı değiştiriyor).
+static func is_touch_device() -> bool:
 	return DisplayServer.is_touchscreen_available() or bool(ProjectSettings.get_setting(SETTING, false))
 
 

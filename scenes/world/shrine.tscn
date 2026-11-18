@@ -39,7 +39,7 @@ offset_right = 260.0
 offset_bottom = -82.0
 theme_override_colors/font_color = Color(0.858824, 0.913725, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "[E] Tapınak"
+text = "Tapınak"
 horizontal_alignment = 1
 vertical_alignment = 2
 

@@ -62,6 +62,7 @@ func _ready() -> void:
 	await _test_shop_counter()
 	_test_scene_wiring()
 	await _test_font_glyphs()
+	await _test_touch_texts()
 	await _test_hud()
 	await _test_touch_controls()
 
@@ -221,6 +222,46 @@ func _missing_glyphs(text: String) -> String:
 		if code > 32 and not font.has_char(code) and not missing.contains(text[i]):
 			missing += text[i]
 	return missing
+
+
+func _test_touch_texts() -> void:
+	section("Telefon yazıları")
+	await _place(0.0)
+	var shrine := load("res://scenes/world/shrine.tscn").instantiate() as Shrine
+	shrine.shrine_id = &"yazi_test"
+	shrine.position = Vector2(0.0, 0.0)
+	_world.add_child(shrine)
+	await _step(5)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	shrine.refresh_prompt()
+	var desktop := shrine.prompt_label().text
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	shrine.refresh_prompt()
+	var phone := shrine.prompt_label().text
+	_check("tapınak yazısı bilgisayarda '[E] Tapınak', telefonda 'Tapınak'",
+		desktop == "[E] Tapınak" and phone == "Tapınak", "'%s' / '%s'" % [desktop, phone])
+	var inventory := InventoryMenu.new()
+	add_child(inventory)
+	await _step(1)
+	var hint := inventory.hint_text()
+	_check("envanter ipucu telefonda tuşsuz",
+		not hint.contains("Enter") and not hint.contains("Esc") and hint.contains("dokun"), hint)
+	var pause := CanvasLayer.new()
+	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
+	add_child(pause)
+	await _step(1)
+	_check("pause'ta Tuşlar telefonda gizli", not pause.keys_button().visible)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	var pause_desktop := CanvasLayer.new()
+	pause_desktop.set_script(load("res://scripts/ui/pause_menu.gd"))
+	add_child(pause_desktop)
+	await _step(1)
+	_check("bilgisayarda Tuşlar görünüyor", pause_desktop.keys_button().visible)
+	for node in [shrine, inventory, pause, pause_desktop]:
+		node.queue_free()
+	GameState.exit_shrine(&"yazi_test")
+	GameState.exit_shop(&"yazi_test")
+	await _step(2)
 
 
 func _test_shop_counter() -> void:

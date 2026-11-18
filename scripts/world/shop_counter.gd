@@ -32,8 +32,8 @@ func interact() -> void:
 	UiEvents.shop_requested.emit(shrine_id(), stock())
 
 
-func prompt_text() -> String:
-	return "[E] Dükkân"
+func touch_label() -> String:
+	return "Dükkân"
 
 
 func _player_entered() -> void:
