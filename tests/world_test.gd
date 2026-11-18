@@ -59,6 +59,7 @@ func _ready() -> void:
 	await _test_pause_menu()
 	await _test_menu_panel()
 	await _test_ui_events()
+	await _test_shop_counter()
 	await _test_hud()
 	await _test_touch_controls()
 
@@ -68,6 +69,45 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 # Arayüz: olay kanalı
 # ---------------------------------------------------------------------------
+
+func _test_shop_counter() -> void:
+	section("Tüccar tezgâhı")
+	await _place(0.0)
+	var shrine := load("res://scenes/world/shrine.tscn").instantiate() as Shrine
+	shrine.shrine_id = &"tezgah_test"
+	shrine.shop_stock = [&"demir_kilic", &"kan_yuzugu"]
+	shrine.position = Vector2(400.0, 0.0)
+	_world.add_child(shrine)
+	var empty := load("res://scenes/world/shrine.tscn").instantiate() as Shrine
+	empty.shrine_id = &"bos_tezgah"
+	empty.position = Vector2(-600.0, 0.0)
+	_world.add_child(empty)
+	await _step(2)
+	var counter := shrine.get_node(^"ShopCounter") as ShopCounter
+	var empty_counter := empty.get_node(^"ShopCounter") as ShopCounter
+	_check("tezgâh tapınağın 120 px sağında, stoğu tapınaktan",
+		is_equal_approx(counter.position.x, 120.0) and counter.stock() == shrine.shop_stock)
+	_check("boş stoklu tezgâh görünmüyor, etkileşime girmiyor",
+		not empty_counter.visible and not empty_counter.can_interact())
+	var got := []
+	var on_shop := func(id: StringName, stock: Array[StringName]) -> void: got.append([id, stock])
+	UiEvents.shop_requested.connect(on_shop)
+	_player.global_position = counter.global_position + Vector2(0.0, -10.0)
+	await _wait_until(func() -> bool: return counter.player_inside, 30)
+	_check("tezgâhın önünde dükkândayız", GameState.is_at_shop())
+	Input.action_press(&"interact")
+	await _step(2)
+	Input.action_release(&"interact")
+	await _step(1)
+	UiEvents.shop_requested.disconnect(on_shop)
+	_check("tezgâhta E dükkân isteğini stokla yayıyor",
+		got.size() == 1 and got[0][0] == &"tezgah_test" and got[0][1] == shrine.shop_stock, str(got))
+	await _place(0.0)
+	_check("tezgâhtan uzaklaşınca dükkân kapanıyor", not GameState.is_at_shop())
+	shrine.queue_free()
+	empty.queue_free()
+	await _step(2)
+
 
 func _test_ui_events() -> void:
 	section("Olay kanalı")

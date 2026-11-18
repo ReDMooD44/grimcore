@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
@@ -19,9 +19,10 @@
 [ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="17_section_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="18_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="19_shrine_menu"]
-[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="20_inventory_menu"]
-[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="21_pause_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="22_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="20_shop_menu"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="21_inventory_menu"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="22_pause_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="23_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(260, 400)
@@ -2630,11 +2631,13 @@ section_id = "1-3"
 
 [node name="ShrineMenu" parent="." instance=ExtResource("19_shrine_menu")]
 
+[node name="ShopMenu" parent="." instance=ExtResource("20_shop_menu")]
+
 [node name="InventoryMenu" type="CanvasLayer" parent="."]
-script = ExtResource("20_inventory_menu")
+script = ExtResource("21_inventory_menu")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
-script = ExtResource("21_pause_menu")
+script = ExtResource("22_pause_menu")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("22_touch_controls")
+script = ExtResource("23_touch_controls")

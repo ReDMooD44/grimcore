@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/shrine.gd" id="1_shrine"]
+[ext_resource type="PackedScene" path="res://scenes/world/shop_counter.tscn" id="2_counter"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
 size = Vector2(90, 80)
@@ -38,6 +39,9 @@ offset_right = 260.0
 offset_bottom = -82.0
 theme_override_colors/font_color = Color(0.858824, 0.913725, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "[E] Dinlen"
+text = "[E] Tapınak"
 horizontal_alignment = 1
 vertical_alignment = 2
+
+[node name="ShopCounter" parent="." instance=ExtResource("2_counter")]
+position = Vector2(120, 0)

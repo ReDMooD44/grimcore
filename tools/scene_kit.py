@@ -14,6 +14,7 @@ SPIKES = "res://scenes/world/spikes.tscn"
 PORTAL = "res://scenes/world/portal.tscn"
 HUD = "res://scenes/ui/hud.tscn"
 SHRINE_MENU = "res://scenes/ui/shrine_menu.tscn"
+SHOP_MENU = "res://scenes/ui/shop_menu.tscn"
 INVENTORY = "res://scripts/ui/inventory_menu.gd"
 PAUSE = "res://scripts/ui/pause_menu.gd"
 TOUCH = "res://scripts/ui/touch_controls.gd"
@@ -167,6 +168,7 @@ class Scene:
         self.node("UI", "CanvasLayer", parent=".")
         self.node("Hud", parent="UI", instance=HUD)
         self.node("ShrineMenu", parent=".", instance=SHRINE_MENU)
+        self.node("ShopMenu", parent=".", instance=SHOP_MENU)
         self.node("InventoryMenu", "CanvasLayer", parent=".", props={"script": self.ext(INVENTORY, "Script")})
         self.node("PauseMenu", "CanvasLayer", parent=".", props={"script": self.ext(PAUSE, "Script")})
         self.node("TouchControls", "CanvasLayer", parent=".", props={"script": self.ext(TOUCH, "Script")})

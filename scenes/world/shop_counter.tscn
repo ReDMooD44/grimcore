@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/shop_counter.gd" id="1_counter"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(70, 80)
+
+[node name="ShopCounter" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_counter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -40)
+shape = SubResource("RectangleShape2D_area")
+debug_color = Color(0.976471, 0.776471, 0.356863, 0.168627)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Board" type="Polygon2D" parent="Visual"]
+color = Color(0.478431, 0.317647, 0.180392, 1)
+polygon = PackedVector2Array(-28, -26, 28, -26, 28, 0, -28, 0)
+
+[node name="Top" type="Polygon2D" parent="Visual"]
+color = Color(0.588235, 0.411765, 0.239216, 1)
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, -26, -32, -26)
+
+[node name="PoleLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.360784, 0.247059, 0.141176, 1)
+polygon = PackedVector2Array(-30, -70, -26, -70, -26, -32, -30, -32)
+
+[node name="PoleRight" type="Polygon2D" parent="Visual"]
+color = Color(0.360784, 0.247059, 0.141176, 1)
+polygon = PackedVector2Array(26, -70, 30, -70, 30, -32, 26, -32)
+
+[node name="Awning" type="Polygon2D" parent="Visual"]
+color = Color(0.721569, 0.258824, 0.25098, 1)
+polygon = PackedVector2Array(-38, -82, 38, -82, 34, -68, -34, -68)
+
+[node name="Coin" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.819608, 0.25098, 1)
+polygon = PackedVector2Array(0, -44, 6, -38, 0, -32, -6, -38)
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 120.0
+offset_bottom = -96.0
+theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 2

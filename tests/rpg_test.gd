@@ -55,6 +55,7 @@ func _ready() -> void:
 	_test_ranged_balance()
 	_test_inventory_menu()
 	await _test_shrine_menu()
+	await _test_shop_menu()
 	_test_paper_doll()
 	await _test_shop()
 	await _test_collect()
@@ -548,6 +549,60 @@ func _test_shrine_menu() -> void:
 		not menu.is_open() and not get_tree().paused and GameState.checkpoint.shrine_id == &"test",
 		"açık=%s, durdu=%s, kontrol=%s" % [menu.is_open(), get_tree().paused, GameState.checkpoint.shrine_id])
 	GameState.exit_shrine(&"test")
+	menu.queue_free()
+
+
+func _test_shop_menu() -> void:
+	section("Dükkân menüsü")
+	GameState.new_game()
+	GameState.enter_shop(&"test")
+	var menu: ShopMenu = load("res://scenes/ui/shop_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	var stock: Array[StringName] = [&"demir_kilic", &"kan_yuzugu"]
+	UiEvents.shop_requested.emit(&"test", stock)
+	await get_tree().process_frame
+	_check("istekle açılıyor, oyunu durduruyor, stoktaki her eşyaya bir satır",
+		menu.is_open() and get_tree().paused and menu.tab() == &"buy" and menu.rows().size() == 2,
+		"açık=%s, sekme=%s, satır=%d" % [menu.is_open(), menu.tab(), menu.rows().size()])
+	var sword := menu.row_for(&"demir_kilic")
+	_check("altın yetmezken Al kapalı", sword.button().disabled, sword.button().text)
+	var price := GameState.ITEM_CATALOG.find(&"demir_kilic").price
+	GameState.add_gold(price)
+	await get_tree().process_frame
+	menu.select(&"demir_kilic")
+	_check("altın yetince Al açık; ayrıntı boş yuvaya takılacağını söylüyor",
+		not sword.button().disabled and menu.details_text().contains("takılır"), menu.details_text())
+	sword.button().pressed.emit()
+	sword.button().pressed.emit()
+	await get_tree().process_frame
+	_check("tek eşyalık altınla iki dokunuş tek alım yapıyor, altın eksiye düşmüyor",
+		GameState.item_count(&"demir_kilic") == 1 and GameState.gold() == 0,
+		"adet=%d, altın=%d" % [GameState.item_count(&"demir_kilic"), GameState.gold()])
+	_check("alınan kılıç kuşanıldı, Al yeniden kapalı",
+		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"demir_kilic" and sword.button().disabled)
+	GameState.add_gold(GameState.ITEM_CATALOG.find(&"demir_kilic").price)
+	await get_tree().process_frame
+	menu.select(&"demir_kilic")
+	_check("yuva doluyken ayrıntı çantaya gideceğini söylüyor", menu.details_text().contains("çantaya"),
+		menu.details_text())
+	GameState.collect("test/shop_extra", 0, 0, &"demir_kilic")
+	menu.show_tab(&"sell")
+	await get_tree().process_frame
+	var sell := menu.row_for(&"demir_kilic")
+	_check("Sat sekmesi fazla kopyayı listeliyor", menu.tab() == &"sell" and sell != null)
+	var gold_before := GameState.gold()
+	sell.button().pressed.emit()
+	await get_tree().process_frame
+	var left := menu.row_for(&"demir_kilic")
+	_check("Sat fazla kopyayı satıyor, kuşanılanı satmıyor",
+		GameState.item_count(&"demir_kilic") == 1
+			and GameState.gold() == gold_before + GameState.sell_price(&"demir_kilic")
+			and (left == null or left.button().disabled),
+		"adet=%d, altın %d -> %d" % [GameState.item_count(&"demir_kilic"), gold_before, GameState.gold()])
+	menu.close()
+	_check("kapanınca oyun devam ediyor", not get_tree().paused)
+	GameState.exit_shop(&"test")
 	menu.queue_free()
 
 
