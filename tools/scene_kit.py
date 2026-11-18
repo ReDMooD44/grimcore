@@ -14,6 +14,7 @@ SPIKES = "res://scenes/world/spikes.tscn"
 PORTAL = "res://scenes/world/portal.tscn"
 HUD = "res://scripts/ui/hud.gd"
 INVENTORY = "res://scripts/ui/inventory_menu.gd"
+PAUSE = "res://scripts/ui/pause_menu.gd"
 RESPAWN = "res://scripts/levels/respawn_zone.gd"
 SECTION_CLOCK = "res://scripts/levels/section_clock.gd"
 
@@ -172,6 +173,7 @@ class Scene:
             "theme_override_font_sizes/font_size": 14, "horizontal_alignment": 2,
             "script": self.ext(HUD, "Script")})
         self.node("InventoryMenu", "CanvasLayer", parent=".", props={"script": self.ext(INVENTORY, "Script")})
+        self.node("PauseMenu", "CanvasLayer", parent=".", props={"script": self.ext(PAUSE, "Script")})
 
     def write(self, path):
         root = ['[node name="%s" type="%s"]' % (self.root_name, self.root_type)]

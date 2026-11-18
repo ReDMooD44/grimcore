@@ -101,6 +101,28 @@ func read(file_name: String) -> Dictionary:
 	return {}
 
 
+## "Yeni oyun" için: kayıt klasörünü silmez, yanına tarihli bir yedeğe
+## taşır (saves -> saves_yedek_2026-11-18_17-40) ve yedeğin yolunu döner.
+## Kayıt yoksa hiçbir şey yapmaz, boş yedek açmaz ve "" döner.
+func backup_and_clear() -> String:
+	if not has_save() and not FileAccess.file_exists(path_of(CHECKPOINT)):
+		return ""
+	var source := ProjectSettings.globalize_path(save_dir)
+	var now := Time.get_datetime_dict_from_system()
+	var stamp := "%04d-%02d-%02d_%02d-%02d" % [now.year, now.month, now.day, now.hour, now.minute]
+	var target := "%s_yedek_%s" % [source, stamp]
+	var n := 2
+	while DirAccess.dir_exists_absolute(target):
+		target = "%s_yedek_%s_%d" % [source, stamp, n]
+		n += 1
+	var err := DirAccess.rename_absolute(source, target)
+	if err != OK:
+		push_error("SaveManager: kayıt yedeklenemedi (%s)." % error_string(err))
+		return ""
+	_newer_version.clear()
+	return target
+
+
 ## Kaydı tamamen siler. Yeni sürüm kilidi de kalkar: oyuncu bilerek
 ## "Yeni Oyun" demiştir.
 func delete_all() -> void:

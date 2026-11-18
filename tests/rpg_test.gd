@@ -57,6 +57,7 @@ func _ready() -> void:
 	await _test_world_ids()
 	_test_map()
 	_test_section_pacing()
+	_test_new_game_backup()
 
 	finish()
 
@@ -1127,6 +1128,37 @@ func _test_map() -> void:
 			and camp_portal.target_portal == &"z1_s1_west",
 		"portal=%s" % camp_portal)
 	camp.free()
+
+
+## Ana menünün "Yeni oyun"u kaydı silmiyor: klasörü tarihli bir yedeğe
+## taşıyor. Kayıt yokken hiçbir şey taşımıyor, boş yedek açmıyor.
+func _test_new_game_backup() -> void:
+	section("Ana menü")
+	GameState.flush_now()
+	SaveManager.delete_all()
+	_check("kayıt yokken yeni oyun yedek açmıyor", SaveManager.backup_and_clear() == "")
+
+	SaveManager.write(SaveManager.LEDGER, Ledger.new().to_dict())
+	SaveManager.write(SaveManager.CHECKPOINT, {"scene_path": ARENA, "shrine_id": "batik_kale"})
+	var menu := Control.new()
+	menu.set_script(load("res://scripts/ui/main_menu.gd"))
+	GameState.load_game()
+	var target: String = menu.continue_target()
+	_check("devam et kontrol noktasının sahnesini hedefliyor",
+		target == GameState.SHRINE_INDEX.scenes[&"batik_kale"], target)
+	menu.free()
+
+	var backup := SaveManager.backup_and_clear()
+	var backed_up := not backup.is_empty() \
+		and FileAccess.file_exists(backup.path_join("ledger.json"))
+	_check("yeni oyun kaydı tarihli bir yedeğe taşıyor, eskisi boşalıyor",
+		backed_up and backup.get_file().begins_with("test_saves_yedek_") and not SaveManager.has_save(),
+		backup)
+	if backed_up:
+		for file in DirAccess.get_files_at(backup):
+			DirAccess.remove_absolute(backup.path_join(file))
+		DirAccess.remove_absolute(backup)
+	GameState.new_game()
 
 
 ## Kısım süresi tahmini. Hedef: ara kısımlar ortalama 10–15 dakika (9–16

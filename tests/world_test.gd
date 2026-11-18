@@ -56,6 +56,8 @@ func _ready() -> void:
 	await _test_shield_does_not_stop_blade()
 	await _test_dash_lengths()
 
+	await _test_pause_menu()
+
 	finish()
 
 
@@ -88,6 +90,78 @@ func _test_shield_does_not_stop_blade() -> void:
 		"düşen=%d, durum=%s" % [hp - GameState.health(), state[0]])
 	blade.queue_free()
 	GameState.unequip(Ledger.SLOT_OFFHAND)
+	await _step(2)
+
+
+func _press_pause() -> void:
+	var event := InputEventAction.new()
+	event.action = &"pause"
+	event.pressed = true
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+	var release := InputEventAction.new()
+	release.action = &"pause"
+	release.pressed = false
+	Input.parse_input_event(release)
+	await get_tree().process_frame
+
+
+func _test_pause_menu() -> void:
+	section("Menü")
+	await _place(0.0)
+	var clock := SectionClock.new()
+	clock.section_id = "test"
+	_world.add_child(clock)
+	var pause := CanvasLayer.new()
+	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
+	add_child(pause)
+	await _step(10)
+
+	await _press_pause()
+	_check("Esc pause'u açıyor, oyun duruyor", pause.is_open() and get_tree().paused,
+		"açık=%s, duraklatıldı=%s" % [pause.is_open(), get_tree().paused])
+	var before: float = clock.elapsed()
+	for i in 30:
+		await get_tree().process_frame
+	_check("pause'da kısım saati ilerlemiyor", is_equal_approx(clock.elapsed(), before),
+		"%.3f -> %.3f" % [before, clock.elapsed()])
+	await _press_pause()
+	_check("Esc pause'u kapatıyor", not pause.is_open() and not get_tree().paused)
+	for i in 30:
+		await get_tree().process_frame
+	_check("pause kapanınca saat yeniden sayıyor", clock.elapsed() > before + 0.2,
+		"%.3f -> %.3f" % [before, clock.elapsed()])
+
+	var inventory := CanvasLayer.new()
+	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))
+	add_child(inventory)
+	await get_tree().process_frame
+	inventory.open()
+	# Gerçek Esc tuşu: hem ui_cancel hem pause. Envanter onu önce yakalar.
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await get_tree().process_frame
+	var esc_up := esc.duplicate() as InputEventKey
+	esc_up.pressed = false
+	Input.parse_input_event(esc_up)
+	await get_tree().process_frame
+	_check("envanter açıkken Esc pause açmıyor (envanteri kapatıyor)",
+		not pause.is_open() and not inventory.is_open(),
+		"pause=%s, envanter=%s" % [pause.is_open(), inventory.is_open()])
+	get_tree().paused = false
+
+	GameState.travel(SELF_SCENE, &"nowhere")
+	await _press_pause()
+	_check("portal geçişi sırasında pause açılmıyor", not pause.is_open())
+	GameState.end_travel()
+	get_tree().paused = false
+
+	inventory.queue_free()
+	pause.queue_free()
+	clock.queue_free()
 	await _step(2)
 
 
