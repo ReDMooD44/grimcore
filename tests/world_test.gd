@@ -57,6 +57,7 @@ func _ready() -> void:
 	await _test_dash_lengths()
 
 	await _test_pause_menu()
+	await _test_menu_panel()
 	await _test_ui_events()
 	await _test_hud()
 	await _test_touch_controls()
@@ -326,6 +327,55 @@ func _press_pause() -> void:
 	await get_tree().process_frame
 
 
+
+## Gerçek Escape tuşu (basma ve bırakma): hem ui_cancel hem pause eylemi.
+func _press_esc() -> void:
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await get_tree().process_frame
+	var esc_up := esc.duplicate() as InputEventKey
+	esc_up.pressed = false
+	Input.parse_input_event(esc_up)
+	await get_tree().process_frame
+
+
+func _test_menu_panel() -> void:
+	section("Menü tabanı")
+	var pause := CanvasLayer.new()
+	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
+	add_child(pause)
+	var panel := MenuPanel.new()
+	add_child(panel)
+	await _step(2)
+	_check("açılınca oyun duruyor ve modal_menu grubunda",
+		panel.open() and panel.is_open() and get_tree().paused
+			and panel.is_in_group(MenuPanel.GROUP))
+	var second := MenuPanel.new()
+	add_child(second)
+	await get_tree().process_frame
+	_check("başka menü açıkken ikincisi açılmıyor", not second.open())
+	await _press_esc()
+	_check("Esc menüyü kapatıyor, pause açılmıyor",
+		not panel.is_open() and not pause.is_open() and not get_tree().paused,
+		"menü=%s, pause=%s, durdu=%s" % [panel.is_open(), pause.is_open(), get_tree().paused])
+	panel.open()
+	pause.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check("geri tuşu açık menüyü kapatıyor, pause açmıyor",
+		not panel.is_open() and not pause.is_open() and not get_tree().paused)
+	GameState.travel(SELF_SCENE, &"nowhere")
+	_check("portal geçişinde açılmıyor", not panel.open())
+	GameState.end_travel()
+	panel.close()
+	second.queue_free()
+	panel.queue_free()
+	pause.queue_free()
+	get_tree().paused = false
+	await _step(2)
+
+
 func _test_pause_menu() -> void:
 	section("Menü")
 	await _place(0.0)
@@ -358,16 +408,7 @@ func _test_pause_menu() -> void:
 	await get_tree().process_frame
 	inventory.open()
 	# Gerçek Esc tuşu: hem ui_cancel hem pause. Envanter onu önce yakalar.
-	var esc := InputEventKey.new()
-	esc.physical_keycode = KEY_ESCAPE
-	esc.keycode = KEY_ESCAPE
-	esc.pressed = true
-	Input.parse_input_event(esc)
-	await get_tree().process_frame
-	var esc_up := esc.duplicate() as InputEventKey
-	esc_up.pressed = false
-	Input.parse_input_event(esc_up)
-	await get_tree().process_frame
+	await _press_esc()
 	_check("envanter açıkken Esc pause açmıyor (envanteri kapatıyor)",
 		not pause.is_open() and not inventory.is_open(),
 		"pause=%s, envanter=%s" % [pause.is_open(), inventory.is_open()])
