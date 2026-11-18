@@ -1,20 +1,17 @@
 class_name InventoryMenu
 extends CanvasLayer
 
-## Karakter menüsü: kuşanılanlar, çanta, statlar. Tapınaktayken Dükkân ve
-## Tapınak (stat yükseltme) sekmeleri de açılıyor. Açıkken oyun duruyor.
+## Karakter menüsü: kuşanılanlar, çanta, statlar. Yalnızca kuşanma için;
+## satın alma ve satış Dükkân menüsünde (tezgâh), stat yükseltme Tapınak
+## menüsünde. Açıkken oyun duruyor.
 ##
-##     I / Tab   aç, kapat          ← →      sekme
-##     ↑ ↓       seç                Enter/E  kuşan-çıkar · satın al · yükselt
-##     S         sat (tapınakta)    Esc      kapat
+##     I / Tab   aç, kapat          ↑ ↓      seç
+##     Enter/E   kuşan · çıkar      Esc      kapat
 ##
-## Kuralların hiçbiri burada değil. "Yalnızca tapınakta satılır", "kuşanılmış
-## son kopya satılmaz" gibi kararları GameState veriyor; menü yalnızca
-## soruyor ve sonucu yazıyor. Fare de çalışıyor: satıra tıkla, çift tıkla.
-
-enum Tab { INVENTORY, SHOP, SHRINE }
-
-const TAB_NAMES := {Tab.INVENTORY: "Envanter", Tab.SHOP: "Dükkân", Tab.SHRINE: "Tapınak"}
+## Kuralların hiçbiri burada değil ("silah çıkarılmaz" gibi kararları
+## GameState veriyor); menü yalnızca soruyor ve sonucu yazıyor. Fare de
+## çalışıyor: satıra tıkla, çift tıkla. Başka bir menü (Tapınak, Dükkân,
+## pause) açıkken açılmaz.
 ## Stat panelinde sıfır değilse yazılanlar (can, hasar, saldırı hızı hep var).
 const PANEL_STATS: Array[StringName] = [
 	StatId.CRIT_CHANCE, StatId.CRIT_MULTIPLIER, StatId.ARMOR, StatId.ARMOR_PEN,
@@ -28,14 +25,11 @@ const SLOT_FITS := {
 	&"ranged": [ItemData.Slot.RANGED, ItemData.Slot.SHIELD],
 }
 
-var _tabs: Array[Tab] = [Tab.INVENTORY]
-var _tab: Tab = Tab.INVENTORY
-## Satırların arkasındaki kimlik: Envanter ve Dükkân'da eşya, Tapınak'ta stat.
+## Satırların arkasındaki eşya kimlikleri.
 var _rows: Array[StringName] = []
 var _message: String = ""
 
 var _title: Label
-var _tab_bar: Label
 var _list: ItemList
 var _details: Label
 var _gear: Label
@@ -46,15 +40,14 @@ var _status: Label
 var _hint: Label
 ## Dokunmatik ekran için: her işin bir düğmesi.
 var _close_button: Button
-var _sell_button: Button
 
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	# Android geri tuşu açık envanteri bu gruptan bulup kapatıyor.
-	add_to_group(&"inventory_menu")
+	# Android geri tuşu açık menüyü bu gruptan bulup kapatıyor (pause menüsü).
+	add_to_group(MenuPanel.GROUP)
 	_build()
 
 
@@ -65,7 +58,7 @@ func _exit_tree() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Açma, kapama, sekmeler
+# Açma, kapama
 # ---------------------------------------------------------------------------
 
 func is_open() -> bool:
@@ -73,13 +66,8 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	if visible:
+	if visible or not is_inside_tree() or get_tree().paused:
 		return
-	_tabs = [Tab.INVENTORY]
-	if GameState.is_at_shrine():
-		_tabs.append(Tab.SHOP)
-		_tabs.append(Tab.SHRINE)
-	_tab = Tab.INVENTORY
 	_message = ""
 	_slot_filter = &""
 	visible = true
@@ -95,23 +83,9 @@ func close() -> void:
 	get_tree().paused = false
 
 
+## Tek sekme; eski testlerle ve ileride eklenecek sekmelerle uyum için.
 func tab_names() -> PackedStringArray:
-	var names := PackedStringArray()
-	for tab in _tabs:
-		names.append(TAB_NAMES[tab])
-	return names
-
-
-func current_tab() -> String:
-	return TAB_NAMES[_tab]
-
-
-func switch_tab(step: int) -> void:
-	var index := wrapi(_tabs.find(_tab) + step, 0, _tabs.size())
-	_tab = _tabs[index]
-	_message = ""
-	_refresh()
-	_list.grab_focus()
+	return PackedStringArray(["Envanter"])
 
 
 func rows() -> Array[StringName]:
@@ -144,8 +118,6 @@ func slot_filter() -> StringName:
 ## o yuvaya kuşanır. Aynı yuvaya yeniden dokunmak süzmeyi kaldırır.
 func select_slot(slot: StringName) -> void:
 	_slot_filter = &"" if _slot_filter == slot else slot
-	if _tab != Tab.INVENTORY:
-		_tab = Tab.INVENTORY
 	_message = ""
 	_refresh()
 
@@ -189,69 +161,23 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	match key.physical_keycode:
-		KEY_LEFT:
-			switch_tab(-1)
-		KEY_RIGHT:
-			switch_tab(1)
-		KEY_E:
-			activate()
-		KEY_S:
-			sell_selected()
-		_:
-			return
-	get_viewport().set_input_as_handled()
+	if key.physical_keycode == KEY_E:
+		activate()
+		get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------------------
 # Eylemler
 # ---------------------------------------------------------------------------
 
-## Seçili satırın ana eylemi: Envanter'de kuşan/çıkar, Dükkân'da satın al,
-## Tapınak'ta yükselt. index verilmezse seçili satır.
+## Seçili satırın eylemi: kuşan ya da çıkar. index verilmezse seçili satır.
 func activate(index: int = -1) -> void:
 	if index < 0:
 		index = _selected()
 	if index < 0 or index >= _rows.size():
 		return
 	var id := _rows[index]
-	match _tab:
-		Tab.INVENTORY:
-			_message = _equip_into(id, _slot_filter) if _slot_filter != &"" else _equip_or_unequip(id)
-		Tab.SHOP:
-			var item := GameState.ITEM_CATALOG.find(id)
-			if GameState.buy_item(id):
-				_message = "%s alındı. Envanter sekmesinden kuşanabilirsin." % item.display_name
-			else:
-				_message = "Altın yetmiyor: %d gerekiyor." % item.price
-		Tab.SHRINE:
-			var cost := GameState.upgrade_cost(id)
-			if GameState.upgrade_stat(id):
-				_message = "%s yükseltildi (%d ruh)." % [StatId.display_name(id), cost]
-			elif cost < 0:
-				_message = "%s en üst seviyede." % StatId.display_name(id)
-			else:
-				_message = "Ruh yetmiyor: %d gerekiyor." % cost
-	_refresh()
-
-
-## Envanter sekmesinde seçili eşyanın kuşanılmamış bir kopyasını satar.
-func sell_selected() -> void:
-	if _tab != Tab.INVENTORY:
-		return
-	var index := _selected()
-	if index < 0 or index >= _rows.size():
-		return
-	var id := _rows[index]
-	var item := GameState.ITEM_CATALOG.find(id)
-	if not GameState.is_at_shrine():
-		_message = "Satmak için bir tapınakta olmalısın."
-	elif not GameState.can_sell(id):
-		_message = "%s kuşanılı; satmak için önce çıkar." % item.display_name
-	else:
-		var price := GameState.sell_price(id)
-		GameState.sell_item(id)
-		_message = "%s satıldı: +%d altın." % [item.display_name, price]
+	_message = _equip_into(id, _slot_filter) if _slot_filter != &"" else _equip_or_unequip(id)
 	_refresh()
 
 
@@ -311,21 +237,11 @@ func _refresh() -> void:
 	var keep := _selected()
 	_rows.clear()
 	_list.clear()
-	match _tab:
-		Tab.INVENTORY:
-			_fill_inventory()
-		Tab.SHOP:
-			_fill_shop()
-		Tab.SHRINE:
-			_fill_shrine()
+	_fill_inventory()
 	if _list.item_count > 0:
 		_list.select(clampi(keep, 0, _list.item_count - 1))
 
-	_title.text = "Tapınak" if _tabs.size() > 1 else "Envanter"
-	var parts := PackedStringArray()
-	for tab in _tabs:
-		parts.append("[ %s ]" % TAB_NAMES[tab] if tab == _tab else "  %s  " % TAB_NAMES[tab])
-	_tab_bar.text = "   ".join(parts) + ("      ← → sekme" if _tabs.size() > 1 else "")
+	_title.text = "Envanter"
 	_status.text = _message
 	_hint.text = _hint_text()
 	_refresh_details()
@@ -348,33 +264,6 @@ func _fill_inventory() -> void:
 			item.rarity_color())
 
 
-func _fill_shop() -> void:
-	for item_id in _shop_stock():
-		var item := GameState.ITEM_CATALOG.find(item_id)
-		if item == null:
-			continue
-		var owned := GameState.item_count(item_id)
-		var have := "   · sende %d" % owned if owned > 0 else ""
-		_add_row(item_id, "%s   %s   %d altın%s" % [item.slot_name(), item.display_name, item.price, have],
-			item.rarity_color())
-
-
-func _fill_shrine() -> void:
-	for def in GameState.STAT_TABLE.stats:
-		if not def.upgradable:
-			continue
-		var stat := StringName(def.id)
-		var level := GameState.ledger.level(stat)
-		var cost := GameState.upgrade_cost(stat)
-		var now := _format_stat(stat, def.value_at(level))
-		var line := "%s   Sv %d/%d   %s" % [StatId.display_name(stat), level, def.max_level(), now]
-		if cost >= 0:
-			line += " → %s   %d ruh" % [_format_stat(stat, def.value_at(level + 1)), cost]
-		else:
-			line += "   en üst"
-		_add_row(stat, line)
-
-
 func _add_row(id: StringName, text: String, color: Color = Color(0, 0, 0, 0)) -> void:
 	_rows.append(id)
 	var index := _list.add_item(text)
@@ -385,38 +274,18 @@ func _add_row(id: StringName, text: String, color: Color = Color(0, 0, 0, 0)) ->
 func _refresh_details() -> void:
 	var index := _selected()
 	if index < 0 or index >= _rows.size():
-		_details.text = {
-			Tab.INVENTORY: "Çantan boş. Sandıklardan ve tapınak dükkânından eşya edinebilirsin.",
-			Tab.SHOP: "Bu tapınakta satılık bir şey yok.",
-			Tab.SHRINE: "",
-		}[_tab]
+		_details.text = "Çantan boş. Sandıklardan ve tapınakların yanındaki tezgâhtan eşya edinebilirsin."
 		return
-	var id := _rows[index]
-	if _tab == Tab.SHRINE:
-		var def := GameState.STAT_TABLE.find(id)
-		var cost := GameState.upgrade_cost(id)
-		_details.text = "%s\n\nŞu an: %s\n%s\n\nRuhun: %d" % [
-			StatId.display_name(id),
-			_format_stat(id, GameState.stats.value(id)),
-			"Sonraki seviye: %d ruh" % cost if cost >= 0 else "En üst seviyede.",
-			GameState.souls()]
-		if def.id == "potion_count":
-			_details.text += "\n\nYeni şişe dolu gelir."
-		return
-
-	var item := GameState.ITEM_CATALOG.find(id)
+	var item := GameState.ITEM_CATALOG.find(_rows[index])
 	var lines := PackedStringArray([item.display_name,
 		"%s %s" % [item.rarity_name(), item.slot_name().to_lower()], "", item.summary()])
 	if not item.description.is_empty():
 		lines.append("")
 		lines.append(item.description)
 	lines.append("")
-	if _tab == Tab.SHOP:
-		lines.append("Fiyat: %d altın   ·   Altının: %d" % [item.price, GameState.gold()])
-	else:
-		lines.append("Satış: %d altın%s" % [GameState.sell_price(id),
-			"" if GameState.is_at_shrine() else " (tapınakta)"])
-	_details.text = "\n".join(lines)
+	lines.append("Satış: tezgâhta %d altın" % GameState.sell_price(item.id))
+	_details.text = "
+".join(lines)
 
 
 func _refresh_gear() -> void:
@@ -424,14 +293,7 @@ func _refresh_gear() -> void:
 
 
 func _hint_text() -> String:
-	match _tab:
-		Tab.INVENTORY:
-			var sell := "S sat" if GameState.is_at_shrine() else "satış tapınakta"
-			return "↑↓ seç   Enter/E kuşan · çıkar   %s   I/Esc kapat" % sell
-		Tab.SHOP:
-			return "↑↓ seç   Enter/E satın al   ← → sekme   I/Esc kapat"
-		_:
-			return "↑↓ seç   Enter/E yükselt   ← → sekme   I/Esc kapat"
+	return "↑↓ seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   I/Esc kapat"
 
 
 func _gear_name(slot: StringName) -> String:
@@ -442,14 +304,6 @@ func _gear_name(slot: StringName) -> String:
 func _selected() -> int:
 	var picked := _list.get_selected_items()
 	return picked[0] if not picked.is_empty() else -1
-
-
-## İçinde durulan tapınağın dükkân stoku.
-func _shop_stock() -> Array[StringName]:
-	for node in get_tree().get_nodes_in_group(GameState.SPAWN_GROUP):
-		if node.get(&"spawn_id") == GameState.current_shrine and &"shop_stock" in node:
-			return node.shop_stock
-	return []
 
 
 static func _format_stat(stat: StringName, value: float) -> String:
@@ -480,8 +334,6 @@ func _build() -> void:
 
 	_title = _label(22)
 	root.add_child(_title)
-	_tab_bar = _label(15)
-	root.add_child(_tab_bar)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -526,22 +378,14 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.7, 0.74, 0.82))
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_hint)
-	# Dokunmatik ekran için düğmeler: sekmeler, kuşan/al/yükselt, sat, kapat.
-	bar.add_child(_bar_button("◀ Sekme", func() -> void: switch_tab(-1)))
-	bar.add_child(_bar_button("Sekme ▶", func() -> void: switch_tab(1)))
+	# Dokunmatik ekran için düğmeler: kuşan/çıkar, kapat.
 	bar.add_child(_bar_button("Seç", func() -> void: activate()))
-	_sell_button = _bar_button("Sat", sell_selected)
-	bar.add_child(_sell_button)
 	_close_button = _bar_button("Kapat", close)
 	bar.add_child(_close_button)
 
 
 func close_button() -> Button:
 	return _close_button
-
-
-func sell_button() -> Button:
-	return _sell_button
 
 
 static func _bar_button(text: String, action: Callable) -> Button:

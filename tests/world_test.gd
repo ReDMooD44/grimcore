@@ -360,10 +360,10 @@ func _test_touch_controls() -> void:
 	add_child(inventory)
 	await get_tree().process_frame
 	inventory.open()
-	var sell_ok: bool = inventory.sell_button() != null
+	var no_sell: bool = not inventory.has_method("sell_button")
 	inventory.close_button().pressed.emit()
-	_check("envanterde Sat ve Kapat düğmeleri var, Kapat kapatıyor",
-		sell_ok and not inventory.is_open())
+	_check("envanterde Sat düğmesi yok (satış Dükkân'da), Kapat kapatıyor",
+		no_sell and not inventory.is_open())
 	get_tree().paused = false
 	inventory.queue_free()
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)

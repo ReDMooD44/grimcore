@@ -1,8 +1,8 @@
 extends CanvasLayer
 
 ## Esc ile açılan pause: Devam, Tuşlar, Ana menü, Çıkış. Oyun ağacı durur
-## (zaman, düşmanlar, tuzaklar, durum etkileri). Envanter açıkken Esc'i
-## envanter yakalıyor; burası yalnızca yakalanmamış Esc'i alıyor
+## (zaman, düşmanlar, tuzaklar, durum etkileri). Envanter, Tapınak ya da
+## Dükkân açıkken Esc'i o menü yakalıyor; burası yalnızca yakalanmamış Esc'i alıyor
 ## (_unhandled_input). Portal geçişi, karartma ve ölüm/dinlenme yüklemesi
 ## sırasında açılmaz.
 
@@ -13,8 +13,8 @@ SHIFT / L             dash  (bas: kısa, basılı tut: uzun)
 J / X                      saldır  (bas ya da basılı tut: 3'lü kombo)
 C / U                      yan el: menzilli atış ya da kalkan (basılı tut)
 Q / H                      iksir iç
-E / ↑                      dinlen, sandık aç
-I / Tab                   envanter  (tapınakta: dükkân ve yükseltme)
+E / ↑                      tapınak (dinlen, yükselt), dükkân, sandık aç
+I / Tab                   envanter  (kuşan, çıkar)
 Esc                        pause"""
 
 var _panel: Control = null
@@ -68,15 +68,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree():
 		return
+	# modal_menu grubu: Tapınak, Dükkân (MenuPanel) ve envanter. Hepsinde
+	# is_open() ve close() var.
 	for node in get_tree().get_nodes_in_group(MenuPanel.GROUP):
-		var panel := node as MenuPanel
-		if panel != null and panel.is_open():
-			panel.close()
-			return
-	for node in get_tree().get_nodes_in_group(&"inventory_menu"):
-		var menu := node as InventoryMenu
-		if menu != null and menu.is_open():
-			menu.close()
+		if node.has_method(&"is_open") and node.is_open():
+			node.close()
 			return
 	if _open:
 		close()

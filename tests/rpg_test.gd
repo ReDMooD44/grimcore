@@ -470,37 +470,23 @@ func _test_inventory_menu() -> void:
 		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"gumus_pala"
 			and "çıkarılmaz" in menu.message(), menu.message())
 
-	menu.select_row(menu.row_index(&"vampir_yuzugu"))
-	menu.sell_selected()
-	_check("tapınak dışında satılmıyor",
-		GameState.item_count(&"vampir_yuzugu") == 3 and "tapınakta" in menu.message(), menu.message())
 	menu.close()
 	_check("kapanınca oyun devam ediyor", not get_tree().paused)
 
 	GameState.enter_shrine(&"test")
 	GameState.enter_shop(&"test")
 	menu.open()
-	_check("tapınakta Dükkân ve Tapınak sekmeleri de açılıyor",
-		menu.tab_names() == PackedStringArray(["Envanter", "Dükkân", "Tapınak"]),
+	_check("tapınakta ve tezgâhta da yalnızca Envanter sekmesi var; satış ve yükseltme menülerde",
+		menu.tab_names() == PackedStringArray(["Envanter"]) and not menu.has_method("sell_selected"),
 		", ".join(menu.tab_names()))
-	for _i in 3:
-		menu.select_row(menu.row_index(&"vampir_yuzugu"))
-		menu.sell_selected()
-	var price := GameState.sell_price(&"vampir_yuzugu")
-	_check("fazla yüzükler yarı fiyatına satılıyor, takılı olan satılmıyor",
-		GameState.item_count(&"vampir_yuzugu") == 1 and GameState.gold() == price * 2
-			and "önce çıkar" in menu.message(),
-		"adet=%d, altın=%d, %s" % [GameState.item_count(&"vampir_yuzugu"), GameState.gold(), menu.message()])
-
-	menu.switch_tab(1)
-	menu.switch_tab(1)
-	var stats := menu.rows()
-	_check("Tapınak sekmesinde iksirler dahil bütün yükseltmeler var",
-		menu.current_tab() == "Tapınak" and stats.has(StatId.MAX_HEALTH) and stats.has(StatId.DAMAGE)
-			and stats.has(StatId.CRIT_CHANCE) and stats.has(StatId.POTION_COUNT)
-			and stats.has(StatId.POTION_HEAL),
-		"%s: %s" % [menu.current_tab(), str(stats)])
-
+	menu.close()
+	var other := MenuPanel.new()
+	add_child(other)
+	other.open()
+	menu.open()
+	_check("başka bir menü açıkken envanter açılmıyor", not menu.is_open() and other.is_open())
+	other.close()
+	other.queue_free()
 	menu.close()
 	GameState.exit_shrine(&"test")
 	GameState.exit_shop(&"test")
