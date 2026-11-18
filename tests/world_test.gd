@@ -58,6 +58,7 @@ func _ready() -> void:
 
 	await _test_pause_menu()
 	await _test_hud()
+	await _test_touch_controls()
 
 	finish()
 
@@ -155,6 +156,127 @@ func _test_hud() -> void:
 	_check("kampta ekranda tuş listesi düğümü yok", camp.get_node_or_null(^"UI/Hints") == null)
 	camp.free()
 	layer.queue_free()
+	await _step(2)
+
+
+const TOUCH_ACTIONS := [&"move_left", &"move_right", &"attack", &"jump", &"dash", &"shoot",
+	&"heal", &"inventory", &"pause", &"interact"]
+
+
+## at görüntü (canvas) koordinatında; dokunuş olayı pencere koordinatında
+## gelir, Godot onu ölçekleyip görüntüye çevirir. Telefonda da böyle.
+func _touch(index: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = get_viewport().get_final_transform() * at
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _test_touch_controls() -> void:
+	section("Dokunmatik")
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	add_child(touch)
+	await _step(2)
+	_check("masaüstünde dokunmatik düğmeler gizli", not touch.visible_on_this_device() and not touch.visible)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	touch.refresh_visibility()
+	_check("zorla ayarıyla görünüyor", touch.visible_on_this_device() and touch.visible)
+
+	var missing := PackedStringArray()
+	for action in TOUCH_ACTIONS:
+		if touch.button_for(action) == null:
+			missing.append(String(action))
+	_check("her oyun eyleminin bir dokunmatik düğmesi var", missing.is_empty(), ", ".join(missing))
+
+	# Çakışma: düğmeler birbiriyle ve HUD ile kesişmiyor, en küçüğü 96 px.
+	var hud := Control.new()
+	hud.set_script(load("res://scripts/ui/hud.gd"))
+	var hud_layer := CanvasLayer.new()
+	add_child(hud_layer)
+	hud_layer.add_child(hud)
+	await _step(2)
+	var rects: Array[Rect2] = touch.button_rects()
+	var overlaps := PackedStringArray()
+	var smallest := INF
+	for i in rects.size():
+		smallest = minf(smallest, minf(rects[i].size.x, rects[i].size.y))
+		for j in range(i + 1, rects.size()):
+			if rects[i].intersects(rects[j]):
+				overlaps.append("%d-%d" % [i, j])
+		for hud_rect in hud.occupied_rects():
+			if rects[i].intersects(hud_rect):
+				overlaps.append("%d-HUD" % i)
+	_check("düğmeler HUD ile ve birbiriyle çakışmıyor, en küçüğü ≥ 96 px",
+		overlaps.is_empty() and smallest >= 96.0, "çakışma=%s, en küçük=%.0f" % [overlaps, smallest])
+	hud_layer.queue_free()
+
+	await _place(0.0)
+	var jump_at: Vector2 = touch.button_for(&"jump").global_position
+	_touch(0, jump_at, true)
+	var jumped := await _wait_until(func() -> bool: return _player.velocity.y < -100.0, 10)
+	_touch(0, jump_at, false)
+	_check("zıpla düğmesine dokunmak oyuncuyu zıplatıyor", jumped, "vy=%.0f" % _player.velocity.y)
+	await _step(60)
+
+	await _place(-800.0)
+	await _wait_until(func() -> bool: return _player.can_dash(), 120)
+	_player.set_facing(1)
+	var dash_at: Vector2 = touch.button_for(&"dash").global_position
+	_touch(0, dash_at, true)
+	await _wait_until(func() -> bool: return _player.state_machine.current_state.name == &"Dash", 10)
+	var start := _player.global_position.x
+	var end := start
+	while _player.state_machine.current_state.name == &"Dash":
+		end = _player.global_position.x
+		await _step(1)
+	_touch(0, dash_at, false)
+	_check("dash düğmesine basılı tutmak uzun dash veriyor", end - start > 140.0,
+		"%.0f piksel" % (end - start))
+	await _step(30)
+
+	var left_at: Vector2 = touch.button_for(&"move_left").global_position
+	var attack_at: Vector2 = touch.button_for(&"attack").global_position
+	_touch(0, left_at, true)
+	_touch(1, attack_at, true)
+	await _step(2)
+	var both := Input.is_action_pressed(&"move_left") and Input.is_action_pressed(&"attack")
+	_touch(0, left_at, false)
+	_touch(1, attack_at, false)
+	await _step(2)
+	_check("iki parmak aynı anda: ok ve saldırı birlikte basılı", both)
+
+	var interact_button: Node2D = touch.button_for(&"interact")
+	await _place(0.0)
+	await _step(5)
+	var hidden_far := not interact_button.visible
+	var chest := load("res://scenes/world/chest.tscn").instantiate() as Chest
+	chest.persist_id = "test/touch_chest"
+	chest.position = _player.global_position
+	_world.add_child(chest)
+	await _step(5)
+	var shown_near := interact_button.visible
+	chest.queue_free()
+	await _step(5)
+	_check("etkileşim düğmesi yalnızca sandık ya da tapınak yakınında görünüyor",
+		hidden_far and shown_near and not interact_button.visible,
+		"uzakta=%s, yakında=%s" % [not hidden_far, shown_near])
+
+	var inventory := CanvasLayer.new()
+	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))
+	add_child(inventory)
+	await get_tree().process_frame
+	inventory.open()
+	var sell_ok: bool = inventory.sell_button() != null
+	inventory.close_button().pressed.emit()
+	_check("envanterde Sat ve Kapat düğmeleri var, Kapat kapatıyor",
+		sell_ok and not inventory.is_open())
+	get_tree().paused = false
+	inventory.queue_free()
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	touch.queue_free()
 	await _step(2)
 
 

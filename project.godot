@@ -22,6 +22,13 @@ SceneFader="*res://scripts/core/scene_fader.gd"
 window/size/viewport_width=1152
 window/size/viewport_height=648
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[grimcore]
+
+; Masaüstünde dokunmatik düğmeleri görmek için true yap.
+force_touch_controls=false
 
 [input]
 

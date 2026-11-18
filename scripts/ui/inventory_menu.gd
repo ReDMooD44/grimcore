@@ -44,6 +44,9 @@ var _doll: PaperDoll
 var _slot_filter: StringName = &""
 var _status: Label
 var _hint: Label
+## Dokunmatik ekran için: her işin bir düğmesi.
+var _close_button: Button
+var _sell_button: Button
 
 
 func _ready() -> void:
@@ -520,9 +523,39 @@ func _build() -> void:
 	_status = _label(15)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
 	root.add_child(_status)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 12)
+	root.add_child(bar)
 	_hint = _label(13)
 	_hint.add_theme_color_override("font_color", Color(0.7, 0.74, 0.82))
-	root.add_child(_hint)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_hint)
+	# Dokunmatik ekran için düğmeler: sekmeler, kuşan/al/yükselt, sat, kapat.
+	bar.add_child(_bar_button("◀ Sekme", func() -> void: switch_tab(-1)))
+	bar.add_child(_bar_button("Sekme ▶", func() -> void: switch_tab(1)))
+	bar.add_child(_bar_button("Seç", func() -> void: activate()))
+	_sell_button = _bar_button("Sat", sell_selected)
+	bar.add_child(_sell_button)
+	_close_button = _bar_button("Kapat", close)
+	bar.add_child(_close_button)
+
+
+func close_button() -> Button:
+	return _close_button
+
+
+func sell_button() -> Button:
+	return _sell_button
+
+
+static func _bar_button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(110, 48)
+	button.add_theme_font_size_override("font_size", 16)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	return button
 
 
 func _on_item_selected(_index: int) -> void:

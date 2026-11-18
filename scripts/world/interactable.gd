@@ -15,8 +15,13 @@ extends Area2D
 
 var player_inside: bool = false
 
+## Bütün etkileşim alanları bu grupta: dokunmatik Etkileşim düğmesi
+## yakında bir tane var mı diye bakıyor.
+const GROUP := &"interactables"
+
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	refresh_prompt()

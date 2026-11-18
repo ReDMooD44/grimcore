@@ -15,6 +15,7 @@ PORTAL = "res://scenes/world/portal.tscn"
 HUD = "res://scripts/ui/hud.gd"
 INVENTORY = "res://scripts/ui/inventory_menu.gd"
 PAUSE = "res://scripts/ui/pause_menu.gd"
+TOUCH = "res://scripts/ui/touch_controls.gd"
 RESPAWN = "res://scripts/levels/respawn_zone.gd"
 SECTION_CLOCK = "res://scripts/levels/section_clock.gd"
 
@@ -168,6 +169,7 @@ class Scene:
             "mouse_filter": 2, "script": self.ext(HUD, "Script")})
         self.node("InventoryMenu", "CanvasLayer", parent=".", props={"script": self.ext(INVENTORY, "Script")})
         self.node("PauseMenu", "CanvasLayer", parent=".", props={"script": self.ext(PAUSE, "Script")})
+        self.node("TouchControls", "CanvasLayer", parent=".", props={"script": self.ext(TOUCH, "Script")})
 
     def write(self, path):
         root = ['[node name="%s" type="%s"]' % (self.root_name, self.root_type)]
