@@ -25,6 +25,10 @@ extends CanvasLayer
 const SETTING := &"grimcore/force_touch_controls"
 ## "joystick" (varsayılan) ya da "dpad".
 const MOVE_STYLE_SETTING := &"grimcore/touch_move_style"
+## Bu kadar yakında (etkileşim noktasına yatay / dikey) canlı bir düşman
+## varsa Saldır etkileşime girmez, vurur.
+const ENEMY_NEAR := Vector2(320, 200)
+const ATTACK_LABEL := "Saldır"
 
 ## eylem, yazı, yarıçap, köşe, köşeden uzaklık. 2. adımdaki düzen
 ## düzenleyicisi bu konumları kayıtlı değerlerle ezecek.
@@ -203,7 +207,8 @@ func _send(action: StringName, pressed: bool) -> void:
 	event.action = action
 	event.pressed = pressed
 	Input.parse_input_event(event)
-	var visual := _buttons.get(action) as TouchVisual
+	# Etkileşimi Saldır düğmesi basıyor: parlayan da o.
+	var visual := _buttons.get(&"attack" if action == &"interact" else action) as TouchVisual
 	if visual != null:
 		visual.set_down(pressed)
 
@@ -212,8 +217,38 @@ func _action_at(at: Vector2) -> StringName:
 	for action in _buttons:
 		var visual := _buttons[action] as Node2D
 		if visual.visible and visual.position.distance_to(at) <= _radius[action]:
-			return action
+			# Saldır düğmesi basıldığı an etkileşime de dönüşebilir; parmak
+			# kalkana kadar bu eylemi tutar.
+			return attack_action() if action == &"attack" else action
 	return &""
+
+
+## Saldır'a şimdi basılırsa yayılacak eylem: sandık, tapınak ya da tezgâhın
+## önünde ve yakında canlı düşman yokken &"interact", yoksa &"attack".
+func attack_action() -> StringName:
+	return &"interact" if _interact_spot() != null else &"attack"
+
+
+## Saldır'ın etkileşime gireceği nesne; yoksa null.
+func _interact_spot() -> Interactable:
+	if not is_inside_tree():
+		return null
+	for node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var spot := node as Interactable
+		if spot != null and spot.player_inside and spot.can_interact():
+			return null if _enemy_near(spot.global_position) else spot
+	return null
+
+
+func _enemy_near(at: Vector2) -> bool:
+	for node in get_tree().get_nodes_in_group(Enemy.GROUP):
+		var enemy := node as Enemy
+		if enemy == null or enemy.is_dead or enemy.is_queued_for_deletion():
+			continue
+		var d := enemy.global_position - at
+		if absf(d.x) < ENEMY_NEAR.x and absf(d.y) < ENEMY_NEAR.y:
+			return true
+	return false
 
 
 func _layout() -> void:
@@ -238,6 +273,12 @@ func _layout() -> void:
 
 func _process(_delta: float) -> void:
 	refresh_visibility()
+	if not visible:
+		return
+	var attack := _buttons.get(&"attack") as TouchVisual
+	if attack != null:
+		var spot := _interact_spot()
+		attack.text = spot.touch_label() if spot != null else ATTACK_LABEL
 
 
 ## Düğmenin görüntüsü: yarı saydam daire ve yazı (ya da çizilmiş üçgen);

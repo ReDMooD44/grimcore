@@ -558,6 +558,55 @@ func _test_touch_controls() -> void:
 	await _step(2)
 	_check("iki parmak aynı anda: ok ve saldırı birlikte basılı", both)
 
+	# Saldır düğmesi etkileşimi üstleniyor: sandığın önünde, düşman yokken.
+	var attack_button: TouchControls.TouchVisual = touch.button_for(&"attack")
+	await _place(0.0)
+	await _step(5)
+	var far_label := attack_button.text
+	var chest := _touch_chest("test/touch_chest")
+	await _step(5)
+	_check("sandığın önünde Saldır 'Aç' oluyor, uzakta 'Saldır'",
+		far_label == "Saldır" and attack_button.text == "Aç" and touch.attack_action() == &"interact",
+		"'%s' / '%s'" % [far_label, attack_button.text])
+	_touch(0, attack_button.global_position, true)
+	await _step(2)
+	var attacked := _player.state_machine.current_state.name == &"Attack"
+	_touch(0, attack_button.global_position, false)
+	await _step(2)
+	_check("Saldır'a dokunmak sandığı açıyor, vurmuyor",
+		GameState.has_flag("test/touch_chest") and not attacked, "saldırdı=%s" % attacked)
+	chest.queue_free()
+
+	# Basılıyken düşman yaklaşsa da parmak ilk eylemini tutuyor.
+	var chest_2 := _touch_chest("test/touch_chest_2")
+	await _step(5)
+	_touch(0, attack_button.global_position, true)
+	await _step(1)
+	var foe := load(ENEMY_SCENE).instantiate() as Enemy
+	foe.data = load("res://data/enemies/z1_kemik_asker.tres") as EnemyData
+	foe.spawn_id = "test/touch_foe"
+	foe.position = _player.global_position + Vector2(150.0, 0.0)
+	_world.add_child(foe)
+	await _step(3)
+	var kept := Input.is_action_pressed(&"interact") and not Input.is_action_pressed(&"attack")
+	_touch(0, attack_button.global_position, false)
+	await _step(1)
+	_check("basılı parmak düşman yaklaşsa da etkileşimi tutuyor, kalkınca bırakıyor",
+		kept and not Input.is_action_pressed(&"interact"))
+	chest_2.queue_free()
+
+	var chest_3 := _touch_chest("test/touch_chest_3")
+	await _step(5)
+	_check("düşman yakınken Saldır vuruyor", touch.attack_action() == &"attack"
+		and attack_button.text == "Saldır", "'%s'" % attack_button.text)
+	foe.die()
+	await _step(3)
+	_check("ölü düşman yakında sayılmıyor, Saldır yeniden 'Aç'",
+		touch.attack_action() == &"interact" and attack_button.text == "Aç", "'%s'" % attack_button.text)
+	chest_3.queue_free()
+	foe.queue_free()
+	await _step(3)
+
 	var inventory := CanvasLayer.new()
 	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))
 	add_child(inventory)
@@ -572,6 +621,14 @@ func _test_touch_controls() -> void:
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
+
+
+func _touch_chest(persist_id: String) -> Chest:
+	var chest := load("res://scenes/world/chest.tscn").instantiate() as Chest
+	chest.persist_id = persist_id
+	chest.position = _player.global_position
+	_world.add_child(chest)
+	return chest
 
 
 func _test_joystick() -> void:
