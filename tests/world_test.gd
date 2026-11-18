@@ -600,6 +600,25 @@ func _test_touch_controls() -> void:
 			chest_2.player_inside])
 	chest_2.queue_free()
 
+	# Titreyen parmak: sandık açıldıktan sonra düğmenin içinde küçük
+	# sürüklemeler etkileşimi saldırıya çevirmiyor.
+	foe.position = _player.global_position + Vector2(2000.0, 0.0)
+	var chest_j := _touch_chest("test/touch_chest_jitter")
+	await _step(5)
+	var button_at: Vector2 = attack_button.global_position
+	_touch(0, button_at, true)
+	await _wait_until(func() -> bool: return chest_j.is_open(), 10)
+	for i in 4:
+		_drag(0, button_at + Vector2(3.0 * (i % 2), 2.0))
+		await _step(1)
+	var swung := Input.is_action_pressed(&"attack") or _player.state_machine.current_state.name == &"Attack"
+	_touch(0, button_at, false)
+	await _step(2)
+	_check("titreyen parmak sandığı açtıktan sonra saldırıya dönmüyor", not swung)
+	chest_j.queue_free()
+	foe.position = _player.global_position + Vector2(150.0, 0.0)
+	await _step(2)
+
 	var chest_3 := _touch_chest("test/touch_chest_3")
 	await _step(5)
 	_check("düşman yakınken Saldır vuruyor", touch.attack_action() == &"attack"

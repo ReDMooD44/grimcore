@@ -159,8 +159,13 @@ func _input(event: InputEvent) -> void:
 		_joystick.drag(drag.index, drag.position)
 		return
 	if drag != null and _fingers.has(drag.index):
+		var held: StringName = _fingers[drag.index]
+		# Saldır düğmesinin içinde titreyen parmak, bastığı eylemi (saldırı ya
+		# da etkileşim) tutar: sandık açılınca eylem saldırıya dönmesin.
+		if (held == &"attack" or held == &"interact") and _button_at(drag.position) == &"attack":
+			return
 		var under := _action_at(drag.position)
-		if under != _fingers[drag.index]:
+		if under != held:
 			_press_finger(drag.index, under)
 
 
@@ -214,12 +219,18 @@ func _send(action: StringName, pressed: bool) -> void:
 
 
 func _action_at(at: Vector2) -> StringName:
+	var action := _button_at(at)
+	# Saldır düğmesi basıldığı an etkileşime de dönüşebilir; parmak kalkana
+	# kadar bu eylemi tutar.
+	return attack_action() if action == &"attack" else action
+
+
+## Noktanın altındaki düğmenin kendi eylemi (Saldır için hep &"attack").
+func _button_at(at: Vector2) -> StringName:
 	for action in _buttons:
 		var visual := _buttons[action] as Node2D
 		if visual.visible and visual.position.distance_to(at) <= _radius[action]:
-			# Saldır düğmesi basıldığı an etkileşime de dönüşebilir; parmak
-			# kalkana kadar bu eylemi tutar.
-			return attack_action() if action == &"attack" else action
+			return action
 	return &""
 
 
