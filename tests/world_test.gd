@@ -352,6 +352,15 @@ func _test_pause_menu() -> void:
 	GameState.end_travel()
 	get_tree().paused = false
 
+	# Android geri tuşu oyunu kapatmıyor, pause'u açıp kapatıyor.
+	_check("Android geri tuşu oyunu kapatmıyor",
+		not bool(ProjectSettings.get_setting("application/config/quit_on_go_back", true)))
+	pause.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	var opened_by_back: bool = pause.is_open()
+	pause.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check("geri tuşu pause'u açıp kapatıyor", opened_by_back and not pause.is_open())
+	get_tree().paused = false
+
 	inventory.queue_free()
 	pause.queue_free()
 	clock.queue_free()

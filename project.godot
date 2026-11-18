@@ -10,6 +10,7 @@ config/description="Grimvalor / Swordigo tarzi aksiyon-platform cekirdegi: harek
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 

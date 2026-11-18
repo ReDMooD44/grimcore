@@ -62,6 +62,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Android geri tuşu: oyunu kapatmaz (quit_on_go_back kapalı). Envanter
+## açıksa envanteri kapatır, değilse pause'u açıp kapatır.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group(&"inventory_menu"):
+		var menu := node as InventoryMenu
+		if menu != null and menu.is_open():
+			menu.close()
+			return
+	if _open:
+		close()
+	else:
+		open()
+
+
 func _on_keys() -> void:
 	_keys.visible = not _keys.visible
 

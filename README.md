@@ -128,6 +128,27 @@ göre 0.45 katsayısıyla düzeltildi.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 
+## Telefon (Android)
+
+```
+export_apk.cmd
+```
+
+`build\grimcore-debug.apk` üretir: hata ayıklama imzalı, arm64, Android 7.0
+ve üstü, yatay ekran. Telefonda "bilinmeyen kaynaklardan yükleme" izni
+gerekiyor; telefon USB hata ayıklamayla bağlıysa
+`adb install -r build\grimcore-debug.apk`. Godot'nun Android ayarları (JDK,
+SDK, `~/.android/debug.keystore`) düzenleyici ayarlarında. Ön ayar
+`export_presets.template.cfg`; asıl `export_presets.cfg` git dışında (ileride
+sürüm imzasının parolası girebilir). Play Store için ayrı bir sürüm imzası
+gerekiyor.
+
+Telefonda ekranda dokunmatik düğmeler var: sol altta oklar; sağ altta
+Saldır, Zıpla, Dash (bas: kısa, basılı tut: uzun), Yan el; sağ üstte İksir,
+Çanta, Pause; tapınak ve sandık yanında Etkileşim. Geri tuşu pause'u açar
+(oyunu kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
+`grimcore/force_touch_controls`.
+
 ## Kayıt
 
 Kayıt `%APPDATA%\Godot\app_userdata\Grimcore\saves\` altında, iki JSON
@@ -192,7 +213,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (44 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **HUD** (can izi, sayaçlar, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (55 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **HUD** (can izi, sayaçlar, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
@@ -260,7 +281,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
-349 kontrolü geçiyor.
+360 kontrolü geçiyor.
 
 Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
 ölçülen `[Kısım]` satırlarıyla ayarlanacak.

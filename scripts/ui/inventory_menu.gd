@@ -53,6 +53,8 @@ func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	# Android geri tuşu açık envanteri bu gruptan bulup kapatıyor.
+	add_to_group(&"inventory_menu")
 	_build()
 
 
