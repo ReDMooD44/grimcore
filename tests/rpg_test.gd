@@ -1074,6 +1074,30 @@ func _test_map() -> void:
 	_check("her zeminin, platformun ve duvarın görüntüsü çiziliyor", invisible.is_empty(),
 		"%d görünmez gövde, ör. %s" % [invisible.size(), ", ".join(invisible.slice(0, 4))])
 
+	# Portaldan çıkan oyuncu önce nefes alsın: iki uçtaki portalın 400 piksel
+	# içinde ne tuzak ne düşman. Canı azalmış gelen oyuncu kapıda ölmesin.
+	var unsafe := PackedStringArray()
+	for path in _world_scenes():
+		if path == ARENA:
+			continue
+		var scene: Node = load(path).instantiate()
+		var portals: Array[float] = []
+		var threats: Array[Node2D] = []
+		for node in _all_nodes(scene):
+			if node is Portal:
+				portals.append((node as Portal).position.x)
+			elif node is TimedTrap or node is PendulumBlade or node is PoisonWater \
+					or node is FallingPlatform or node is MovingPlatform or node is Enemy \
+					or node is Hazard:
+				threats.append(node as Node2D)
+		for threat in threats:
+			for px in portals:
+				if absf(threat.position.x - px) < 400.0:
+					unsafe.append("%s:%s x=%d" % [path.get_file(), threat.name, threat.position.x])
+		scene.free()
+	_check("portalların 400 piksel çevresinde tuzak ve düşman yok", unsafe.is_empty(),
+		"%d tehlike, ör. %s" % [unsafe.size(), ", ".join(unsafe.slice(0, 4))])
+
 	var camp: Node = load(ARENA).instantiate()
 	var camp_portal := camp.get_node_or_null(^"World/PortalZ1") as Portal
 	_check("kamp: sağ uçta 1-1'e giden portal",

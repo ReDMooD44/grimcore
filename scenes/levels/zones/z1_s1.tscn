@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="2_z1_magara_sicani"]
@@ -26,49 +26,52 @@ size = Vector2(260, 400)
 size = Vector2(40, 1300)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
-size = Vector2(1000, 400)
+size = Vector2(400, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
-size = Vector2(200, 24)
+size = Vector2(1000, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5"]
-size = Vector2(1080, 400)
+size = Vector2(200, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6"]
-size = Vector2(240, 400)
+size = Vector2(1080, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7"]
-size = Vector2(540, 330)
+size = Vector2(240, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8"]
-size = Vector2(200, 400)
+size = Vector2(540, 330)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_9"]
-size = Vector2(1020, 400)
+size = Vector2(200, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_10"]
-size = Vector2(1020, 40)
+size = Vector2(1020, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_11"]
-size = Vector2(760, 400)
+size = Vector2(1020, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_12"]
-size = Vector2(180, 24)
+size = Vector2(760, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_13"]
-size = Vector2(1040, 400)
+size = Vector2(180, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_14"]
-size = Vector2(1460, 400)
+size = Vector2(1040, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_15"]
-size = Vector2(1500, 400)
+size = Vector2(1460, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_16"]
-size = Vector2(32370, 300)
+size = Vector2(1500, 400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_17"]
+size = Vector2(33170, 300)
 
 [node name="Z1S1" type="Node2D"]
-metadata/camera_limits = Rect2i(-40, -1090, 32050, 1570)
+metadata/camera_limits = Rect2i(-40, -1090, 32850, 1570)
 
 [node name="World" type="Node2D" parent="."]
 
@@ -102,6 +105,17 @@ target_portal = &"camp_east"
 label = "← Kamp"
 requires_chapter = 0
 
+[node name="Floor2" type="StaticBody2D" parent="World"]
+position = Vector2(260, 0)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor2"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 400, 0, 400, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor2"]
+position = Vector2(200.0, 200.0)
+shape = SubResource("RectangleShape2D_3")
+
 [node name="Sign" type="Label" parent="World"]
 offset_left = 140.0
 offset_top = -300.0
@@ -111,19 +125,19 @@ theme_override_colors/font_color = Color(0.85, 0.8, 0.65, 0.85)
 theme_override_font_sizes/font_size = 26
 text = "1-1 · Unutulmuş Mahzen"
 
-[node name="Floor2" type="StaticBody2D" parent="World"]
-position = Vector2(260, 0)
+[node name="Floor3" type="StaticBody2D" parent="World"]
+position = Vector2(660, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor2"]
+[node name="Visual" type="Polygon2D" parent="World/Floor3"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor3"]
 position = Vector2(500.0, 200.0)
-shape = SubResource("RectangleShape2D_3")
+shape = SubResource("RectangleShape2D_4")
 
 [node name="Platform" type="StaticBody2D" parent="World"]
-position = Vector2(560, -110)
+position = Vector2(960, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -131,10 +145,10 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Platform2" type="StaticBody2D" parent="World"]
-position = Vector2(880, -110)
+position = Vector2(1280, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform2"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -142,70 +156,70 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform2"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Enemy" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(560, -110)
+position = Vector2(960, -110)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu2_1"
 
 [node name="Enemy2" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(880, -110)
+position = Vector2(1280, -110)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu2_2"
 
 [node name="Enemy3" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(1047, 0)
+position = Vector2(1447, 0)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu2_3"
 
 [node name="Enemy4" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(1133, 0)
+position = Vector2(1533, 0)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu2_4"
 
-[node name="Floor3" type="StaticBody2D" parent="World"]
-position = Vector2(1260, 0)
+[node name="Floor4" type="StaticBody2D" parent="World"]
+position = Vector2(1660, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor3"]
+[node name="Visual" type="Polygon2D" parent="World/Floor4"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor4"]
 position = Vector2(540.0, 200.0)
-shape = SubResource("RectangleShape2D_5")
+shape = SubResource("RectangleShape2D_6")
 
 [node name="Blade" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(1460, -200)
+position = Vector2(1860, -200)
 damage = 12
 phase = 0.0
 period = 2.2
 
 [node name="Blade2" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(1720, -200)
+position = Vector2(2120, -200)
 damage = 12
 phase = 0.55
 period = 2.2
 
 [node name="Blade3" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(1980, -200)
+position = Vector2(2380, -200)
 damage = 12
 phase = 1.1
 period = 2.2
 
-[node name="Floor4" type="StaticBody2D" parent="World"]
-position = Vector2(2340, 0)
+[node name="Floor5" type="StaticBody2D" parent="World"]
+position = Vector2(2740, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor4"]
+[node name="Visual" type="Polygon2D" parent="World/Floor5"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor4"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor5"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="PoolBed" type="StaticBody2D" parent="World"]
-position = Vector2(2580, 70)
+position = Vector2(2980, 70)
 
 [node name="Visual" type="Polygon2D" parent="World/PoolBed"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -213,37 +227,26 @@ polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PoolBed"]
 position = Vector2(270.0, 165.0)
-shape = SubResource("RectangleShape2D_7")
+shape = SubResource("RectangleShape2D_8")
 
 [node name="Water" parent="World" instance=ExtResource("6_poison_water")]
-position = Vector2(2850, 10)
+position = Vector2(3250, 10)
 size = Vector2(540, 60)
 poison_per_tick = 3.0
 
-[node name="Floor5" type="StaticBody2D" parent="World"]
-position = Vector2(2750, 20)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor5"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor5"]
-position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
-
 [node name="Floor6" type="StaticBody2D" parent="World"]
-position = Vector2(3120, 0)
+position = Vector2(3150, 20)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor6"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor6"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+position = Vector2(100.0, 200.0)
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor7" type="StaticBody2D" parent="World"]
-position = Vector2(3360, 0)
+position = Vector2(3520, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor7"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -251,15 +254,10 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor7"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="Mover" parent="World" instance=ExtResource("7_moving_platform")]
-position = Vector2(3690, 0)
-travel = Vector2(300, 0)
-period = 4.0
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor8" type="StaticBody2D" parent="World"]
-position = Vector2(4080, 0)
+position = Vector2(3760, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor8"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -267,21 +265,37 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor8"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Mover" parent="World" instance=ExtResource("7_moving_platform")]
+position = Vector2(4090, 0)
+travel = Vector2(300, 0)
+period = 4.0
 
 [node name="Floor9" type="StaticBody2D" parent="World"]
-position = Vector2(4320, 0)
+position = Vector2(4480, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor9"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor9"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor10" type="StaticBody2D" parent="World"]
+position = Vector2(4720, 0)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor10"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor10"]
 position = Vector2(510.0, 200.0)
-shape = SubResource("RectangleShape2D_9")
+shape = SubResource("RectangleShape2D_10")
 
 [node name="Ceiling" type="StaticBody2D" parent="World"]
-position = Vector2(4320, -200)
+position = Vector2(4720, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -289,45 +303,31 @@ polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling"]
 position = Vector2(510.0, 20.0)
-shape = SubResource("RectangleShape2D_10")
+shape = SubResource("RectangleShape2D_11")
 
 [node name="Crusher" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(4520, -160)
+position = Vector2(4920, -160)
 drop = 120
 damage = 18
 phase = 0.0
 period = 3.0
 
 [node name="Crusher2" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(4760, -160)
+position = Vector2(5160, -160)
 drop = 120
 damage = 18
 phase = 0.9
 period = 3.0
 
 [node name="Crusher3" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(5000, -160)
+position = Vector2(5400, -160)
 drop = 120
 damage = 18
 phase = 1.8
 period = 3.0
 
-[node name="Floor10" type="StaticBody2D" parent="World"]
-position = Vector2(5340, 0)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor10"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor10"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="PitSpikes" parent="World" instance=ExtResource("9_spikes")]
-position = Vector2(5665, 300)
-
 [node name="Floor11" type="StaticBody2D" parent="World"]
-position = Vector2(5750, 0)
+position = Vector2(5740, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor11"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -335,13 +335,13 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor11"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
-[node name="PitSpikes2" parent="World" instance=ExtResource("9_spikes")]
-position = Vector2(6080, 300)
+[node name="PitSpikes" parent="World" instance=ExtResource("9_spikes")]
+position = Vector2(6065, 300)
 
 [node name="Floor12" type="StaticBody2D" parent="World"]
-position = Vector2(6170, 0)
+position = Vector2(6150, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor12"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -349,21 +349,35 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor12"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="PitSpikes2" parent="World" instance=ExtResource("9_spikes")]
+position = Vector2(6480, 300)
 
 [node name="Floor13" type="StaticBody2D" parent="World"]
-position = Vector2(6410, 0)
+position = Vector2(6570, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor13"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor13"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor14" type="StaticBody2D" parent="World"]
+position = Vector2(6810, 0)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor14"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor14"]
 position = Vector2(380.0, 200.0)
-shape = SubResource("RectangleShape2D_11")
+shape = SubResource("RectangleShape2D_12")
 
 [node name="Platform3" type="StaticBody2D" parent="World"]
-position = Vector2(6610, -100)
+position = Vector2(7010, -100)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform3"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -371,10 +385,10 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform3"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Platform4" type="StaticBody2D" parent="World"]
-position = Vector2(6830, -200)
+position = Vector2(7230, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform4"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -382,10 +396,10 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform4"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Platform5" type="StaticBody2D" parent="World"]
-position = Vector2(7030, -300)
+position = Vector2(7430, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform5"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -393,106 +407,95 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform5"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Enemy5" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(6830, -200)
+position = Vector2(7230, -200)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/platform_kulesi8_1"
 
 [node name="Chest" parent="World" instance=ExtResource("10_chest")]
-position = Vector2(7050, -300)
+position = Vector2(7450, -300)
 persist_id = "z1/chest_ledge"
 souls = 80
 gold = 0
 item_id = &"panzehir_muskasi"
 
-[node name="Floor14" type="StaticBody2D" parent="World"]
-position = Vector2(7170, 0)
+[node name="Floor15" type="StaticBody2D" parent="World"]
+position = Vector2(7570, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor14"]
+[node name="Visual" type="Polygon2D" parent="World/Floor15"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor14"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor15"]
 position = Vector2(520.0, 200.0)
-shape = SubResource("RectangleShape2D_13")
+shape = SubResource("RectangleShape2D_14")
 
 [node name="Enemy6" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(7435, 0)
+position = Vector2(7835, 0)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/duz_yol9_1"
 
 [node name="Enemy7" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(7640, 0)
+position = Vector2(8040, 0)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/duz_yol9_2"
 
 [node name="Enemy8" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(7845, 0)
+position = Vector2(8245, 0)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/duz_yol9_3"
 
-[node name="Floor15" type="StaticBody2D" parent="World"]
-position = Vector2(8210, 0)
+[node name="Floor16" type="StaticBody2D" parent="World"]
+position = Vector2(8610, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor15"]
+[node name="Visual" type="Polygon2D" parent="World/Floor16"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor15"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor16"]
 position = Vector2(540.0, 200.0)
-shape = SubResource("RectangleShape2D_5")
+shape = SubResource("RectangleShape2D_6")
 
 [node name="Niche" type="Polygon2D" parent="World"]
-position = Vector2(8336, -70)
+position = Vector2(8736, -70)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(8370, -20)
+position = Vector2(8770, -20)
 direction = 1
 damage = 12
 phase = 0.0
 period = 2.4
 
 [node name="Niche2" type="Polygon2D" parent="World"]
-position = Vector2(8596, -70)
+position = Vector2(8996, -70)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire2" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(8630, -20)
+position = Vector2(9030, -20)
 direction = 1
 damage = 12
 phase = 0.8
 period = 2.4
 
 [node name="Niche3" type="Polygon2D" parent="World"]
-position = Vector2(8856, -70)
+position = Vector2(9256, -70)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire3" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(8890, -20)
+position = Vector2(9290, -20)
 direction = 1
 damage = 12
 phase = 1.6
 period = 2.4
 
-[node name="Floor16" type="StaticBody2D" parent="World"]
-position = Vector2(9290, 0)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor16"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor16"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
 [node name="Floor17" type="StaticBody2D" parent="World"]
-position = Vector2(9680, -40)
+position = Vector2(9690, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor17"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -500,10 +503,10 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor17"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor18" type="StaticBody2D" parent="World"]
-position = Vector2(10085, -40)
+position = Vector2(10080, -40)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor18"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -511,69 +514,80 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor18"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor19" type="StaticBody2D" parent="World"]
-position = Vector2(10325, -40)
+position = Vector2(10485, -40)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor19"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1460, 0, 1460, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor19"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor20" type="StaticBody2D" parent="World"]
+position = Vector2(10725, -40)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor20"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1460, 0, 1460, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor20"]
 position = Vector2(730.0, 200.0)
-shape = SubResource("RectangleShape2D_14")
+shape = SubResource("RectangleShape2D_15")
 
 [node name="Enemy9" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(10619, -40)
+position = Vector2(11019, -40)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi12_1"
 
 [node name="Enemy10" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(10794, -40)
+position = Vector2(11194, -40)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi12_2"
 
 [node name="Enemy11" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(10968, -40)
+position = Vector2(11368, -40)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi12_3"
 
 [node name="Enemy12" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(11142, -40)
+position = Vector2(11542, -40)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi12_4"
 
 [node name="Enemy13" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(11316, -40)
+position = Vector2(11716, -40)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi12_5"
 
 [node name="Enemy14" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(11491, -40)
+position = Vector2(11891, -40)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi12_6"
 
-[node name="Floor20" type="StaticBody2D" parent="World"]
-position = Vector2(11785, -40)
+[node name="Floor21" type="StaticBody2D" parent="World"]
+position = Vector2(12185, -40)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor20"]
+[node name="Visual" type="Polygon2D" parent="World/Floor21"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor20"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor21"]
 position = Vector2(750.0, 200.0)
-shape = SubResource("RectangleShape2D_15")
+shape = SubResource("RectangleShape2D_16")
 
 [node name="Launcher" parent="World" instance=ExtResource("12_arrow_launcher")]
-position = Vector2(11815, -60)
+position = Vector2(12215, -60)
 direction = 1
 damage = 12
 max_distance = 1440
 period = 2.0
 
 [node name="Launcher2" parent="World" instance=ExtResource("12_arrow_launcher")]
-position = Vector2(13255, -68)
+position = Vector2(13655, -68)
 direction = -1
 damage = 12
 max_distance = 1440
@@ -581,28 +595,17 @@ phase = 1.0
 period = 2.4
 
 [node name="Enemy15" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(12385, -40)
+position = Vector2(12785, -40)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/ok_yolu13_1"
 
 [node name="Enemy16" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(12685, -40)
+position = Vector2(13085, -40)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/ok_yolu13_2"
 
-[node name="Floor21" type="StaticBody2D" parent="World"]
-position = Vector2(13285, -40)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor21"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor21"]
-position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
-
 [node name="Floor22" type="StaticBody2D" parent="World"]
-position = Vector2(13485, -90)
+position = Vector2(13685, -40)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor22"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -610,10 +613,10 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor22"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor23" type="StaticBody2D" parent="World"]
-position = Vector2(13685, -140)
+position = Vector2(13885, -90)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor23"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -621,10 +624,10 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor23"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor24" type="StaticBody2D" parent="World"]
-position = Vector2(13885, -190)
+position = Vector2(14085, -140)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor24"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -632,33 +635,21 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor24"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor25" type="StaticBody2D" parent="World"]
-position = Vector2(14085, -190)
+position = Vector2(14285, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor25"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor25"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="Falling" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(14525, -190)
-shake_time = 0.5
-
-[node name="Falling2" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(14785, -190)
-shake_time = 0.5
-
-[node name="Falling3" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(15045, -190)
-shake_time = 0.5
+position = Vector2(100.0, 200.0)
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor26" type="StaticBody2D" parent="World"]
-position = Vector2(15245, -190)
+position = Vector2(14485, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor26"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -666,21 +657,44 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor26"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Falling" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(14925, -190)
+shake_time = 0.5
+
+[node name="Falling2" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(15185, -190)
+shake_time = 0.5
+
+[node name="Falling3" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(15445, -190)
+shake_time = 0.5
 
 [node name="Floor27" type="StaticBody2D" parent="World"]
-position = Vector2(15485, -190)
+position = Vector2(15645, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor27"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor27"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor28" type="StaticBody2D" parent="World"]
+position = Vector2(15885, -190)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor28"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor28"]
 position = Vector2(500.0, 200.0)
-shape = SubResource("RectangleShape2D_3")
+shape = SubResource("RectangleShape2D_4")
 
 [node name="Platform6" type="StaticBody2D" parent="World"]
-position = Vector2(15785, -300)
+position = Vector2(16185, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform6"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -688,10 +702,10 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform6"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Platform7" type="StaticBody2D" parent="World"]
-position = Vector2(16105, -300)
+position = Vector2(16505, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform7"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -699,70 +713,70 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform7"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Enemy17" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(15785, -300)
+position = Vector2(16185, -300)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu16_1"
 
 [node name="Enemy18" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(16105, -300)
+position = Vector2(16505, -300)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu16_2"
 
 [node name="Enemy19" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(16272, -190)
+position = Vector2(16672, -190)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu16_3"
 
 [node name="Enemy20" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(16358, -190)
+position = Vector2(16758, -190)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu16_4"
 
-[node name="Floor28" type="StaticBody2D" parent="World"]
-position = Vector2(16485, -190)
+[node name="Floor29" type="StaticBody2D" parent="World"]
+position = Vector2(16885, -190)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor28"]
+[node name="Visual" type="Polygon2D" parent="World/Floor29"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor28"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor29"]
 position = Vector2(540.0, 200.0)
-shape = SubResource("RectangleShape2D_5")
+shape = SubResource("RectangleShape2D_6")
 
 [node name="Blade4" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(16685, -390)
+position = Vector2(17085, -390)
 damage = 12
 phase = 0.0
 period = 2.2
 
 [node name="Blade5" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(16945, -390)
+position = Vector2(17345, -390)
 damage = 12
 phase = 0.55
 period = 2.2
 
 [node name="Blade6" parent="World" instance=ExtResource("5_pendulum_blade")]
-position = Vector2(17205, -390)
+position = Vector2(17605, -390)
 damage = 12
 phase = 1.1
 period = 2.2
 
-[node name="Floor29" type="StaticBody2D" parent="World"]
-position = Vector2(17565, -190)
+[node name="Floor30" type="StaticBody2D" parent="World"]
+position = Vector2(17965, -190)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor29"]
+[node name="Visual" type="Polygon2D" parent="World/Floor30"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor29"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor30"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="PoolBed2" type="StaticBody2D" parent="World"]
-position = Vector2(17805, -120)
+position = Vector2(18205, -120)
 
 [node name="Visual" type="Polygon2D" parent="World/PoolBed2"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -770,37 +784,26 @@ polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PoolBed2"]
 position = Vector2(270.0, 165.0)
-shape = SubResource("RectangleShape2D_7")
+shape = SubResource("RectangleShape2D_8")
 
 [node name="Water2" parent="World" instance=ExtResource("6_poison_water")]
-position = Vector2(18075, -180)
+position = Vector2(18475, -180)
 size = Vector2(540, 60)
 poison_per_tick = 3.0
 
-[node name="Floor30" type="StaticBody2D" parent="World"]
-position = Vector2(17975, -170)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor30"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor30"]
-position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
-
 [node name="Floor31" type="StaticBody2D" parent="World"]
-position = Vector2(18345, -190)
+position = Vector2(18375, -170)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor31"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor31"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+position = Vector2(100.0, 200.0)
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor32" type="StaticBody2D" parent="World"]
-position = Vector2(18585, -190)
+position = Vector2(18745, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor32"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -808,15 +811,10 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor32"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="Mover2" parent="World" instance=ExtResource("7_moving_platform")]
-position = Vector2(18915, -190)
-travel = Vector2(300, 0)
-period = 4.0
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor33" type="StaticBody2D" parent="World"]
-position = Vector2(19305, -190)
+position = Vector2(18985, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor33"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -824,21 +822,37 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor33"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Mover2" parent="World" instance=ExtResource("7_moving_platform")]
+position = Vector2(19315, -190)
+travel = Vector2(300, 0)
+period = 4.0
 
 [node name="Floor34" type="StaticBody2D" parent="World"]
-position = Vector2(19545, -190)
+position = Vector2(19705, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor34"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor34"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor35" type="StaticBody2D" parent="World"]
+position = Vector2(19945, -190)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor35"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor35"]
 position = Vector2(510.0, 200.0)
-shape = SubResource("RectangleShape2D_9")
+shape = SubResource("RectangleShape2D_10")
 
 [node name="Ceiling2" type="StaticBody2D" parent="World"]
-position = Vector2(19545, -390)
+position = Vector2(19945, -390)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling2"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -846,45 +860,31 @@ polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling2"]
 position = Vector2(510.0, 20.0)
-shape = SubResource("RectangleShape2D_10")
+shape = SubResource("RectangleShape2D_11")
 
 [node name="Crusher4" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(19745, -350)
+position = Vector2(20145, -350)
 drop = 120
 damage = 18
 phase = 0.0
 period = 3.0
 
 [node name="Crusher5" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(19985, -350)
+position = Vector2(20385, -350)
 drop = 120
 damage = 18
 phase = 0.9
 period = 3.0
 
 [node name="Crusher6" parent="World" instance=ExtResource("8_crusher")]
-position = Vector2(20225, -350)
+position = Vector2(20625, -350)
 drop = 120
 damage = 18
 phase = 1.8
 period = 3.0
 
-[node name="Floor35" type="StaticBody2D" parent="World"]
-position = Vector2(20565, -190)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor35"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor35"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="PitSpikes3" parent="World" instance=ExtResource("9_spikes")]
-position = Vector2(20890, 110)
-
 [node name="Floor36" type="StaticBody2D" parent="World"]
-position = Vector2(20975, -190)
+position = Vector2(20965, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor36"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -892,13 +892,13 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor36"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
-[node name="PitSpikes4" parent="World" instance=ExtResource("9_spikes")]
-position = Vector2(21305, 110)
+[node name="PitSpikes3" parent="World" instance=ExtResource("9_spikes")]
+position = Vector2(21290, 110)
 
 [node name="Floor37" type="StaticBody2D" parent="World"]
-position = Vector2(21395, -190)
+position = Vector2(21375, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor37"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -906,21 +906,35 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor37"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="PitSpikes4" parent="World" instance=ExtResource("9_spikes")]
+position = Vector2(21705, 110)
 
 [node name="Floor38" type="StaticBody2D" parent="World"]
-position = Vector2(21635, -190)
+position = Vector2(21795, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor38"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor38"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor39" type="StaticBody2D" parent="World"]
+position = Vector2(22035, -190)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor39"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor39"]
 position = Vector2(380.0, 200.0)
-shape = SubResource("RectangleShape2D_11")
+shape = SubResource("RectangleShape2D_12")
 
 [node name="Platform8" type="StaticBody2D" parent="World"]
-position = Vector2(21835, -290)
+position = Vector2(22235, -290)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform8"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -928,10 +942,10 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform8"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Platform9" type="StaticBody2D" parent="World"]
-position = Vector2(22055, -390)
+position = Vector2(22455, -390)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform9"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -939,10 +953,10 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform9"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Platform10" type="StaticBody2D" parent="World"]
-position = Vector2(22255, -490)
+position = Vector2(22655, -490)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform10"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -950,99 +964,88 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform10"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_12")
+shape = SubResource("RectangleShape2D_13")
 
 [node name="Enemy21" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(22055, -390)
+position = Vector2(22455, -390)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/platform_kulesi22_1"
 
-[node name="Floor39" type="StaticBody2D" parent="World"]
-position = Vector2(22395, -190)
+[node name="Floor40" type="StaticBody2D" parent="World"]
+position = Vector2(22795, -190)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor39"]
+[node name="Visual" type="Polygon2D" parent="World/Floor40"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor39"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor40"]
 position = Vector2(520.0, 200.0)
-shape = SubResource("RectangleShape2D_13")
+shape = SubResource("RectangleShape2D_14")
 
 [node name="Enemy22" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(22660, -190)
+position = Vector2(23060, -190)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/duz_yol23_1"
 
 [node name="Enemy23" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(22865, -190)
+position = Vector2(23265, -190)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/duz_yol23_2"
 
 [node name="Enemy24" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(23070, -190)
+position = Vector2(23470, -190)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/duz_yol23_3"
 
-[node name="Floor40" type="StaticBody2D" parent="World"]
-position = Vector2(23435, -190)
+[node name="Floor41" type="StaticBody2D" parent="World"]
+position = Vector2(23835, -190)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor40"]
+[node name="Visual" type="Polygon2D" parent="World/Floor41"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor40"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor41"]
 position = Vector2(540.0, 200.0)
-shape = SubResource("RectangleShape2D_5")
+shape = SubResource("RectangleShape2D_6")
 
 [node name="Niche4" type="Polygon2D" parent="World"]
-position = Vector2(23561, -260)
+position = Vector2(23961, -260)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire4" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(23595, -210)
+position = Vector2(23995, -210)
 direction = 1
 damage = 12
 phase = 0.0
 period = 2.4
 
 [node name="Niche5" type="Polygon2D" parent="World"]
-position = Vector2(23821, -260)
+position = Vector2(24221, -260)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire5" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(23855, -210)
+position = Vector2(24255, -210)
 direction = 1
 damage = 12
 phase = 0.8
 period = 2.4
 
 [node name="Niche6" type="Polygon2D" parent="World"]
-position = Vector2(24081, -260)
+position = Vector2(24481, -260)
 color = Color(0.26, 0.27, 0.33, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire6" parent="World" instance=ExtResource("11_fire_statue")]
-position = Vector2(24115, -210)
+position = Vector2(24515, -210)
 direction = 1
 damage = 12
 phase = 1.6
 period = 2.4
 
-[node name="Floor41" type="StaticBody2D" parent="World"]
-position = Vector2(24515, -190)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor41"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor41"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
 [node name="Floor42" type="StaticBody2D" parent="World"]
-position = Vector2(24905, -150)
+position = Vector2(24915, -190)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor42"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1050,10 +1053,10 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor42"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor43" type="StaticBody2D" parent="World"]
-position = Vector2(25310, -150)
+position = Vector2(25305, -150)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor43"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1061,69 +1064,80 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor43"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
 
 [node name="Floor44" type="StaticBody2D" parent="World"]
-position = Vector2(25550, -150)
+position = Vector2(25710, -150)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor44"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1460, 0, 1460, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor44"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor45" type="StaticBody2D" parent="World"]
+position = Vector2(25950, -150)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor45"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1460, 0, 1460, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor45"]
 position = Vector2(730.0, 200.0)
-shape = SubResource("RectangleShape2D_14")
+shape = SubResource("RectangleShape2D_15")
 
 [node name="Enemy25" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(25844, -150)
+position = Vector2(26244, -150)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi26_1"
 
 [node name="Enemy26" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(26019, -150)
+position = Vector2(26419, -150)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi26_2"
 
 [node name="Enemy27" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(26193, -150)
+position = Vector2(26593, -150)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi26_3"
 
 [node name="Enemy28" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(26367, -150)
+position = Vector2(26767, -150)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi26_4"
 
 [node name="Enemy29" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(26541, -150)
+position = Vector2(26941, -150)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/dusman_arenasi26_5"
 
 [node name="Enemy30" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(26716, -150)
+position = Vector2(27116, -150)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/dusman_arenasi26_6"
 
-[node name="Floor45" type="StaticBody2D" parent="World"]
-position = Vector2(27010, -150)
+[node name="Floor46" type="StaticBody2D" parent="World"]
+position = Vector2(27410, -150)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor45"]
+[node name="Visual" type="Polygon2D" parent="World/Floor46"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor45"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor46"]
 position = Vector2(750.0, 200.0)
-shape = SubResource("RectangleShape2D_15")
+shape = SubResource("RectangleShape2D_16")
 
 [node name="Launcher3" parent="World" instance=ExtResource("12_arrow_launcher")]
-position = Vector2(27040, -170)
+position = Vector2(27440, -170)
 direction = 1
 damage = 12
 max_distance = 1440
 period = 2.0
 
 [node name="Launcher4" parent="World" instance=ExtResource("12_arrow_launcher")]
-position = Vector2(28480, -178)
+position = Vector2(28880, -178)
 direction = -1
 damage = 12
 max_distance = 1440
@@ -1131,28 +1145,17 @@ phase = 1.0
 period = 2.4
 
 [node name="Enemy31" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(27610, -150)
+position = Vector2(28010, -150)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/ok_yolu27_1"
 
 [node name="Enemy32" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(27910, -150)
+position = Vector2(28310, -150)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/ok_yolu27_2"
 
-[node name="Floor46" type="StaticBody2D" parent="World"]
-position = Vector2(28510, -150)
-
-[node name="Visual" type="Polygon2D" parent="World/Floor46"]
-color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor46"]
-position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
-
 [node name="Floor47" type="StaticBody2D" parent="World"]
-position = Vector2(28710, -100)
+position = Vector2(28910, -150)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor47"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1160,10 +1163,10 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor47"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor48" type="StaticBody2D" parent="World"]
-position = Vector2(28910, -50)
+position = Vector2(29110, -100)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor48"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1171,10 +1174,10 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor48"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor49" type="StaticBody2D" parent="World"]
-position = Vector2(29110, 0)
+position = Vector2(29310, -50)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor49"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1182,33 +1185,21 @@ polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor49"]
 position = Vector2(100.0, 200.0)
-shape = SubResource("RectangleShape2D_8")
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor50" type="StaticBody2D" parent="World"]
-position = Vector2(29310, 0)
+position = Vector2(29510, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor50"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor50"]
-position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
-
-[node name="Falling4" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(29750, 0)
-shake_time = 0.5
-
-[node name="Falling5" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(30010, 0)
-shake_time = 0.5
-
-[node name="Falling6" parent="World" instance=ExtResource("13_falling_platform")]
-position = Vector2(30270, 0)
-shake_time = 0.5
+position = Vector2(100.0, 200.0)
+shape = SubResource("RectangleShape2D_9")
 
 [node name="Floor51" type="StaticBody2D" parent="World"]
-position = Vector2(30470, 0)
+position = Vector2(29710, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor51"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1216,21 +1207,44 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor51"]
 position = Vector2(120.0, 200.0)
-shape = SubResource("RectangleShape2D_6")
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Falling4" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(30150, 0)
+shake_time = 0.5
+
+[node name="Falling5" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(30410, 0)
+shake_time = 0.5
+
+[node name="Falling6" parent="World" instance=ExtResource("13_falling_platform")]
+position = Vector2(30670, 0)
+shake_time = 0.5
 
 [node name="Floor52" type="StaticBody2D" parent="World"]
-position = Vector2(30710, 0)
+position = Vector2(30870, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor52"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor52"]
+position = Vector2(120.0, 200.0)
+shape = SubResource("RectangleShape2D_7")
+
+[node name="Floor53" type="StaticBody2D" parent="World"]
+position = Vector2(31110, 0)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor53"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor53"]
 position = Vector2(500.0, 200.0)
-shape = SubResource("RectangleShape2D_3")
+shape = SubResource("RectangleShape2D_4")
 
 [node name="Platform11" type="StaticBody2D" parent="World"]
-position = Vector2(31010, -110)
+position = Vector2(31410, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform11"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -1238,10 +1252,10 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform11"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Platform12" type="StaticBody2D" parent="World"]
-position = Vector2(31330, -110)
+position = Vector2(31730, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform12"]
 color = Color(0.26, 0.27, 0.33, 1)
@@ -1249,41 +1263,52 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform12"]
 position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_4")
+shape = SubResource("RectangleShape2D_5")
 
 [node name="Enemy33" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(31010, -110)
+position = Vector2(31410, -110)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu30_1"
 
 [node name="Enemy34" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(31330, -110)
+position = Vector2(31730, -110)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu30_2"
 
 [node name="Enemy35" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(31497, 0)
+position = Vector2(31897, 0)
 data = ExtResource("2_z1_magara_sicani")
 spawn_id = "z1_s1/pusu30_3"
 
 [node name="Enemy36" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(31583, 0)
+position = Vector2(31983, 0)
 data = ExtResource("4_z1_kemik_asker")
 spawn_id = "z1_s1/pusu30_4"
 
-[node name="Floor53" type="StaticBody2D" parent="World"]
-position = Vector2(31710, 0)
+[node name="Floor54" type="StaticBody2D" parent="World"]
+position = Vector2(32110, 0)
 
-[node name="Visual" type="Polygon2D" parent="World/Floor53"]
+[node name="Visual" type="Polygon2D" parent="World/Floor54"]
+color = Color(0.2, 0.21, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 400, 0, 400, 400, 0, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor54"]
+position = Vector2(200.0, 200.0)
+shape = SubResource("RectangleShape2D_3")
+
+[node name="Floor55" type="StaticBody2D" parent="World"]
+position = Vector2(32510, 0)
+
+[node name="Visual" type="Polygon2D" parent="World/Floor55"]
 color = Color(0.2, 0.21, 0.26, 1)
 polygon = PackedVector2Array(0, 0, 260, 0, 260, 400, 0, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor53"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor55"]
 position = Vector2(130.0, 200.0)
 shape = SubResource("RectangleShape2D_1")
 
 [node name="WallEast" type="StaticBody2D" parent="World"]
-position = Vector2(31950, -900)
+position = Vector2(32750, -900)
 
 [node name="Visual" type="Polygon2D" parent="World/WallEast"]
 color = Color(0.2, 0.21, 0.26, 1)
@@ -1294,7 +1319,7 @@ position = Vector2(20.0, 650.0)
 shape = SubResource("RectangleShape2D_2")
 
 [node name="Portal_East" parent="World" instance=ExtResource("1_portal")]
-position = Vector2(31860, 0)
+position = Vector2(32660, 0)
 portal_id = &"z1_s1_east"
 target_scene = "res://scenes/levels/zones/z1_s2.tscn"
 target_portal = &"z1_s2_west"
@@ -1302,13 +1327,13 @@ label = "1-2 →"
 requires_chapter = 0
 
 [node name="KillZone" type="Area2D" parent="World"]
-position = Vector2(15985, 540)
+position = Vector2(16385, 540)
 collision_layer = 0
 collision_mask = 6
 script = ExtResource("14_respawn_zone")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/KillZone"]
-shape = SubResource("RectangleShape2D_16")
+shape = SubResource("RectangleShape2D_17")
 
 [node name="Player" parent="." instance=ExtResource("15_player")]
 position = Vector2(210, -2)

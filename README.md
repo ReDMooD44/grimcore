@@ -154,7 +154,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (168 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (169 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -242,7 +242,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
-302 kontrolü geçiyor.
+303 kontrolü geçiyor.
 
 Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
 ölçülen `[Kısım]` satırlarıyla ayarlanacak.

@@ -45,6 +45,8 @@ BOSS_DODGE_FACTOR = 3.0
 RUN_SPEED = 330.0
 TARGET_MID = 10.0
 TARGET_BOSS = 7.0
+# Portalların önündeki tuzaksız, düşmansız düzlük.
+SAFE_PX = 400
 
 ZONES = {
     1: dict(name="Unutulmuş Mahzen", floor=(0.20, 0.21, 0.26), plat=(0.26, 0.27, 0.33),
@@ -542,6 +544,9 @@ def build(zone, index):
     ctx.begin_piece("portal_alani")
     w, y = portal_alani(ctx, x, y, "west", w_scene, w_portal, "← %s" % w_label)
     x += w
+    # Portaldan çıkan oyuncu önce bir nefes alsın: tuzaksız, düşmansız düzlük.
+    ctx.floor(x, x + SAFE_PX, y)
+    x += SAFE_PX
     ctx.scene.label(140, -300, "%s · %s" % (ctx.section_id, ctx.z["name"]))
     if (zone, index) in SHRINE_AT:
         ctx.begin_piece("tapinak_alani")
@@ -580,6 +585,9 @@ def build(zone, index):
         ctx.begin_piece("boss_odasi")
         w, y = boss_odasi(ctx, x, y)
         x += w
+    # Geri dönen oyuncu için de doğu portalının önü güvenli.
+    ctx.floor(x, x + SAFE_PX, y)
+    x += SAFE_PX
     e_scene, e_portal, e_label, chapter = east_link(zone, index)
     ctx.begin_piece("portal_alani")
     w, y = portal_alani(ctx, x, y, "east", e_scene, e_portal, "%s →" % e_label, chapter)

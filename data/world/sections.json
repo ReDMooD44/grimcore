@@ -38,7 +38,7 @@
     "pusu",
     "portal_alani"
    ],
-   "walk_px": 31970,
+   "walk_px": 32770,
    "enemies": [
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -240,7 +240,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.46
+   "estimate_minutes": 10.5
   },
   {
    "id": "1-2",
@@ -287,10 +287,9 @@
     "bicak_salonu",
     "pusu",
     "ezici_tunel",
-    "zehir_havuzu",
     "portal_alani"
    ],
-   "walk_px": 42780,
+   "walk_px": 42560,
    "enemies": [
     "z1_magara_sicani",
     "z1_magara_sicani",
@@ -628,13 +627,9 @@
     {
      "kind": "crusher",
      "wait": 1.5
-    },
-    {
-     "kind": "poison_water",
-     "wait": 2.0
     }
    ],
-   "parkour": 32,
+   "parkour": 30,
    "boss": "",
    "shrines": [],
    "portals": [
@@ -651,7 +646,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.28
+   "estimate_minutes": 10.03
   },
   {
    "id": "1-3",
@@ -693,7 +688,7 @@
     "duz_yol",
     "portal_alani"
    ],
-   "walk_px": 33230,
+   "walk_px": 34030,
    "enemies": [
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -897,7 +892,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.31
+   "estimate_minutes": 10.35
   },
   {
    "id": "1-4",
@@ -927,7 +922,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 21740,
+   "walk_px": 22540,
    "enemies": [
     "z1_kemik_asker",
     "z1_magara_sicani",
@@ -1053,7 +1048,7 @@
      "requires_chapter": 1
     }
    ],
-   "estimate_minutes": 7.13
+   "estimate_minutes": 7.17
   },
   {
    "id": "2-1",
@@ -1087,7 +1082,7 @@
     "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 25510,
+   "walk_px": 26310,
    "enemies": [
     "z2_pasli_sovalye",
     "z2_pasli_sovalye",
@@ -1244,7 +1239,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.28
+   "estimate_minutes": 10.32
   },
   {
    "id": "2-2",
@@ -1287,7 +1282,7 @@
     "pusu",
     "portal_alani"
    ],
-   "walk_px": 36160,
+   "walk_px": 36960,
    "enemies": [
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -1588,7 +1583,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.72
+   "estimate_minutes": 10.76
   },
   {
    "id": "2-3",
@@ -1628,7 +1623,7 @@
     "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 31570,
+   "walk_px": 32370,
    "enemies": [
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -1827,7 +1822,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.33
+   "estimate_minutes": 10.37
   },
   {
    "id": "2-4",
@@ -1855,7 +1850,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 19125,
+   "walk_px": 19925,
    "enemies": [
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -1973,7 +1968,7 @@
      "requires_chapter": 2
     }
    ],
-   "estimate_minutes": 7.64
+   "estimate_minutes": 7.68
   },
   {
    "id": "3-1",
@@ -2004,7 +1999,7 @@
     "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 23425,
+   "walk_px": 24225,
    "enemies": [
     "z3_kul_muhafizi",
     "z3_alev_cini",
@@ -2153,7 +2148,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.37
+   "estimate_minutes": 10.41
   },
   {
    "id": "3-2",
@@ -2191,7 +2186,7 @@
     "pusu",
     "portal_alani"
    ],
-   "walk_px": 30160,
+   "walk_px": 30960,
    "enemies": [
     "z3_kul_muhafizi",
     "z3_alev_cini",
@@ -2445,7 +2440,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 10.25
+   "estimate_minutes": 10.29
   },
   {
    "id": "3-3",
@@ -2481,7 +2476,7 @@
     "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 27330,
+   "walk_px": 28130,
    "enemies": [
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -2652,7 +2647,7 @@
      "requires_chapter": 0
     }
    ],
-   "estimate_minutes": 11.53
+   "estimate_minutes": 11.57
   },
   {
    "id": "3-4",
@@ -2675,7 +2670,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 14205,
+   "walk_px": 15005,
    "enemies": [
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -2759,7 +2754,7 @@
      "requires_chapter": 3
     }
    ],
-   "estimate_minutes": 7.68
+   "estimate_minutes": 7.72
   }
  ]
 }
