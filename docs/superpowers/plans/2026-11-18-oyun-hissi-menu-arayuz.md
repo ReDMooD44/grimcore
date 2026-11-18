@@ -3,8 +3,8 @@
 > **Ajanlar için:** GEREKLİ ALT BECERİ: superpowers:executing-plans (kullanıcı
 > bu oturumda, alt ajansız uygulamayı seçti). Adımlar `- [ ]` ile izleniyor.
 
-**Amaç:** Tasarımdaki on bir maddeyi ve ölçüme göre düzeltilmiş kısım
-süresini uygulamak.
+**Amaç:** Tasarımdaki on bir maddeyi, ölçüme göre düzeltilmiş kısım
+süresini, dokunmatik kontrolleri ve telefonda denenecek bir APK'yı uygulamak.
 
 **Mimari:**
 - Oyuncu hissi (bıçak, dash) ve düşman davranışı (devriye, menzilli) mevcut
@@ -84,6 +84,10 @@ süresini uygulamak.
    açmıyor`)
 5. **Envanter açıkken Esc, ya da karartma sırasında Esc.** Pause
    açılmamalı. (Task 4)
+6. **Telefonda iki parmak aynı anda.** Biri ok tuşunda, öbürü saldırıda
+   olmalı. Çoklu dokunuş çalışmalı. `TouchScreenButton` buna izin veriyor;
+   Task 8'de, iki düğmeye aynı anda basılı tutunca iki eylemin de basılı
+   olduğu test ediliyor.
 
 ---
 
@@ -364,9 +368,87 @@ durum adı `&"Patrol"`.
   - `--write-movie` ile 1-1'den bir kare; gözle kontrol.
 - [ ] **Adım 5:** Commit: `feat: shrine per section, varied chunks, calibrated pacing`.
 
-### Task 8: Oyunda doğrulama
+### Task 8: Dokunmatik kontroller ve dokunmayla menüler
 
-- [ ] Oyunu aç. Ana menü görünüyor.
-- [ ] Kullanıcı oynadıktan sonra `[Kısım]` satırlarını oku.
+**Dosyalar:**
+- Oluştur: `scripts/ui/touch_controls.gd`. CanvasLayer;
+  `TouchScreenButton`'ları kodla kuruyor, şekilleri kodla çiziyor.
+- Değiştir:
+  - `project.godot`:
+    - `display/window/handheld/orientation = landscape`
+    - `display/window/stretch/aspect = "expand"`
+    - Proje ayarı `grimcore/force_touch_controls = false`.
+  - `tools/scene_kit.py`: `ui()` TouchControls ekliyor; sahneler yeniden
+    üretiliyor.
+  - `scripts/ui/inventory_menu.gd`: dokunma için sekme düğmeleri, Sat ve
+    Kapat.
+  - Pause ve ana menü zaten düğmeli (Task 4).
+- Test: `tests/world_test.gd`, bölüm "Dokunmatik".
+
+**Arayüzler:**
+- Üretir:
+  - `TouchControls.button_for(action: StringName) -> TouchScreenButton`.
+  - `TouchControls.visible_on_this_device() -> bool`.
+  - Etkileşim düğmesi `GameState`'in tapınak ve sandık alanı bilgisine
+    bakıyor. Gerekirse `Interactable` bir sinyal yayar: kurucunun kararı.
+
+- [ ] **Adım 1: Testler**
+  - `her oyun eyleminin bir dokunmatik düğmesi var`: `move_left`,
+    `move_right`, `attack`, `jump`, `dash`, `shoot`, `heal`, `inventory`,
+    `pause`, `interact`.
+  - `zıpla düğmesine dokunmak oyuncuyu zıplatıyor`:
+    - Düğmenin `pressed` sinyali ya da `Input.action_press` yolu.
+    - `vy < 0`.
+  - `dash düğmesine basılı tutmak uzun dash veriyor`.
+  - `masaüstünde dokunmatik düğmeler gizli, zorla ayarıyla görünüyor`.
+  - `düğmeler HUD ile ve birbiriyle çakışmıyor`:
+    - Dikdörtgen kesişimi yok.
+    - En küçüğü ≥ 96 px.
+  - `etkileşim düğmesi yalnızca tapınak ya da sandık yakınında görünüyor`.
+  - `envanterde Kapat ve Sat düğmeleri çalışıyor`.
+- [ ] **Adım 2:** KALDI.
+- [ ] **Adım 3:** Uygula.
+  - `gen_map.py` ve `gen_sections.py`.
+- [ ] **Adım 4:** `.\test.ps1` → geçti.
+  - `--write-movie` ile zorla açık bir karede düğmeler gözle kontrol.
+- [ ] **Adım 5:** Commit: `feat: touch controls and touch-friendly menus`.
+
+### Task 9: Android APK
+
+**Dosyalar:**
+- Oluştur:
+  - `export_presets.cfg`: Android ön ayarı.
+    - Paket `com.grimcore.game`, ad "Grimcore".
+    - `arm64-v8a`.
+    - Hata ayıklama.
+    - Sürüm kodu 1, adı "0.2".
+    - Yatay yön.
+  - `export_apk.cmd`.
+  - `.gitignore`'a `build/`.
+- Değiştir: Godot düzenleyici ayarları
+  (`%APPDATA%\Godot\editor_settings-4.7.tres`), `export/android/*`
+  anahtarları:
+  - JDK: `C:/Program Files/Eclipse Adoptium/jdk-17.0.21.9-hotspot`
+  - SDK: `C:/Users/harun/AppData/Local/Android/Sdk`
+  - Anahtar: `C:/Users/harun/.android/debug.keystore`, parola `android`,
+    takma ad `androiddebugkey`.
+  - Dosyanın önce bir yedeği alınıyor.
+- Test: komut ve çıktı.
+
+- [ ] **Adım 1:** Ayarları yedekle ve güncelle; ön ayarı yaz.
+- [ ] **Adım 2:**
+  `godot --headless --path . --export-debug "Android" build/grimcore-debug.apk`
+  → çıkış kodu 0, dosya var.
+- [ ] **Adım 3:** `apksigner verify --verbose build/grimcore-debug.apk`
+  ("Verified using v2 scheme" ya da v1) ve boyut < 150 MB.
+- [ ] **Adım 4:** `adb devices`. Telefon bağlıysa `adb install -r`;
+  değilse APK'yı kullanıcıya dosya olarak gönder.
+- [ ] **Adım 5:** Commit: `build: android export preset and apk script`.
+
+### Task 10: Oyunda doğrulama
+
+- [ ] Oyunu masaüstünde aç. Ana menü görünüyor.
+- [ ] Kullanıcı telefonda ve masaüstünde oynadıktan sonra `[Kısım]`
+  satırlarını oku. Telefondaki log için gerekirse `adb logcat -s godot`.
 - [ ] `MEASURED_SCALE`'i yeni ölçümle güncelle, gerekirse yeniden üret ve
   commit et.

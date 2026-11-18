@@ -60,6 +60,8 @@ tahminle 10 dakikaya kadar doldur.
 
 - Grafik çizimleri, sprite'lar, ses. Hepsi yine düz şekil ve renk.
 - Ayarlar menüsü: ses, tam ekran, tuş atama.
+- Play Store yayını ve sürüm imzası. Bu turda yalnızca telefonda denemek
+  için hata ayıklama imzalı APK var.
 - 7 saatlik içerik: yeni bölgeler ve boss'lar (2. aşama).
 
 ## Kaçınılacaklar
@@ -337,7 +339,75 @@ Kaynak `PlayerStats` ve kuşanılanlar.
 - Her yeni ölçümle katsayı güncellenecek.
 - Test sınırları aynı: 9–16 ve 6–12 dakika, düzeltilmiş tahminle.
 
-### 12. Testler (özet)
+### 12. Mobil: dokunmatik kontroller ve APK
+
+Kullanıcının eklemesi: oyun mobil oyun olarak çıkacak. Bu turun sonunda
+bir APK üretilip telefonda denenecek.
+
+**Dokunmatik kontroller** (`scripts/ui/touch_controls.gd`, her sahnede):
+
+- Telefonda klavye yok. Bu olmadan APK kurulur ama oynanamaz.
+- Yalnızca dokunmatik ekranda görünüyor:
+  `DisplayServer.is_touchscreen_available()`. Masaüstünde gizli.
+  Projede bir "dokunmatiği zorla" ayarı var, masaüstünde denemek için.
+- Düğmeler Godot'nun `TouchScreenButton`'ı. Her biri bir giriş eylemine
+  bağlı, böylece oyuncu kodu klavyedekiyle aynı yoldan çalışıyor. Dash'in
+  bas-bırak ve basılı tut farkı da kendiliğinden çalışıyor.
+- Yerleşim (yatay ekran):
+
+  | Yer | Düğme | Eylem |
+  |---|---|---|
+  | Sol alt | ◀ ▶ (iki büyük ok) | `move_left`, `move_right` |
+  | Sağ alt, en büyük | Saldır | `attack` |
+  | Sağ alt | Zıpla | `jump` |
+  | Sağ alt | Dash | `dash` |
+  | Sağ alt | Yan el | `shoot` |
+  | Sağ üst, küçük | İksir | `heal` |
+  | Sağ üst, küçük | Envanter | `inventory` |
+  | Sağ üst, küçük | Pause | `pause` |
+  | Ortada, yalnızca yakındayken | Etkileşim (dinlen, sandık aç) | `interact` |
+
+  Swordigo'daki gibi oklar seçildi: platformda hassas. Sanal joystick
+  seçilmedi; bu benim kararım.
+- Başparmak boyu: en küçük düğme ~96 piksel, ana düğmeler ~150 piksel
+  (1152×648 tabanında). Düğmeler yarı saydam.
+- HUD ve düğmeler çakışmıyor. Bunu bir test kontrol ediyor.
+- **Menüler dokunmayla kullanılabilir:**
+  - Envanter, pause ve ana menüde her işin bir düğmesi var: sekmeler,
+    Sat, Kapat.
+  - Dokunma fareyi taklit ediyor (Godot varsayılanı), liste satırları
+    dokunmayla seçiliyor.
+
+**Ekran:**
+- Yatay yön (`landscape`).
+- Taban çözünürlük 1152×648, `canvas_items` ölçekleme, `expand` en-boy
+  oranı. Farklı oranlı telefonlarda kenarlar uzuyor, kesilmiyor.
+
+**APK:**
+- `export_presets.cfg`'de bir Android ön ayarı:
+  - Paket `com.grimcore.game`, ad "Grimcore".
+  - `arm64-v8a`.
+  - Hata ayıklama imzalı.
+  - Sürüm kodu 1.
+  - Yatay yön.
+- Godot'nun Android ayarları kalıcı kurulumları gösteriyor:
+  - JDK `C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot`
+  - SDK `%LOCALAPPDATA%\Android\Sdk`
+  - Hata ayıklama anahtarı `~/.android/debug.keystore`
+  Şu an eski, geçici bir klasörü gösteriyorlar.
+- Yeni `export_apk.cmd`:
+  `godot --headless --export-debug Android build/grimcore-debug.apk`.
+  `build/` git dışında.
+- Doğrulama:
+  - Dışa aktarma hatasız bitiyor.
+  - `apksigner verify` imzayı onaylıyor.
+  - APK boyutu makul (< 150 MB).
+- **Telefona ulaştırma:** APK kullanıcıya dosya olarak gönderiliyor. Telefon
+  USB hata ayıklamayla bağlıysa `adb install` ile doğrudan da kurulabiliyor.
+  Telefonda "bilinmeyen kaynaklardan yükleme" izni gerekiyor.
+- Mağaza için sürüm imzası (Play Store) bu turun dışında.
+
+### 13. Testler (özet)
 
 - **world_test:**
   - Kalkan bıçağı engellemiyor: tam hasar ve Hurt.
