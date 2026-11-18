@@ -7,7 +7,8 @@ extends Node
 ##
 ##     [Kısım] 1-2: 11:42, ölüm 1, öldürülen 17
 ##
-## HUD'daki zamanlayıcı da bunu okuyor (grup section_clock).
+## HUD'daki zamanlayıcı saati aramıyor: saat geçen tam saniyeyi
+## UiEvents.section_time_changed ile duyuruyor, kalkınca section_clock_stopped.
 
 const GROUP := &"section_clock"
 
@@ -16,6 +17,7 @@ const GROUP := &"section_clock"
 var _elapsed: float = 0.0
 var _deaths: int = 0
 var _kills: int = 0
+var _last_second: int = -1
 
 
 func _enter_tree() -> void:
@@ -25,10 +27,19 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	GameState.player_died.connect(func(_lost: int) -> void: _deaths += 1)
 	GameState.enemy_killed.connect(func(_id: String) -> void: _kills += 1)
+	_announce()
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	_announce()
+
+
+func _announce() -> void:
+	var second := floori(_elapsed)
+	if second != _last_second:
+		_last_second = second
+		UiEvents.section_time_changed.emit(second)
 
 
 ## Kısımda geçen oyun süresi (saniye).
@@ -37,6 +48,7 @@ func elapsed() -> float:
 
 
 func _exit_tree() -> void:
+	UiEvents.section_clock_stopped.emit()
 	if section_id.is_empty():
 		return
 	print(format_line(section_id, _elapsed, _deaths, _kills))

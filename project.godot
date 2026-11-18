@@ -17,6 +17,7 @@ config/quit_on_go_back=false
 SaveManager="*res://scripts/core/save_manager.gd"
 GameState="*res://scripts/core/game_state.gd"
 SceneFader="*res://scripts/core/scene_fader.gd"
+UiEvents="*res://scripts/ui/ui_events.gd"
 
 [display]
 

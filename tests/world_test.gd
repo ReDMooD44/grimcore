@@ -57,10 +57,37 @@ func _ready() -> void:
 	await _test_dash_lengths()
 
 	await _test_pause_menu()
+	await _test_ui_events()
 	await _test_hud()
 	await _test_touch_controls()
 
 	finish()
+
+
+# ---------------------------------------------------------------------------
+# Arayüz: olay kanalı
+# ---------------------------------------------------------------------------
+
+func _test_ui_events() -> void:
+	section("Olay kanalı")
+	var got: Array[int] = []
+	var stopped := [false]
+	var on_time := func(s: int) -> void: got.append(s)
+	var on_stop := func() -> void: stopped[0] = true
+	UiEvents.section_time_changed.connect(on_time)
+	UiEvents.section_clock_stopped.connect(on_stop)
+	var clock := SectionClock.new()
+	clock.section_id = "olay"
+	_world.add_child(clock)
+	await _wait_seconds(2.2)
+	_check("kısım saati saniyede bir zaman sinyali yayıyor",
+		got.size() >= 3 and got[0] == 0 and got.has(1) and got.has(2) and got.size() <= 4,
+		str(got))
+	clock.queue_free()
+	await _step(2)
+	_check("saat kalkınca durdu sinyali geliyor", stopped[0])
+	UiEvents.section_time_changed.disconnect(on_time)
+	UiEvents.section_clock_stopped.disconnect(on_stop)
 
 
 # ---------------------------------------------------------------------------
