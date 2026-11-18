@@ -1,0 +1,458 @@
+{
+ "sections": [
+  {
+   "id": "1-1",
+   "zone": 1,
+   "index": 1,
+   "scene": "res://scenes/levels/zones/z1_s1.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "duz_yol",
+    "portal_alani"
+   ],
+   "walk_px": 3195,
+   "enemies": [
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z1_s1_west",
+     "target_scene": "res://scenes/levels/test_arena.tscn",
+     "target_portal": "camp_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z1_s1_east",
+     "target_scene": "res://scenes/levels/zones/z1_s2.tscn",
+     "target_portal": "z1_s2_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "1-2",
+   "zone": 1,
+   "index": 2,
+   "scene": "res://scenes/levels/zones/z1_s2.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "duz_yol",
+    "portal_alani"
+   ],
+   "walk_px": 3415,
+   "enemies": [
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z1_s2_west",
+     "target_scene": "res://scenes/levels/zones/z1_s1.tscn",
+     "target_portal": "z1_s1_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z1_s2_east",
+     "target_scene": "res://scenes/levels/zones/z1_s3.tscn",
+     "target_portal": "z1_s3_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "1-3",
+   "zone": 1,
+   "index": 3,
+   "scene": "res://scenes/levels/zones/z1_s3.tscn",
+   "chunks": [
+    "portal_alani",
+    "tapinak_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "portal_alani"
+   ],
+   "walk_px": 3055,
+   "enemies": [
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [
+    "mahzen_derinlik"
+   ],
+   "portals": [
+    {
+     "id": "z1_s3_west",
+     "target_scene": "res://scenes/levels/zones/z1_s2.tscn",
+     "target_portal": "z1_s2_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z1_s3_east",
+     "target_scene": "res://scenes/levels/zones/z1_s4.tscn",
+     "target_portal": "z1_s4_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "1-4",
+   "zone": 1,
+   "index": 4,
+   "scene": "res://scenes/levels/zones/z1_s4.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "boss_odasi",
+    "portal_alani"
+   ],
+   "walk_px": 2440,
+   "enemies": [
+    "z1_kemik_asker",
+    "z1_magara_sicani"
+   ],
+   "traps": [],
+   "parkour": 0,
+   "boss": "z1_mahzen_bekcisi",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z1_s4_west",
+     "target_scene": "res://scenes/levels/zones/z1_s3.tscn",
+     "target_portal": "z1_s3_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z1_s4_east",
+     "target_scene": "res://scenes/levels/zones/z2_s1.tscn",
+     "target_portal": "z2_s1_west",
+     "requires_chapter": 1
+    }
+   ]
+  },
+  {
+   "id": "2-1",
+   "zone": 2,
+   "index": 1,
+   "scene": "res://scenes/levels/zones/z2_s1.tscn",
+   "chunks": [
+    "portal_alani",
+    "tapinak_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "portal_alani"
+   ],
+   "walk_px": 3055,
+   "enemies": [
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [
+    "batik_kale"
+   ],
+   "portals": [
+    {
+     "id": "z2_s1_west",
+     "target_scene": "res://scenes/levels/zones/z1_s4.tscn",
+     "target_portal": "z1_s4_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z2_s1_east",
+     "target_scene": "res://scenes/levels/zones/z2_s2.tscn",
+     "target_portal": "z2_s2_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "2-2",
+   "zone": 2,
+   "index": 2,
+   "scene": "res://scenes/levels/zones/z2_s2.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "duz_yol",
+    "portal_alani"
+   ],
+   "walk_px": 3195,
+   "enemies": [
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z2_s2_west",
+     "target_scene": "res://scenes/levels/zones/z2_s1.tscn",
+     "target_portal": "z2_s1_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z2_s2_east",
+     "target_scene": "res://scenes/levels/zones/z2_s3.tscn",
+     "target_portal": "z2_s3_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "2-3",
+   "zone": 2,
+   "index": 3,
+   "scene": "res://scenes/levels/zones/z2_s3.tscn",
+   "chunks": [
+    "portal_alani",
+    "tapinak_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "portal_alani"
+   ],
+   "walk_px": 3070,
+   "enemies": [
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [
+    "batik_derinlik"
+   ],
+   "portals": [
+    {
+     "id": "z2_s3_west",
+     "target_scene": "res://scenes/levels/zones/z2_s2.tscn",
+     "target_portal": "z2_s2_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z2_s3_east",
+     "target_scene": "res://scenes/levels/zones/z2_s4.tscn",
+     "target_portal": "z2_s4_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "2-4",
+   "zone": 2,
+   "index": 4,
+   "scene": "res://scenes/levels/zones/z2_s4.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "boss_odasi",
+    "portal_alani"
+   ],
+   "walk_px": 2440,
+   "enemies": [
+    "z2_pasli_sovalye",
+    "z2_batik_ruh"
+   ],
+   "traps": [],
+   "parkour": 0,
+   "boss": "z2_bogulmus_kral",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z2_s4_west",
+     "target_scene": "res://scenes/levels/zones/z2_s3.tscn",
+     "target_portal": "z2_s3_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z2_s4_east",
+     "target_scene": "res://scenes/levels/zones/z3_s1.tscn",
+     "target_portal": "z3_s1_west",
+     "requires_chapter": 2
+    }
+   ]
+  },
+  {
+   "id": "3-1",
+   "zone": 3,
+   "index": 1,
+   "scene": "res://scenes/levels/zones/z3_s1.tscn",
+   "chunks": [
+    "portal_alani",
+    "tapinak_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "portal_alani"
+   ],
+   "walk_px": 3055,
+   "enemies": [
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [
+    "kul_tapinagi"
+   ],
+   "portals": [
+    {
+     "id": "z3_s1_west",
+     "target_scene": "res://scenes/levels/zones/z2_s4.tscn",
+     "target_portal": "z2_s4_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z3_s1_east",
+     "target_scene": "res://scenes/levels/zones/z3_s2.tscn",
+     "target_portal": "z3_s2_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "3-2",
+   "zone": 3,
+   "index": 2,
+   "scene": "res://scenes/levels/zones/z3_s2.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "duz_yol",
+    "portal_alani"
+   ],
+   "walk_px": 3415,
+   "enemies": [
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z3_s2_west",
+     "target_scene": "res://scenes/levels/zones/z3_s1.tscn",
+     "target_portal": "z3_s1_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z3_s2_east",
+     "target_scene": "res://scenes/levels/zones/z3_s3.tscn",
+     "target_portal": "z3_s3_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "3-3",
+   "zone": 3,
+   "index": 3,
+   "scene": "res://scenes/levels/zones/z3_s3.tscn",
+   "chunks": [
+    "portal_alani",
+    "tapinak_alani",
+    "duz_yol",
+    "cukur_atlama",
+    "portal_alani"
+   ],
+   "walk_px": 3055,
+   "enemies": [
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi"
+   ],
+   "traps": [],
+   "parkour": 2,
+   "boss": "",
+   "shrines": [
+    "kul_derinlik"
+   ],
+   "portals": [
+    {
+     "id": "z3_s3_west",
+     "target_scene": "res://scenes/levels/zones/z3_s2.tscn",
+     "target_portal": "z3_s2_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z3_s3_east",
+     "target_scene": "res://scenes/levels/zones/z3_s4.tscn",
+     "target_portal": "z3_s4_west",
+     "requires_chapter": 0
+    }
+   ]
+  },
+  {
+   "id": "3-4",
+   "zone": 3,
+   "index": 4,
+   "scene": "res://scenes/levels/zones/z3_s4.tscn",
+   "chunks": [
+    "portal_alani",
+    "duz_yol",
+    "boss_odasi",
+    "portal_alani"
+   ],
+   "walk_px": 2440,
+   "enemies": [
+    "z3_kul_muhafizi",
+    "z3_alev_cini"
+   ],
+   "traps": [],
+   "parkour": 0,
+   "boss": "z3_kul_lordu",
+   "shrines": [],
+   "portals": [
+    {
+     "id": "z3_s4_west",
+     "target_scene": "res://scenes/levels/zones/z3_s3.tscn",
+     "target_portal": "z3_s3_east",
+     "requires_chapter": 0
+    },
+    {
+     "id": "z3_s4_east",
+     "target_scene": "res://scenes/levels/test_arena.tscn",
+     "target_portal": "camp_east",
+     "requires_chapter": 3
+    }
+   ]
+  }
+ ]
+}

@@ -6,7 +6,9 @@
 script = ExtResource("1_index")
 scenes = {
 &"arena_start": "res://scenes/levels/test_arena.tscn",
-&"batik_kale": "res://scenes/levels/test_arena.tscn",
-&"kul_tapinagi": "res://scenes/levels/test_arena.tscn",
-&"mahzen_derinlik": "res://scenes/levels/test_arena.tscn"
+&"batik_derinlik": "res://scenes/levels/zones/z2_s3.tscn",
+&"batik_kale": "res://scenes/levels/zones/z2_s1.tscn",
+&"kul_derinlik": "res://scenes/levels/zones/z3_s3.tscn",
+&"kul_tapinagi": "res://scenes/levels/zones/z3_s1.tscn",
+&"mahzen_derinlik": "res://scenes/levels/zones/z1_s3.tscn"
 }

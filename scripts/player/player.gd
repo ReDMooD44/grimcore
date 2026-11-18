@@ -136,6 +136,7 @@ func _ready() -> void:
 	add_child(status)
 	status.ticked.connect(_on_status_tick)
 	_build_shield_visual()
+	_apply_camera_limits()
 
 	var queue := state_machine.input_queue
 	queue.set_window(&"attack", attack_buffer_time)
@@ -311,6 +312,20 @@ func apply_horizontal(delta: float, dir: int, speed_scale: float = 1.0) -> void:
 	set_facing(dir)
 	velocity.x = move_toward(velocity.x, dir * max_speed * speed_scale * water_slow,
 		acceleration * delta)
+
+
+## Odanın kökündeki metadata/camera_limits (Rect2i) kamerayı odanın içinde
+## tutar: kısmın dışı, boşluk görünmesin. Yoksa kamera sınırsız.
+func _apply_camera_limits() -> void:
+	var room := owner
+	var camera := get_node_or_null(^"Camera2D") as Camera2D
+	if room == null or camera == null or not room.has_meta(&"camera_limits"):
+		return
+	var limits: Rect2i = room.get_meta(&"camera_limits")
+	camera.limit_left = limits.position.x
+	camera.limit_top = limits.position.y
+	camera.limit_right = limits.end.x
+	camera.limit_bottom = limits.end.y
 
 
 ## Zıplamanın dikey hızı. Suyun içinde zayıf.

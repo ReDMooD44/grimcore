@@ -9,6 +9,8 @@ extends TestKit
 ## kapatınca altın geri gelmiyor" gibi. Biri bozulursa test düşer.
 
 const ARENA := "res://scenes/levels/test_arena.tscn"
+const PLAYER_SCENE := "res://scenes/player/player.tscn"
+const SECTIONS_JSON := "res://data/world/sections.json"
 const DUMMY := "res://scenes/enemies/dummy.tscn"
 const ZONES: Array[String] = [
 	"res://data/zones/zone_1.tres",
@@ -966,41 +968,161 @@ func _test_zones() -> void:
 ## çıkılabilecek yükseklikte. Sayılar Player'ın hareket ayarlarından.
 func _test_map() -> void:
 	section("Harita")
-	var arena: Node = load(ARENA).instantiate()
-	var player := arena.get_node(^"Player") as Player
-	var airtime := 2.0 * absf(player.jump_velocity) / player.gravity
-	var max_gap := player.max_speed * airtime
-	var max_step := player.jump_velocity * player.jump_velocity / (2.0 * player.gravity)
-	var floors: Array[Vector3] = []  # x0, x1, üst y
-	var camp := arena.get_node(^"World/Floor") as Node2D
-	floors.append(Vector3(-900.0, 900.0, camp.position.y))
-	for node in arena.get_node(^"World").get_children():
-		if node is StaticBody2D and String(node.name).contains("Floor") and node != camp:
-			var shape := (node.get_node(^"CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-			floors.append(Vector3(node.position.x, node.position.x + shape.size.x, node.position.y))
-	floors.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+	var probe := load(PLAYER_SCENE).instantiate() as Player
+	var airtime := 2.0 * absf(probe.jump_velocity) / probe.gravity
+	var max_gap := probe.max_speed * airtime
+	var max_step := probe.jump_velocity * probe.jump_velocity / (2.0 * probe.gravity)
+	probe.free()
+
+	var sections := _sections()
+	_check("üç bölge, her biri dört kısım (sections.json)", sections.size() == 12,
+		"kısım=%d" % sections.size())
+
 	var problems := PackedStringArray()
-	for i in range(1, floors.size()):
-		var gap := floors[i].x - floors[i - 1].y
-		var rise := floors[i - 1].z - floors[i].z
-		if gap > max_gap * 0.95 or rise > max_step * 0.9:
-			problems.append("x=%d: çukur %d, basamak %d" % [floors[i].x, gap, rise])
 	var enemies := 0
 	var bosses := 0
-	var shrines := 0
-	for node in _all_nodes(arena):
-		if node is Enemy:
-			enemies += 1
-			if (node as Enemy).data.is_boss:
-				bosses += 1
-		elif node is Shrine:
-			shrines += 1
-	arena.free()
-	_check("her çukur tek zıplamayla, her basamak tek zıplamayla geçiliyor (en fazla %d / %d piksel)" % [
+	var shrine_scenes := {}  # shrine_id -> [sahneler]
+	var ids := {}
+	var duplicates := PackedStringArray()
+	var portal_problems := PackedStringArray()
+	for path in _world_scenes():
+		var scene: Node = load(path).instantiate()
+		if path != ARENA:
+			for issue in _path_problems(scene, max_gap * 0.95, max_step * 0.9):
+				problems.append("%s %s" % [path.get_file(), issue])
+		for node in _all_nodes(scene):
+			if node is Enemy:
+				enemies += 1
+				if (node as Enemy).data.is_boss:
+					bosses += 1
+				var sid := (node as Enemy).spawn_id
+				if ids.has(sid):
+					duplicates.append(sid)
+				ids[sid] = true
+			elif node is Chest:
+				var pid := (node as Chest).persist_id
+				if ids.has(pid):
+					duplicates.append(pid)
+				ids[pid] = true
+			elif node is Shrine:
+				var list: Array = shrine_scenes.get((node as Shrine).shrine_id, [])
+				list.append(path)
+				shrine_scenes[(node as Shrine).shrine_id] = list
+			elif node is Portal:
+				portal_problems.append_array(_portal_problems(node as Portal, path))
+		scene.free()
+
+	_check("her kısım geçilebilir: çukur ve basamak tek zıplamayla (en fazla %d / %d piksel)" % [
 		roundi(max_gap * 0.95), roundi(max_step * 0.9)], problems.is_empty(), ", ".join(problems))
-	_check("haritada üç bölge: 24+ sıradan düşman, 3 boss, 4 tapınak",
-		enemies - bosses >= 24 and bosses == 3 and shrines == 4,
-		"düşman %d, boss %d, tapınak %d" % [enemies - bosses, bosses, shrines])
+	_check("haritada 3 boss ve 24+ sıradan düşman",
+		enemies - bosses >= 24 and bosses == 3, "düşman %d, boss %d" % [enemies - bosses, bosses])
+	_check("her sandığın ve düşmanın kimliği bütün haritada tekil",
+		duplicates.is_empty(), ", ".join(duplicates))
+	_check("her portalın hedefi gerçek bir sahne ve portal, boss çıkışları bölüm istiyor",
+		portal_problems.is_empty(), ", ".join(portal_problems))
+
+	var expected_shrines := [&"arena_start", &"mahzen_derinlik", &"batik_kale", &"batik_derinlik",
+		&"kul_tapinagi", &"kul_derinlik"]
+	var index_ok := shrine_scenes.size() == expected_shrines.size()
+	var index_notes := PackedStringArray()
+	for shrine_id in expected_shrines:
+		var scenes: Array = shrine_scenes.get(shrine_id, [])
+		var indexed: String = GameState.SHRINE_INDEX.scenes.get(shrine_id, "")
+		if scenes.size() != 1 or indexed != scenes[0]:
+			index_ok = false
+			index_notes.append("%s: sahneler=%s, dizin=%s" % [shrine_id, scenes, indexed])
+	_check("altı tapınak, her biri tek sahnede, tapınak dizini doğru", index_ok,
+		", ".join(index_notes))
+
+	var kept := ["arena/chest_floor", "arena/chest_high", "z1/chest_ledge", "z2/chest_floor",
+		"z2/chest_high", "z3/chest_high", "arena/mahzen_bekcisi", "arena/bogulmus_kral", "arena/kul_lordu"]
+	var missing := PackedStringArray()
+	for id in kept:
+		if not ids.has(id):
+			missing.append(id)
+	_check("eski haritanın sandık ve boss kimlikleri yeni haritada", missing.is_empty(),
+		", ".join(missing))
+
+	var repeats := PackedStringArray()
+	for section_info in sections:
+		var chunks: Array = section_info.chunks
+		for i in range(1, chunks.size()):
+			if chunks[i] == chunks[i - 1] and chunks[i] != "duz_yol":
+				repeats.append("%s: %s" % [section_info.id, chunks[i]])
+	_check("aynı parça arka arkaya gelmiyor", repeats.is_empty(), ", ".join(repeats))
+
+	var camp: Node = load(ARENA).instantiate()
+	var camp_portal := camp.get_node_or_null(^"World/PortalZ1") as Portal
+	_check("kamp: sağ uçta 1-1'e giden portal",
+		camp_portal != null and camp_portal.portal_id == &"camp_east"
+			and camp_portal.target_portal == &"z1_s1_west",
+		"portal=%s" % camp_portal)
+	camp.free()
+
+
+## Bir kısmın ana yolu: Floor adlı zeminler, düşen ve hareketli platformlar.
+## Soldan sağa sıralanınca aradaki çukur ve basamaklar.
+func _path_problems(scene: Node, max_gap: float, max_step: float) -> PackedStringArray:
+	var pieces: Array[Vector3] = []  # x0, x1, üst y
+	for node in _all_nodes(scene):
+		if node is StaticBody2D and String(node.name).begins_with("Floor"):
+			var shape := (node.get_node(^"CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+			pieces.append(Vector3(node.position.x, node.position.x + shape.size.x, node.position.y))
+		elif node is FallingPlatform:
+			var fp := node as FallingPlatform
+			pieces.append(Vector3(fp.position.x - fp.width / 2.0, fp.position.x + fp.width / 2.0,
+				fp.position.y))
+		elif node is MovingPlatform:
+			var mp := node as MovingPlatform
+			var left := minf(mp.position.x, mp.position.x + mp.travel.x) - mp.width / 2.0
+			var right := maxf(mp.position.x, mp.position.x + mp.travel.x) + mp.width / 2.0
+			pieces.append(Vector3(left, right, minf(mp.position.y, mp.position.y + mp.travel.y)))
+	pieces.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+	var issues := PackedStringArray()
+	if pieces.is_empty():
+		issues.append("zemin yok")
+	for i in range(1, pieces.size()):
+		var gap := pieces[i].x - pieces[i - 1].y
+		var rise := pieces[i - 1].z - pieces[i].z
+		if gap > max_gap or rise > max_step:
+			issues.append("x=%d: çukur %d, basamak %d" % [pieces[i].x, gap, rise])
+	return issues
+
+
+func _portal_problems(portal: Portal, path: String) -> PackedStringArray:
+	var issues := PackedStringArray()
+	if not ResourceLoader.exists(portal.target_scene):
+		issues.append("%s→%s: sahne yok" % [portal.portal_id, portal.target_scene])
+		return issues
+	var target: Node = load(portal.target_scene).instantiate()
+	var found := false
+	for node in _all_nodes(target):
+		if node is Portal and (node as Portal).portal_id == portal.target_portal:
+			found = true
+	target.free()
+	if not found:
+		issues.append("%s→%s: hedef portal yok" % [portal.portal_id, portal.target_portal])
+	var id := String(portal.portal_id)
+	if id.ends_with("_s4_east"):
+		var zone := int(id.substr(1, 1))
+		if portal.requires_chapter != zone:
+			issues.append("%s: bölüm %d istemeli (%d)" % [id, zone, portal.requires_chapter])
+	return issues
+
+
+func _sections() -> Array:
+	if not FileAccess.file_exists(SECTIONS_JSON):
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SECTIONS_JSON))
+	return parsed.get("sections", []) if parsed is Dictionary else []
+
+
+## Kamp ve bütün kısım sahneleri.
+func _world_scenes() -> Array[String]:
+	var scenes: Array[String] = [ARENA]
+	for section_info in _sections():
+		scenes.append(String(section_info.scene))
+	return scenes
 
 
 ## Düşmanın bir vuruşunun oyuncuya toplam maliyeti: yanma ve zehir dahil.
@@ -1010,35 +1132,37 @@ func _hit_damage(enemy: EnemyData) -> float:
 
 ## Arenadaki bütün tapınakların dükkânlarındaki eşyalar, tekrarsız.
 func _all_shop_items() -> Array[StringName]:
-	var arena: Node = load(ARENA).instantiate()
 	var found: Array[StringName] = []
-	for node in _all_nodes(arena):
-		if node is Shrine:
-			for item_id in (node as Shrine).shop_stock:
-				if not found.has(item_id):
-					found.append(item_id)
-	arena.free()
+	for path in _world_scenes():
+		var scene: Node = load(path).instantiate()
+		for node in _all_nodes(scene):
+			if node is Shrine:
+				for item_id in (node as Shrine).shop_stock:
+					if not found.has(item_id):
+						found.append(item_id)
+		scene.free()
 	return found
 
 
 ## Oyunda bir eşyanın elde edilebildiği yerler: dükkân, sandık, boss.
 func _item_sources() -> Dictionary:
 	var sources := {}
-	var arena: Node = load(ARENA).instantiate()
-	for node in _all_nodes(arena):
-		if node is Shrine:
-			for item_id in (node as Shrine).shop_stock:
-				sources[item_id] = "dükkân"
-		elif node is Chest and (node as Chest).item_id != &"":
-			sources[(node as Chest).item_id] = "sandık"
-		elif node is Enemy and (node as Enemy).data != null and (node as Enemy).data.is_boss:
-			var data := (node as Enemy).data
-			if data.first_kill_item != &"":
-				sources[data.first_kill_item] = "boss"
-			for item_id in data.drops:
-				if not sources.has(item_id):
-					sources[item_id] = "boss ganimeti"
-	arena.free()
+	for path in _world_scenes():
+		var scene: Node = load(path).instantiate()
+		for node in _all_nodes(scene):
+			if node is Shrine:
+				for item_id in (node as Shrine).shop_stock:
+					sources[item_id] = "dükkân"
+			elif node is Chest and (node as Chest).item_id != &"":
+				sources[(node as Chest).item_id] = "sandık"
+			elif node is Enemy and (node as Enemy).data != null and (node as Enemy).data.is_boss:
+				var data := (node as Enemy).data
+				if data.first_kill_item != &"":
+					sources[data.first_kill_item] = "boss"
+				for item_id in data.drops:
+					if not sources.has(item_id):
+						sources[item_id] = "boss ganimeti"
+		scene.free()
 	sources[GameState.STARTER_WEAPON] = "başlangıç"
 	return sources
 
@@ -1144,8 +1268,9 @@ func _test_world_ids() -> void:
 				duplicates.append(enemy.spawn_id)
 			ids[enemy.spawn_id] = true
 
-	_check("her sandığın ve düşmanın kalıcı kimliği var ve hepsi birbirinden farklı",
-		empty == 0 and duplicates.is_empty() and ids.size() >= 5,
+	# Kampta yalnızca iki sandık var; bütün haritanın tekilliği "Harita"da.
+	_check("kamptaki sandıkların kalıcı kimliği var ve birbirinden farklı",
+		empty == 0 and duplicates.is_empty() and ids.size() >= 2,
 		"kimlik=%d, boş=%d, tekrar=%s" % [ids.size(), empty, ", ".join(duplicates)])
 	_check("sandıklar ve dükkân yalnızca katalogdaki eşyaları veriyor",
 		unknown_items.is_empty(), ", ".join(unknown_items))
