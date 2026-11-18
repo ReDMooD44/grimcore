@@ -5,3 +5,6 @@ export_presets.cfg
 
 # Plan uygulama çalışma alanı
 .superpowers/
+
+# Dışa aktarılan APK
+build/
