@@ -27,7 +27,9 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	GameState.player_died.connect(func(_lost: int) -> void: _deaths += 1)
 	GameState.enemy_killed.connect(func(_id: String) -> void: _kills += 1)
-	_announce()
+	# Ertelenmiş: saat sahnede HUD'dan önce hazır oluyor; HUD aynı karede
+	# bağlandıktan sonra ilk "0:00"ı alsın.
+	_announce.call_deferred()
 
 
 func _process(delta: float) -> void:

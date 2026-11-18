@@ -12,7 +12,7 @@ SHRINE = "res://scenes/world/shrine.tscn"
 CHEST = "res://scenes/world/chest.tscn"
 SPIKES = "res://scenes/world/spikes.tscn"
 PORTAL = "res://scenes/world/portal.tscn"
-HUD = "res://scripts/ui/hud.gd"
+HUD = "res://scenes/ui/hud.tscn"
 INVENTORY = "res://scripts/ui/inventory_menu.gd"
 PAUSE = "res://scripts/ui/pause_menu.gd"
 TOUCH = "res://scripts/ui/touch_controls.gd"
@@ -164,9 +164,7 @@ class Scene:
         # Ekranda yalnızca HUD: can, iksir, altın, ruh, kısım saati, olay
         # satırı. Tuş listesi pause menüsünde.
         self.node("UI", "CanvasLayer", parent=".")
-        self.child("UI", "Hud", "Control", {
-            "anchors_preset": 15, "anchor_right": 1.0, "anchor_bottom": 1.0,
-            "mouse_filter": 2, "script": self.ext(HUD, "Script")})
+        self.node("Hud", parent="UI", instance=HUD)
         self.node("InventoryMenu", "CanvasLayer", parent=".", props={"script": self.ext(INVENTORY, "Script")})
         self.node("PauseMenu", "CanvasLayer", parent=".", props={"script": self.ext(PAUSE, "Script")})
         self.node("TouchControls", "CanvasLayer", parent=".", props={"script": self.ext(TOUCH, "Script")})

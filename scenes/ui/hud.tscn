@@ -1,0 +1,225 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="Gradient" id="Gradient_bar"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.7, 0.7, 0.7, 1)
+
+[sub_resource type="GradientTexture2D" id="Tex_bar"]
+gradient = SubResource("Gradient_bar")
+width = 8
+height = 24
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_back"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.16, 0.07, 0.08, 0.9, 0.08, 0.03, 0.04, 0.9)
+
+[sub_resource type="GradientTexture2D" id="Tex_back"]
+gradient = SubResource("Gradient_back")
+width = 8
+height = 24
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_potion_full"]
+offsets = PackedFloat32Array(0, 0.25, 0.3, 1)
+colors = PackedColorArray(0.6, 0.5, 0.4, 0.95, 0.6, 0.5, 0.4, 0.95, 0.95, 0.3, 0.33, 0.95, 0.6, 0.1, 0.15, 0.95)
+
+[sub_resource type="GradientTexture2D" id="Tex_potion_full"]
+gradient = SubResource("Gradient_potion_full")
+width = 18
+height = 24
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_potion_empty"]
+offsets = PackedFloat32Array(0, 0.25, 0.3, 1)
+colors = PackedColorArray(0.4, 0.35, 0.3, 0.8, 0.4, 0.35, 0.3, 0.8, 0.24, 0.24, 0.28, 0.7, 0.16, 0.16, 0.2, 0.7)
+
+[sub_resource type="GradientTexture2D" id="Tex_potion_empty"]
+gradient = SubResource("Gradient_potion_empty")
+width = 18
+height = 24
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_coin"]
+offsets = PackedFloat32Array(0, 0.45, 0.9, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 1, 1, 0.82, 0.25, 1, 0.75, 0.55, 0.12, 1, 0.75, 0.55, 0.12, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_coin"]
+gradient = SubResource("Gradient_coin")
+width = 22
+height = 22
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_soul"]
+offsets = PackedFloat32Array(0, 0.4, 0.9, 1)
+colors = PackedColorArray(0.85, 0.95, 1, 1, 0.45, 0.75, 1, 1, 0.2, 0.4, 0.8, 0.8, 0.2, 0.4, 0.8, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_soul"]
+gradient = SubResource("Gradient_soul")
+width = 22
+height = 22
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Hud" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+potion_full = SubResource("Tex_potion_full")
+potion_empty = SubResource("Tex_potion_empty")
+
+[node name="TopLeft" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 324.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Bar" type="Control" parent="TopLeft"]
+custom_minimum_size = Vector2(300, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TrailBar" type="TextureProgressBar" parent="TopLeft/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+max_value = 100.0
+step = 0.01
+value = 100.0
+nine_patch_stretch = true
+texture_under = SubResource("Tex_back")
+texture_progress = SubResource("Tex_bar")
+tint_progress = Color(0.45, 0.08, 0.08, 1)
+
+[node name="HealthBar" type="TextureProgressBar" parent="TopLeft/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+max_value = 100.0
+step = 0.01
+value = 100.0
+nine_patch_stretch = true
+texture_progress = SubResource("Tex_bar")
+tint_progress = Color(0.86, 0.15, 0.15, 1)
+
+[node name="HealthText" type="Label" parent="TopLeft/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+theme_override_colors/font_color = Color(0.93, 0.94, 0.97, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "100 / 100"
+vertical_alignment = 1
+
+[node name="Potions" type="HBoxContainer" parent="TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopRight" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_top = 14.0
+offset_right = -24.0
+offset_bottom = 90.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Counters" type="HBoxContainer" parent="TopRight"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="SoulIcon" type="TextureRect" parent="TopRight/Counters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("Tex_soul")
+pivot_offset = Vector2(11, 11)
+
+[node name="SoulLabel" type="Label" parent="TopRight/Counters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.94, 0.97, 1)
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="GoldIcon" type="TextureRect" parent="TopRight/Counters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("Tex_coin")
+pivot_offset = Vector2(11, 11)
+
+[node name="GoldLabel" type="Label" parent="TopRight/Counters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.94, 0.97, 1)
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="TimerLabel" type="Label" parent="TopRight"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 0.9)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+
+[node name="EventLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -140.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1

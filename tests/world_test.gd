@@ -128,10 +128,14 @@ func _test_hud() -> void:
 	await _place(0.0)
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var hud := Control.new()
-	hud.set_script(load("res://scripts/ui/hud.gd"))
+	var hud: Control = load("res://scenes/ui/hud.tscn").instantiate()
 	layer.add_child(hud)
 	await _step(5)
+	_check("HUD bir sahne; can barı dokulu TextureProgressBar, _process/_draw yok",
+		hud.health_bar() is TextureProgressBar and hud.health_bar().texture_progress != null
+			and hud.trail_bar() is TextureProgressBar
+			and not hud.get_script().get_script_method_list().any(
+				func(m: Dictionary) -> bool: return m.name in ["_process", "_draw"]))
 
 	# Can barı: hasar anında düşüyor, arkadaki iz 0.4 sn sonra yetişiyor.
 	GameState.heal_player(GameState.max_health())
@@ -175,6 +179,26 @@ func _test_hud() -> void:
 	await _wait_seconds(3.3)
 	_check("olay satırı görünüp 3 sn sonra kayboluyor",
 		seen == "Deneme olayı" and hud.event_text() == "", "'%s' → '%s'" % [seen, hud.event_text()])
+
+	# Oyun dururken (menü açıkken) sayaç yine hedefe varıyor.
+	get_tree().paused = true
+	var souls_target := GameState.souls() + 50
+	GameState.add_souls(50)
+	await _wait_seconds(0.7)
+	_check("oyun dururken de ruh sayacı hedefe varıyor",
+		hud.shown_souls() == souls_target, "%d / %d" % [hud.shown_souls(), souls_target])
+	get_tree().paused = false
+
+	var max_before: float = hud.health_bar().max_value
+	GameState.enter_shrine(&"hud")
+	GameState.add_souls(GameState.upgrade_cost(StatId.MAX_HEALTH))
+	GameState.upgrade_stat(StatId.MAX_HEALTH)
+	GameState.exit_shrine(&"hud")
+	await _step(2)
+	_check("maks. can artınca barın üst sınırı ve metni güncelleniyor",
+		hud.health_bar().max_value > max_before
+			and " | ".join(hud.visible_texts()).contains("/ %d" % GameState.max_health()),
+		"üst sınır %.0f -> %.0f, %s" % [max_before, hud.health_bar().max_value, " | ".join(hud.visible_texts())])
 
 	var texts := " | ".join(hud.visible_texts())
 	_check("HUD'da tuş listesi ve eşya satırı yok",
@@ -220,8 +244,7 @@ func _test_touch_controls() -> void:
 	_check("her oyun eyleminin bir dokunmatik düğmesi var", missing.is_empty(), ", ".join(missing))
 
 	# Çakışma: düğmeler birbiriyle ve HUD ile kesişmiyor, en küçüğü 96 px.
-	var hud := Control.new()
-	hud.set_script(load("res://scripts/ui/hud.gd"))
+	var hud: Control = load("res://scenes/ui/hud.tscn").instantiate()
 	var hud_layer := CanvasLayer.new()
 	add_child(hud_layer)
 	hud_layer.add_child(hud)

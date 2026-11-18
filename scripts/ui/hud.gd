@@ -1,71 +1,87 @@
 extends Control
 
-## Ekranda kalan tek gösterge katmanı: kırmızı can barı, iksir şişeleri,
-## altın ve ruh sayaçları, kısım zamanlayıcısı ve 3 saniyelik olay satırı.
-## Statlar ve kuşanılanlar envanterde (I). Tuş listesi pause menüsünde.
+## Ekranda kalan tek gösterge katmanı (scenes/ui/hud.tscn): sol üstte
+## kırmızı can barı ve iksir şişeleri, sağ üstte ruh ve altın sayaçları ile
+## kısım zamanlayıcısı, altta 3 saniyelik olay satırı. Statlar ve
+## kuşanılanlar envanterde (I), tuş listesi pause menüsünde.
 ##
-## Yalnızca GameState sinyallerini dinler; oyun mantığından bir şey bilmez.
+## Her karede hiçbir şey okumaz: _process ve _draw yok. Yalnızca sinyal
+## dinler (GameState: can, altın, ruh, iksir, stat, olay; UiEvents: kısım
+## saati) ve canlılığı Tween'le verir. Kök PROCESS_MODE_ALWAYS olduğu için
+## tween'ler oyun dururken de (Tapınak menüsünde yükseltirken) çalışır.
 ##
 ## Canlılık:
 ##   can barı   hasar anında düşer; arkasındaki koyu iz HOLD kadar bekleyip
-##              yavaşça yetişir. İyileşince bar yeşilimsi parlar.
-##   sayaçlar   altın ve ruh hedefe COUNT_TIME içinde sayarak gider, simge
-##              zıplar.
-##   zamanlayıcı sahnedeki SectionClock'tan; kampta (saat yoksa) gizli.
+##              TRAIL_SPEED hızla yetişir. İyileşince bar yeşilimsi parlar.
+##   sayaçlar   altın ve ruh hedefe COUNT_TIME içinde sayarak gider
+##              (ease-out kübik), simge kısa bir zıplama yapar.
+##   olay       EVENT_TIME görünür, EVENT_FADE içinde solar.
 
-const BAR_RECT := Rect2(24, 20, 300, 24)
-const POTION_ORIGIN := Vector2(24, 56)
-const RIGHT_MARGIN := 24.0
 const HOLD := 0.4
 const TRAIL_SPEED := 90.0
 const COUNT_TIME := 0.5
-const EVENT_TIME := 3.0
-const FONT_SIZE := 18
+const HEAL_FLASH := 0.3
+const EVENT_TIME := 2.5
+const EVENT_FADE := 0.5
 
-const BAR_BACK := Color(0.12, 0.05, 0.06, 0.85)
-const BAR_TRAIL := Color(0.45, 0.08, 0.08, 1)
 const BAR_FILL := Color(0.86, 0.15, 0.15, 1)
 const BAR_HEAL := Color(0.55, 0.95, 0.5, 1)
-const GOLD_COLOR := Color(1.0, 0.82, 0.25, 1)
-const SOUL_COLOR := Color(0.45, 0.75, 1.0, 1)
-const TEXT_COLOR := Color(0.93, 0.94, 0.97, 1)
+
+## Dolu ve boş iksir şişesi dokuları (sahnede).
+@export var potion_full: Texture2D
+@export var potion_empty: Texture2D
+
+@onready var _health_bar: TextureProgressBar = %HealthBar
+@onready var _trail_bar: TextureProgressBar = %TrailBar
+@onready var _health_label: Label = %HealthText
+@onready var _potions: HBoxContainer = %Potions
+@onready var _gold_label: Label = %GoldLabel
+@onready var _soul_label: Label = %SoulLabel
+@onready var _gold_icon: TextureRect = %GoldIcon
+@onready var _soul_icon: TextureRect = %SoulIcon
+@onready var _timer_label: Label = %TimerLabel
+@onready var _event_label: Label = %EventLabel
 
 var _shown: float = 0.0
 var _trail: float = 0.0
-var _hold: float = 0.0
-var _heal_flash: float = 0.0
-
-var _gold_from: float = 0.0
 var _gold_shown: float = 0.0
-var _gold_t: float = 1.0
-var _gold_pulse: float = 0.0
-var _souls_from: float = 0.0
 var _souls_shown: float = 0.0
-var _souls_t: float = 1.0
-var _souls_pulse: float = 0.0
-
 var _event: String = ""
-var _event_left: float = 0.0
-var _timer: String = ""
+
+var _trail_tween: Tween = null
+var _flash_tween: Tween = null
+var _gold_tween: Tween = null
+var _souls_tween: Tween = null
+var _event_tween: Tween = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shown = GameState.health()
 	_trail = _shown
-	_gold_shown = GameState.gold()
-	_gold_from = _gold_shown
-	_souls_shown = GameState.souls()
-	_souls_from = _souls_shown
+	_set_max(GameState.max_health())
+	_apply_health()
+	_set_gold(GameState.gold())
+	_set_souls(GameState.souls())
+	_rebuild_potions()
 	GameState.health_changed.connect(_on_health)
 	GameState.gold_changed.connect(_on_gold)
 	GameState.souls_changed.connect(_on_souls)
-	GameState.potions_changed.connect(func(_a: int, _b: int) -> void: queue_redraw())
+	GameState.potions_changed.connect(func(_a: int, _b: int) -> void: _rebuild_potions())
+	GameState.stats_changed.connect(_on_stats)
 	GameState.event_logged.connect(_on_event)
+	UiEvents.section_time_changed.connect(_on_section_time)
+	UiEvents.section_clock_stopped.connect(_on_section_stopped)
 
 
-# --- okunan değerler (çizim de bunları kullanıyor) ------------------------
+# --- okunan değerler ----------------------------------------------------------
+
+func health_bar() -> TextureProgressBar:
+	return _health_bar
+
+
+func trail_bar() -> TextureProgressBar:
+	return _trail_bar
+
 
 func shown_health() -> float:
 	return _shown
@@ -85,159 +101,152 @@ func shown_souls() -> int:
 
 ## "m:ss"; kampta (kısım saati yokken) boş.
 func timer_text() -> String:
-	return _timer
+	return _timer_label.text if _timer_label.visible else ""
 
 
 func event_text() -> String:
-	return _event if _event_left > 0.0 else ""
+	return _event
 
 
 ## Ekranda yazan bütün metinler.
 func visible_texts() -> PackedStringArray:
-	var texts := PackedStringArray([_health_text(), str(shown_gold()), str(shown_souls())])
-	if not _timer.is_empty():
-		texts.append(_timer)
-	if not event_text().is_empty():
-		texts.append(event_text())
+	var texts := PackedStringArray([_health_label.text, _gold_label.text, _soul_label.text])
+	if not timer_text().is_empty():
+		texts.append(timer_text())
+	if not _event.is_empty():
+		texts.append(_event)
 	return texts
 
 
 ## Dokunmatik düğmelerin çakışma kontrolü için HUD'un kapladığı alanlar.
 func occupied_rects() -> Array[Rect2]:
-	var right := size.x - RIGHT_MARGIN
-	return [
-		Rect2(BAR_RECT.position, BAR_RECT.size + Vector2(0, 52)),
-		Rect2(right - 220, 14, 220, 76),
-	]
+	return [(%TopLeft as Control).get_global_rect(), (%TopRight as Control).get_global_rect()]
 
 
 # --- sinyaller ---------------------------------------------------------------
 
-func _on_health(current: int, _maximum: int) -> void:
+func _on_health(current: int, maximum: int) -> void:
+	_set_max(maximum)
 	if current < _shown:
-		_hold = HOLD
+		_shown = current
+		_kill(_trail_tween)
+		_trail_tween = create_tween()
+		_trail_tween.tween_interval(HOLD)
+		_trail_tween.tween_method(_set_trail, _trail, float(current),
+			maxf(_trail - current, 0.0) / TRAIL_SPEED)
 	elif current > _shown:
-		_heal_flash = 0.3
-		_trail = current
-	_shown = current
-	queue_redraw()
+		_shown = current
+		_kill(_trail_tween)
+		_set_trail(current)
+		_kill(_flash_tween)
+		_flash_tween = create_tween()
+		_health_bar.tint_progress = BAR_HEAL
+		_flash_tween.tween_property(_health_bar, ^"tint_progress", BAR_FILL, HEAL_FLASH)
+	_apply_health()
+
+
+func _on_stats() -> void:
+	_set_max(GameState.max_health())
+	_apply_health()
+	_rebuild_potions()
 
 
 func _on_gold(value: int) -> void:
-	_gold_from = _gold_shown
-	_gold_t = 0.0
-	_gold_pulse = 1.0
-	_gold_target = value
+	_kill(_gold_tween)
+	_gold_tween = _count(_set_gold, _gold_shown, value)
+	_pulse(_gold_icon)
 
 
 func _on_souls(value: int) -> void:
-	_souls_from = _souls_shown
-	_souls_t = 0.0
-	_souls_pulse = 1.0
-	_souls_target = value
+	_kill(_souls_tween)
+	_souls_tween = _count(_set_souls, _souls_shown, value)
+	_pulse(_soul_icon)
 
 
 func _on_event(text: String) -> void:
 	_event = text
-	_event_left = EVENT_TIME
+	_event_label.text = text
+	_event_label.visible = true
+	_event_label.modulate.a = 1.0
+	_kill(_event_tween)
+	_event_tween = create_tween()
+	_event_tween.tween_interval(EVENT_TIME)
+	_event_tween.tween_property(_event_label, ^"modulate:a", 0.0, EVENT_FADE)
+	_event_tween.tween_callback(_clear_event)
 
 
-var _gold_target: int = 0
-var _souls_target: int = 0
+func _on_section_time(seconds: int) -> void:
+	_timer_label.text = "%d:%02d" % [seconds / 60, seconds % 60]
+	_timer_label.visible = true
 
 
-func _process(delta: float) -> void:
-	# İz: beklemeden sonra bara yetişir.
-	if _hold > 0.0:
-		_hold -= delta
-	elif _trail > _shown:
-		_trail = maxf(_trail - TRAIL_SPEED * delta, _shown)
-	_heal_flash = maxf(_heal_flash - delta, 0.0)
-
-	if _gold_t < 1.0:
-		_gold_t = minf(_gold_t + delta / COUNT_TIME, 1.0)
-		_gold_shown = lerpf(_gold_from, _gold_target, _ease(_gold_t))
-	if _souls_t < 1.0:
-		_souls_t = minf(_souls_t + delta / COUNT_TIME, 1.0)
-		_souls_shown = lerpf(_souls_from, _souls_target, _ease(_souls_t))
-	_gold_pulse = maxf(_gold_pulse - delta * 3.0, 0.0)
-	_souls_pulse = maxf(_souls_pulse - delta * 3.0, 0.0)
-
-	if _event_left > 0.0:
-		_event_left -= delta
-
-	var clock := get_tree().get_first_node_in_group(SectionClock.GROUP) as SectionClock
-	if clock != null and not clock.is_queued_for_deletion():
-		var total := floori(clock.elapsed())
-		_timer = "%d:%02d" % [total / 60, total % 60]
-	else:
-		_timer = ""
-	queue_redraw()
+func _on_section_stopped() -> void:
+	_timer_label.visible = false
+	_timer_label.text = ""
 
 
-func _ease(t: float) -> float:
-	return 1.0 - pow(1.0 - t, 3.0)
+# --- yardımcılar ---------------------------------------------------------------
+
+func _set_max(maximum: int) -> void:
+	var top := maxf(float(maximum), 1.0)
+	_health_bar.max_value = top
+	_trail_bar.max_value = top
 
 
-func _health_text() -> String:
-	return "%d / %d" % [roundi(_shown), GameState.max_health()]
+func _apply_health() -> void:
+	_health_bar.value = _shown
+	_trail_bar.value = _trail
+	_health_label.text = "%d / %d" % [roundi(_shown), GameState.max_health()]
 
 
-# --- çizim -------------------------------------------------------------------
-
-func _draw() -> void:
-	var font := get_theme_default_font()
-	var max_hp := maxf(GameState.max_health(), 1.0)
-	# Can barı
-	draw_rect(BAR_RECT.grow(2), Color(0, 0, 0, 0.6))
-	draw_rect(BAR_RECT, BAR_BACK)
-	var trail_w := BAR_RECT.size.x * clampf(_trail / max_hp, 0.0, 1.0)
-	var fill_w := BAR_RECT.size.x * clampf(_shown / max_hp, 0.0, 1.0)
-	draw_rect(Rect2(BAR_RECT.position, Vector2(trail_w, BAR_RECT.size.y)), BAR_TRAIL)
-	var fill := BAR_FILL.lerp(BAR_HEAL, _heal_flash / 0.3) if _heal_flash > 0.0 else BAR_FILL
-	draw_rect(Rect2(BAR_RECT.position, Vector2(fill_w, BAR_RECT.size.y)), fill)
-	draw_string(font, BAR_RECT.position + Vector2(8, 18), _health_text(),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, TEXT_COLOR)
-
-	# İksir şişeleri
-	for i in GameState.max_potions():
-		var at := POTION_ORIGIN + Vector2(i * 26, 0)
-		var full := i < GameState.potions()
-		_draw_bottle(at, full)
-
-	# Altın ve ruh (sağ üst)
-	var right := size.x - RIGHT_MARGIN
-	_draw_counter(Vector2(right, 34), str(shown_gold()), GOLD_COLOR, _gold_pulse, true, font)
-	_draw_counter(Vector2(right - 120, 34), str(shown_souls()), SOUL_COLOR, _souls_pulse, false, font)
-	if not _timer.is_empty():
-		draw_string(font, Vector2(right - 160, 74), _timer, HORIZONTAL_ALIGNMENT_RIGHT, 160,
-			FONT_SIZE, Color(0.85, 0.85, 0.9, 0.9))
-
-	# Olay satırı (alt orta)
-	if _event_left > 0.0:
-		var alpha := clampf(_event_left / 0.5, 0.0, 1.0)
-		draw_string(font, Vector2(0, size.y - 120), _event, HORIZONTAL_ALIGNMENT_CENTER, size.x,
-			20, Color(1, 0.95, 0.8, alpha))
+func _set_trail(value: float) -> void:
+	_trail = value
+	_trail_bar.value = value
 
 
-func _draw_bottle(at: Vector2, full: bool) -> void:
-	var body := PackedVector2Array([at + Vector2(4, 6), at + Vector2(14, 6), at + Vector2(18, 14),
-		at + Vector2(18, 24), at + Vector2(0, 24), at + Vector2(0, 14)])
-	draw_colored_polygon(body, Color(0.85, 0.2, 0.25, 0.95) if full else Color(0.2, 0.2, 0.24, 0.7))
-	draw_rect(Rect2(at + Vector2(6, 0), Vector2(6, 6)), Color(0.6, 0.5, 0.4, 0.9))
+func _set_gold(value: float) -> void:
+	_gold_shown = value
+	_gold_label.text = str(roundi(value))
 
 
-func _draw_counter(anchor: Vector2, text: String, color: Color, pulse: float, coin: bool,
-		font: Font) -> void:
-	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var icon_center := anchor + Vector2(-text_w - 18, -6)
-	var radius := 9.0 * (1.0 + 0.35 * pulse)
-	if coin:
-		draw_circle(icon_center, radius, color)
-		draw_circle(icon_center, radius * 0.55, color.darkened(0.3))
-	else:
-		var r := radius
-		draw_colored_polygon(PackedVector2Array([icon_center + Vector2(0, -r * 1.4),
-			icon_center + Vector2(r, 0), icon_center + Vector2(0, r), icon_center + Vector2(-r, 0)]), color)
-	draw_string(font, anchor + Vector2(-text_w, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-		TEXT_COLOR)
+func _set_souls(value: float) -> void:
+	_souls_shown = value
+	_soul_label.text = str(roundi(value))
+
+
+func _count(setter: Callable, from: float, to: int) -> Tween:
+	var tween := create_tween()
+	tween.tween_method(setter, from, float(to), COUNT_TIME) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	return tween
+
+
+func _pulse(icon: Control) -> void:
+	icon.scale = Vector2.ONE * 1.35
+	create_tween().tween_property(icon, ^"scale", Vector2.ONE, 0.33)
+
+
+func _clear_event() -> void:
+	_event = ""
+	_event_label.visible = false
+
+
+func _rebuild_potions() -> void:
+	var total := GameState.max_potions()
+	while _potions.get_child_count() < total:
+		var bottle := TextureRect.new()
+		bottle.custom_minimum_size = Vector2(18, 24)
+		bottle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_potions.add_child(bottle)
+	while _potions.get_child_count() > total:
+		var extra := _potions.get_child(_potions.get_child_count() - 1)
+		_potions.remove_child(extra)
+		extra.queue_free()
+	for i in total:
+		(_potions.get_child(i) as TextureRect).texture = \
+			potion_full if i < GameState.potions() else potion_empty
+
+
+static func _kill(tween: Tween) -> void:
+	if tween != null and tween.is_valid():
+		tween.kill()

@@ -17,7 +17,7 @@
 [ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="15_respawn_zone"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="16_player"]
 [ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="17_section_clock"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="18_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="18_hud"]
 [ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="19_inventory_menu"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="20_pause_menu"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="21_touch_controls"]
@@ -2045,12 +2045,7 @@ section_id = "3-2"
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Hud" type="Control" parent="UI"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("18_hud")
+[node name="Hud" parent="UI" instance=ExtResource("18_hud")]
 
 [node name="InventoryMenu" type="CanvasLayer" parent="."]
 script = ExtResource("19_inventory_menu")
