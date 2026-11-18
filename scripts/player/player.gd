@@ -40,10 +40,8 @@ extends CharacterBody2D
 
 @export_group("Dash")
 @export var dash_speed: float = 620.0
-## Bas-bırak: kısa dash. Tuş bu süreden sonra hâlâ basılıysa dash uzun
-## süreye kadar devam eder, bırakıldığı an biter.
-@export var dash_short_duration: float = 0.10
-@export var dash_long_duration: float = 0.28
+## Tek uzunluk (~62 piksel): basılı tutmak dash'i uzatmıyor.
+@export var dash_duration: float = 0.10
 @export var dash_cooldown: float = 0.6
 
 @export_group("Saldırı")

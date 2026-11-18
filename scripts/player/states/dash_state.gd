@@ -4,9 +4,8 @@ extends PlayerState
 ## taahhüt, yarısında fikir değiştirilemez. Grimvalor'daki atılmanın
 ## keskin hissi buradan geliyor.
 ##
-## İki boy: her dash kısa süreyle başlar; kısa süre dolduğunda tuş hâlâ
-## basılıysa uzun süreye kadar sürer, tuş bırakıldığı an biter. Tamponda
-## bekleyen (çoktan bırakılmış) bir basma da bu yüzden kısa dash verir.
+## Tek boy: her dash dash_duration sürer; tuşu basılı tutmak uzatmaz
+## (bas-bırak ile basılı tutma aynı mesafeyi verir).
 
 var _elapsed: float = 0.0
 
@@ -31,9 +30,7 @@ func enter(_msg: Dictionary = {}) -> void:
 
 func physics_update(delta: float) -> void:
 	_elapsed += delta
-	if _elapsed < player.dash_short_duration:
-		return
-	if input_queue.is_held(&"dash") and _elapsed < player.dash_long_duration:
+	if _elapsed < player.dash_duration:
 		return
 
 	if player.is_on_floor():

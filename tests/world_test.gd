@@ -383,7 +383,7 @@ func _test_touch_controls() -> void:
 		end = _player.global_position.x
 		await _step(1)
 	_touch(0, dash_at, false)
-	_check("dash düğmesine basılı tutmak uzun dash veriyor", end - start > 140.0,
+	_check("dash düğmesine basılı tutmak normal dash veriyor", absf(end - start - 62.0) <= 12.0,
 		"%.0f piksel" % (end - start))
 	await _step(30)
 
@@ -583,11 +583,10 @@ func _dash_distance(hold_frames: int) -> float:
 
 func _test_dash_lengths() -> void:
 	var short := await _dash_distance(2)
-	var long := await _dash_distance(40)
-	_check("bas-bırak kısa dash (~62 piksel)", absf(short - 62.0) <= 12.0, "%.0f piksel" % short)
-	_check("basılı tut uzun dash (~174 piksel)", absf(long - 174.0) <= 20.0, "%.0f piksel" % long)
-	_check("uzun dash kısanın en az 2.5 katı", short > 0.0 and long >= short * 2.5,
-		"kısa %.0f, uzun %.0f" % [short, long])
+	var held := await _dash_distance(40)
+	_check("bas-bırak dash ~62 piksel", absf(short - 62.0) <= 12.0, "%.0f piksel" % short)
+	_check("basılı tutmak dash'i uzatmıyor (aynı mesafe)", absf(held - short) <= 6.0,
+		"bas-bırak %.0f, basılı %.0f" % [short, held])
 
 	# Tamponlanmış: saldırının ortasında dash'e bir kare basılıp bırakılıyor;
 	# dash başladığında tuş artık basılı değil.
