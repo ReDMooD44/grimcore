@@ -264,18 +264,22 @@ okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karş�
 
 | | Can | Zırh | Vuruş | Uyarı | Ruh | Altın | Girişte kombo | Oyuncu ölür |
 |---|---|---|---|---|---|---|---|---|
-| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 15 | 6 | 2.0 → 1.5 | 7 darbe |
-| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 10 | 4 | 1.3 → 1.0 | 7 darbe |
+| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 4 | 1 | 2.0 → 1.5 | 7 darbe |
+| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 3 | 1 | 1.3 → 1.0 | 7 darbe |
 | **Mahzen Bekçisi** | 1500 | 10 | 24 | 0.80 sn | 400 | 250 | 12.5 (sonda) | 8 darbe |
-| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 40 | 15 | 3.6 → 2.4 | 7 darbe |
-| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 30 | 12 | 1.8 → 1.3 | 6 darbe |
+| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 10 | 4 | 3.6 → 2.4 | 7 darbe |
+| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 7 | 3 | 1.8 → 1.3 | 6 darbe |
 | **Boğulmuş Kral** | 2600 | 40 | 45 | 0.75 sn | 1000 | 500 | 18.3 (sonda) | 6 darbe |
-| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 90 | 20 | 3.9 → 3.7 | 6 darbe |
-| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 70 | 17 | 2.5 → 2.3 | 6 darbe |
+| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 21 | 5 | 3.9 → 3.7 | 6 darbe |
+| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 16 | 5 | 2.5 → 2.3 | 6 darbe |
 | **Kül Lordu** | 2800 | 50 | 46 + %25 yanma | 0.70 sn | 1500 | 300 | 19.6 (sonda) | 5 darbe |
 
 "Oyuncu ölür" yanma ve zehri de sayıyor. Boss'ların ruh ve altını **ilk
 kesilişin** ödülü; tekrar ödülü aşağıda.
+
+Sıradan düşmanların ruhu ve altını küçük, çünkü sayıları çok: bölge başına
+~120 (kısımlar). `tools/gen_enemies.py` düşman başına ödülü, bölgenin gelir
+hedefi değişmeyecek şekilde düşman sayısından hesaplıyor.
 
 Her bölgede bir ağır, bir hızlı tür var. Ağır olan zırhlı, yavaş vuruyor ve
 uzun uyarı veriyor; hızlı olan zırhsız, kısa uyarıyla vuruyor.
@@ -298,15 +302,36 @@ kesilişler yalnızca **küçük bir tekrar ödülü** veriyor: bölgenin sırad
 düşmanlarının ortalama ruhunun **3**, altınının **5** katı.
 
 Altın yerine **eşya**: her boss'un üç eşyalık bir **ganimeti** var. Her
-kesilişte, ilki de dahil, ganimetten henüz sahip olunmayan bir eşya rastgele
-düşüyor. Üç kesilişte ganimetin hepsi toplanıyor; sonra yalnızca tekrar
-ödülü kalıyor. Ganimetteki eşyalar dükkânda satılmıyor.
+kesilişte, ilki de dahil, ganimetteki **her eşya kendi nadirliğinin şansıyla
+ayrı zar atıyor**; bir kesilişte hiç eşya düşmeyebilir ya da birkaçı birden
+düşebilir. Sahip olunan eşya da düşebilir; fazlası satılır. İlk kesilişte
+boss'un özel eşyası garanti; tekrar kesilişlerde o da nadirliğinin şansıyla
+zar atıyor. Ganimetteki eşyalar dükkânda satılmıyor.
+
+| Nadirlik | Düşme şansı (eşya başına, kesiliş başına) |
+|---|---|
+| Sıradan | %40 |
+| Nadir | %30 |
+| Özel | %20 |
+| Epik | %8 |
+| Efsanevi | %2 |
+
+Oranlar araştırılan oyunların tablolarından derlendi; evrensel bir tablo
+yok, her oyun kendi oranını kullanıyor. Örnek alınanlar: Miden Quest'in
+sandık tablosu (%39 sıradan, %30 sıradışı, %25 nadir, %5 ultra nadir, %1
+efsanevi), Dark and Darker'ın hazine tabloları (epik ~%20, efsanevi ~%8–9)
+ve Grim Dawn'da boss'a özgü bir eşyanın ~%25 şansı. Değerler
+`data/loot_table.tres`'te.
+
+Kesiliş başına beklenen ganimet: Mahzen Bekçisi (üç nadir) ~0.9 eşya,
+Boğulmuş Kral (üç özel) ~0.6, Kül Lordu (üç epik) ~0.24. Kül Lordu'nun
+ganimeti bilerek zor.
 
 | Boss | İlk kesiliş | İlk eşya | Ganimet | Tekrar |
 |---|---|---|---|---|
-| Mahzen Bekçisi | 400 ruh, 250 altın | Bekçinin Kalkanı (epik) | Zincir Zırh, Ateş Taşı Kolye, Demir Kalkan | 38 ruh, 25 altın |
-| Boğulmuş Kral | 1000 ruh, 500 altın | Boğulmuş Taç (efsanevi) | Zehirli Hançer, Bataklık Pelerini, Ağır Arbalet | 105 ruh, 68 altın |
-| Kül Lordu | 1500 ruh, 300 altın | Kül Lordu'nun Zırhı (efsanevi) | Kor Zırhı, Ruh Feneri, Ateş Bombası | 240 ruh, 92 altın |
+| Mahzen Bekçisi | 400 ruh, 250 altın | Bekçinin Kalkanı (epik) | Zincir Zırh, Ateş Taşı Kolye, Demir Kalkan | 10 ruh, 5 altın |
+| Boğulmuş Kral | 1000 ruh, 500 altın | Boğulmuş Taç (efsanevi) | Zehirli Hançer, Bataklık Pelerini, Ağır Arbalet | 26 ruh, 18 altın |
+| Kül Lordu | 1500 ruh, 300 altın | Kül Lordu'nun Zırhı (efsanevi) | Kor Zırhı, Ruh Feneri, Ateş Bombası | 56 ruh, 25 altın |
 
 Ganimet her boss'un bölgesine uyuyor: Bekçi'den 2. bölgenin zırhı ve kalkanı,
 zehirli Kral'dan zehir eşyaları, Kül Lordu'ndan ateş eşyaları. Kapat-aç-kes
@@ -316,9 +341,9 @@ döngüsü bir altın kaynağı değil, ama ganimeti toplamak için bir sebep.
 
 | | Ruh hedefi | Altın hedefi | Nereden |
 |---|---|---|---|
-| 1. bölge | 800 | 600 | ~30 düşman + boss + 200 altınlık sandık |
-| 2. bölge | 2000 | 1200 | ~30 düşman + boss + 300 altınlık sandık |
-| 3. bölge | 3700 | 1000 | ~30 düşman + boss + 200 altınlık sandık |
+| 1. bölge | 800 | 600 | 123 düşman + boss + 200 altınlık sandık |
+| 2. bölge | 2000 | 1200 | 119 düşman + boss + 300 altınlık sandık |
+| 3. bölge | 3700 | 1000 | 118 düşman + boss + 200 altınlık sandık |
 | **Toplam** | **6500** | **2800** | |
 
 Toplam ruh, tapınağın tamamının (8040, iksir yükseltmeleri dahil) %81'i.
@@ -335,22 +360,59 @@ onlarda da işliyor: eşyayı denemek için.
 
 ## Harita
 
-Kampın (eski arena) sağında üç bölge, toplam ~13 000 piksel:
+Kamp ayrı bir sahne ve merkez; sağ ucundaki portal 1-1'e açılıyor. Her bölge
+dört kısım, her kısım ayrı bir sahne (`scenes/levels/zones/`), kısımlar
+portalla bağlı. Geçerken ekran kararıyor; geçiş hiçbir şey kaydetmiyor.
 
-| Bölge | Tapınak | Dükkân | Sıradan düşman | Sandık | Boss |
-|---|---|---|---|---|---|
-| Kamp | Başlangıç | sıradan–epik, 11 eşya | — | 2 | — |
-| 1. Unutulmuş Mahzen | Mahzen Derinliği (yalnızca dinlenme) | — | 8 | Panzehir Muskası | Mahzen Bekçisi |
-| 2. Batık Kale | Batık Kale | nadir–özel, 8 eşya | 8 | Delici Tılsım, **Fırtına Yayı** (yüksekte) | Boğulmuş Kral |
-| 3. Kül Tapınağı | Kül Tapınağı | epik, 5 eşya | 8 | **Ejder Dişi** (yüksekte) | Kül Lordu |
+| Kısım | Süre (tahmin) | Sıradan düşman | Tuzak | Parkur | Genişlik | Özel |
+|---|---|---|---|---|---|---|
+| 1-1 | 10.5 dk | 36 | 36 | 32 | 32 000 px | Panzehir Muskası (yüksekte) |
+| 1-2 | 10.3 dk | 27 | 78 | 32 | 42 800 px | tuzak ağırlıklı |
+| 1-3 | 10.3 dk | 36 | 36 | 35 | 33 200 px | tapınak: Mahzen Derinliği |
+| 1-4 | 7.1 dk | 24 | 20 | 20 | 21 700 px | **Mahzen Bekçisi** |
+| 2-1 | 10.3 dk | 33 | 25 | 24 | 25 500 px | tapınak ve dükkân: Batık Kale |
+| 2-2 | 10.7 dk | 31 | 62 | 27 | 36 200 px | Delici Tılsım, **Fırtına Yayı** (yüksekte); tuzak ağırlıklı |
+| 2-3 | 10.3 dk | 31 | 36 | 33 | 31 600 px | tapınak: Batık Derinliği |
+| 2-4 | 7.6 dk | 24 | 18 | 17 | 19 100 px | **Boğulmuş Kral** |
+| 3-1 | 10.4 dk | 33 | 23 | 22 | 23 400 px | tapınak ve dükkân: Kül Tapınağı |
+| 3-2 | 10.2 dk | 28 | 51 | 24 | 30 200 px | tuzak ağırlıklı |
+| 3-3 | 11.5 dk | 35 | 28 | 28 | 27 300 px | tapınak: Kül Derinliği; **Ejder Dişi** (yüksekte) |
+| 3-4 | 7.7 dk | 22 | 10 | 13 | 14 200 px | **Kül Lordu** |
+
+Toplam ~2 saat (tahmin). Kısımlar bir **parça kütüphanesinden**
+(`tools/gen_sections.py`) üretiliyor: düz yol, çukur, dikenli uçurum,
+basamaklar, platform kulesi, düşen platformlar, hareketli geçit, ateş
+koridoru, ok yolu, zehir havuzu, bıçak salonu, ezici tünel, düşman arenası,
+pusu, tapınak alanı, boss odası, portal alanı. Üretici, kısmın parça
+havuzundan sırayla parça ekliyor, ta ki süre tahmini hedefe (ara kısım 10,
+boss kısmı 7 dakika) ulaşana kadar; havuzda aynı parça yan yana olmadığı için
+aynı parça arka arkaya gelmiyor. Bölge ilerledikçe düşman kalabalığı ×1 /
+×1.2 / ×1.4, tuzak temposu ×1 / ×0.9 / ×0.8.
+
+**Süre tahmini** (`rpg_test` ve üretici aynı formülü kullanıyor):
+
+```
+yürüme (genişlik / 330)
++ her düşman: kombo sayısı × 1.3 sn × 2 (kaçınma) + 4 sn (yaklaşma)
++ her tuzak: ortalama bekleme
++ her parkur: 6 sn
++ boss: kombo sayısı × 1.3 sn × 3
+```
+
+Kombo sayısı, bölgenin beklenen oyuncusuyla (kısım sırasına göre bölgenin
+girişi ile çıkışı arası) hesaplanıyor. Bu bir ölçüm değil: her kısımdan
+çıkarken `godot.log`'a yazılan `[Kısım]` satırlarıyla sabitler ayarlanacak.
 
 - Zemin parçaları arasında çukurlar var. Düşen oyuncu **canının %10'unu**
   kaybedip son sağlam zemine döner; can biterse ölür.
-- Her çukur tek zıplamayla (≤180 piksel), her basamak tek zıplamayla
-  (≤60 piksel) geçiliyor; `rpg_test` bunu Player'ın hareket ayarlarından
-  hesaplayıp kontrol ediyor. Yüksek sandıklar çift zıplama istiyor.
-- Harita `tools/gen_map.py` ile üretildi. Kamp düğümlerinin adları değişmedi:
-  testler onlara adıyla bakıyor.
+- Her çukur tek zıplamayla (≤186 piksel), her basamak tek zıplamayla
+  (≤70 piksel) geçiliyor; düşen ve hareketli platformlar da yolun parçası
+  sayılıyor. `rpg_test` bunu Player'ın hareket ayarlarından hesaplayıp her
+  kısım için kontrol ediyor. Yüksek sandıklar çift zıplama istiyor.
+- Tuzak hasarı bölgeyle artıyor: 12 / 22 / 32 (`ZoneProfile.trap_damage`).
+  Ezen tavan bunun 1.5 katı.
+- Kamp `tools/gen_map.py` ile üretiliyor. Kamp düğümlerinin adları
+  değişmedi: testler onlara adıyla bakıyor.
 
 ## Kritik şansı
 

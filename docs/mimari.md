@@ -139,6 +139,33 @@ hemen önce atanır. `StateMachine` başlangıç durumuna kendi
 olurdu. Bu yüzden `StateMachine.start()` ayrı bir fonksiyon ve onu
 `Player._ready` çağırıyor.
 
+## Kısımlar, portallar ve karartma
+
+Bölgeler ayrı sahnelerde. `Portal` (`scripts/world/portal.gd`) bir
+`Area2D` ve aynı zamanda bir doğma noktası: oyuncu içine yürüyünce
+`GameState.travel(hedef_sahne, hedef_portal)` çağrılıyor.
+
+- `travel` bekleyen doğma noktasını hedef portal yapıyor ve oyuncuyu
+  kilitliyor: girdiler okunmuyor, dokunulmaz.
+- `SceneFader` (autoload) ekranı karartıyor, sahneyi değiştiriyor, yeni sahne
+  çizilince açıyor ve `end_travel()` ile kilidi kaldırıyor. Dinlenme ve
+  ölümdeki sahne yeniden yüklemesi de bundan geçiyor.
+- Yeni sahnede `Player._ready` → `GameState.place_player` oyuncuyu hedef
+  portalın önüne koyuyor.
+- **Varış koruması:** oyuncu geldiği portalın içinde doğuyor; o portal,
+  oyuncu bir kez dışarı çıkana kadar onu görmezden geliyor.
+- `requires_chapter`: boss kısmının çıkışı bölüm tamamlanana kadar kapalı.
+- Geçiş hiçbir şey kaydetmiyor. Oturum (öldürülen geçici düşmanlar)
+  kısımlar arasında taşınıyor; düşmanlar yalnızca dinlenince geri geliyor.
+
+Kısmın kökündeki `metadata/camera_limits` kamerayı kısmın içinde tutuyor.
+`SectionClock` kısımdan çıkarken süreyi log'a yazıyor.
+
+Tuzaklar `scripts/traps/` altında. Zamanlı olanlar (`TimedTrap`) aynı döngüyü
+paylaşıyor: bekleme → uyarı → etkin. Hasarı `TrapDamage` veriyor: yalnızca
+oyuncunun hurtbox'ını tarıyor, paketin kaynağı tuzak; bu yüzden kalkan önden
+gelen ateşi ve oku karşılıyor.
+
 ## Buradan sonrası
 
 Çekirdeğin üzerine gelecek şeyler için hazır olan yerler:

@@ -74,6 +74,42 @@ NORMALS = {
 }
 
 
+def rescale_rewards():
+    """Sıradan düşman sayısı kısımlardan (data/world/sections.json) geliyor.
+    Bölgenin gelir hedefi değişmiyor: düşman başına ruh ve altın, yeni
+    sayıyla aynı hedefe ulaşacak kadar. İki türün birbirine oranı korunuyor;
+    altın en az 1. Her bölgenin en ucuz düşmanı öncekinin en değerlisinden
+    değerli kalıyor."""
+    global ZONES
+    path = os.path.join(ROOT, "data", "world", "sections.json")
+    if not os.path.exists(path):
+        return
+    import json
+    sections = json.load(open(path, encoding="utf-8"))["sections"]
+    rows = {r[0]: list(r) for r in ENEMIES}
+    new_zones = []
+    previous_max = {15: 0, 16: 0}
+    for zone in ZONES:
+        order, normals, boss, chest = zone[0], zone[4], zone[5], zone[7]
+        count = sum(len(s["enemies"]) for s in sections if s["zone"] == order)
+        targets = {15: zone[8] - rows[boss][15], 16: zone[9] - rows[boss][16] - chest}
+        for col, total in targets.items():
+            base = [rows[n][col] for n in normals]
+            scale = (total / count) / (sum(base) / len(base))
+            values = [max(1, round(b * scale)) for b in base]
+            values = [max(v, previous_max[col] + 1) for v in values]
+            for n, v in zip(normals, values):
+                rows[n][col] = v
+            previous_max[col] = max(values)
+        new_zones.append(zone[:6] + (count,) + zone[7:])
+    ZONES = new_zones
+    for i, r in enumerate(ENEMIES):
+        ENEMIES[i] = tuple(rows[r[0]])
+
+
+rescale_rewards()
+
+
 def repeat_reward(eid):
     rows = [r for r in ENEMIES if r[0] in NORMALS[eid[:2]]]
     souls = sum(r[15] for r in rows) / len(rows)

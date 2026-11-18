@@ -11,6 +11,12 @@ extends TestKit
 const ARENA := "res://scenes/levels/test_arena.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const SECTIONS_JSON := "res://data/world/sections.json"
+# Kısım süresi tahmininin sabitleri. Oyunda ölçülen sürelerle ayarlanır.
+const COMBO_SECONDS := 1.3
+const DODGE_FACTOR := 2.0
+const APPROACH_SECONDS := 4.0
+const PARKOUR_SECONDS := 6.0
+const BOSS_DODGE_FACTOR := 3.0
 const DUMMY := "res://scenes/enemies/dummy.tscn"
 const ZONES: Array[String] = [
 	"res://data/zones/zone_1.tres",
@@ -50,6 +56,7 @@ func _ready() -> void:
 	_test_loot_rates()
 	await _test_world_ids()
 	_test_map()
+	_test_section_pacing()
 
 	finish()
 
@@ -1058,6 +1065,80 @@ func _test_map() -> void:
 			and camp_portal.target_portal == &"z1_s1_west",
 		"portal=%s" % camp_portal)
 	camp.free()
+
+
+## Kısım süresi tahmini. Hedef: ara kısımlar ortalama 10–15 dakika (9–16
+## kabul), boss kısmı daha kısa (6–12). Tahmin bir ölçüm değil: sabitler
+## oyunda ölçülen sürelerle ([Kısım] satırları, godot.log) ayarlanacak.
+func _test_section_pacing() -> void:
+	section("Kısım süresi")
+	var sections := _sections()
+	var zones: Array[ZoneProfile] = []
+	for path in ZONES:
+		zones.append(load(path) as ZoneProfile)
+	var mid_ok := true
+	var boss_ok := true
+	var proportion_ok := true
+	var variety_ok := true
+	var notes := PackedStringArray()
+	var proportion_notes := PackedStringArray()
+	var variety_notes := PackedStringArray()
+	var kinds := {}
+	for zone in zones:
+		var mids: Array[float] = []
+		for info in sections:
+			if int(info.zone) != zone.order:
+				continue
+			var minutes := _estimate_minutes(info, zone)
+			notes.append("%s %.1f" % [info.id, minutes])
+			if String(info.boss).is_empty():
+				mids.append(minutes)
+				mid_ok = mid_ok and minutes >= 9.0 and minutes <= 16.0
+			else:
+				boss_ok = boss_ok and minutes >= 6.0 and minutes <= 12.0
+			var chunks: Array = info.chunks
+			if info.traps.is_empty() or not (chunks.has("dusman_arenasi") or chunks.has("pusu")):
+				variety_ok = false
+				variety_notes.append(String(info.id))
+			for trap in info.traps:
+				kinds[trap.kind] = true
+		if not mids.is_empty() and mids.max() > mids.min() * 1.6:
+			proportion_ok = false
+			proportion_notes.append("%d. bölge %.1f / %.1f" % [zone.order, mids.max(), mids.min()])
+	_check("1–3. kısımlar 9–16 dakika", mid_ok, ", ".join(notes))
+	_check("boss kısmı 6–12 dakika", boss_ok, ", ".join(notes))
+	_check("her bölgenin ara kısımları orantılı (en uzun, en kısanın 1.6 katını geçmiyor)",
+		proportion_ok, ", ".join(proportion_notes))
+	_check("her kısımda zıplama dışı engel var: tuzak ve düşman arenası ya da pusu",
+		variety_ok, ", ".join(variety_notes))
+	var expected_kinds := ["fire", "arrow", "crusher", "pendulum", "poison_water", "falling",
+		"moving", "spike_pit"]
+	var missing := PackedStringArray()
+	for kind in expected_kinds:
+		if not kinds.has(kind):
+			missing.append(kind)
+	_check("her tuzak türü haritada en az bir kez", missing.is_empty(), ", ".join(missing))
+
+
+func _estimate_minutes(info: Dictionary, zone: ZoneProfile) -> float:
+	var combo := 0.0
+	for path in PLAYER_ATTACKS:
+		combo += (load(path) as AttackData).damage
+	# Beklenen oyuncu, kısım sırasına göre bölgenin girişi ile çıkışı arasında.
+	var t := (int(info.index) - 1) / 3.0
+	var damage := lerpf(zone.entry_damage, zone.exit_damage, t)
+	var pen := lerpf(zone.entry_armor_pen, zone.exit_armor_pen, t)
+	var seconds := float(info.walk_px) / 330.0
+	for data_id in info.enemies:
+		var enemy := load("res://data/enemies/%s.tres" % data_id) as EnemyData
+		seconds += _combos(enemy, combo, damage, pen) * COMBO_SECONDS * DODGE_FACTOR + APPROACH_SECONDS
+	for trap in info.traps:
+		seconds += float(trap.wait)
+	seconds += int(info.parkour) * PARKOUR_SECONDS
+	if not String(info.boss).is_empty():
+		var boss := load("res://data/enemies/%s.tres" % info.boss) as EnemyData
+		seconds += _combos(boss, combo, damage, pen) * COMBO_SECONDS * BOSS_DODGE_FACTOR
+	return seconds / 60.0
 
 
 ## Bir kısmın ana yolu: Floor adlı zeminler, düşen ve hareketli platformlar.

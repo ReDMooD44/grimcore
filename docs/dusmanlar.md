@@ -134,8 +134,9 @@ ortalama ruhunun 3, altınının 5 katı. Kapat-aç-kes döngüsü artık bir ge
 kaynağı değil.
 
 Boss'un ayrıca üç eşyalık bir ganimeti (`drops`) var. Her kesilişte, ilki de
-dahil, oyuncunun henüz sahip olmadığı bir ganimet eşyası rastgele düşüyor
-(`GameState.roll_boss_drop`); hepsi toplanınca düşmüyor.
+dahil, her ganimet eşyası kendi nadirliğinin şansıyla ayrı zar atıyor
+(`GameState.roll_boss_loot`, oranlar `data/loot_table.tres`). Sahip olunan
+eşya da düşebilir. Tekrar kesilişlerde boss'un özel eşyası da zar atıyor.
 
 Düşman `_ready`'sinde kendi kaydına bakıyor; ölmüşse durum makinesini hiç
 başlatmadan siliniyor. Ödülü `DefeatReward` düğümü `GameState.reward_defeat`
@@ -143,10 +144,17 @@ başlatmadan siliniyor. Ödülü `DefeatReward` düğümü `GameState.reward_def
 
 ## Haritadaki yerleşim
 
-Arenada 24 sıradan düşman ve 3 boss var: her bölgede 8 sıradan düşman (iki
-türden dörder), bölge sonunda boss. Bazı düşmanlar platformların üstünde;
-kenar ışını onları orada tutuyor. Yerleşim `tools/gen_map.py` tablosunda,
-`spawn_id`'ler adlarından türetiliyor (`arena/z2_batik_ruh3`).
+Haritada 360 sıradan düşman ve 3 boss var: her bölgenin dört kısmına
+dağılmış, bölgenin iki türü karışık. Düşmanlar parçalarla geliyor (düz yol,
+düşman arenası, pusu, ok yolu, platform kulesi); bazıları platformların
+üstünde, kenar ışını onları orada tutuyor. Yerleşim `tools/gen_sections.py`
+tarafından üretiliyor; `spawn_id`'ler kısım ve parçadan türetiliyor
+(`z2_s3/dusman_arenasi7_4`). Boss'lar eski kimliklerini koruyor
+(`arena/mahzen_bekcisi`), böylece eski kayıtlardaki ilk kesiliş bayrakları
+geçerli kalıyor.
+
+Tuzaklar düşmanlara vurmuyor: tuzak hasar alanı yalnızca oyuncunun hurtbox
+katmanını tarıyor.
 
 ## Bilinen eksikler
 

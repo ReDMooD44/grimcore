@@ -7,20 +7,223 @@
    "scene": "res://scenes/levels/zones/z1_s1.tscn",
    "chunks": [
     "portal_alani",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
     "portal_alani"
    ],
-   "walk_px": 3195,
+   "walk_px": 31970,
    "enemies": [
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_asker"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    }
+   ],
+   "parkour": 32,
    "boss": "",
    "shrines": [],
    "portals": [
@@ -36,7 +239,8 @@
      "target_portal": "z1_s2_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.46
   },
   {
    "id": "1-2",
@@ -45,21 +249,392 @@
    "scene": "res://scenes/levels/zones/z1_s2.tscn",
    "chunks": [
     "portal_alani",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
-    "cukur_atlama",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
     "portal_alani"
    ],
-   "walk_px": 3415,
+   "walk_px": 42780,
    "enemies": [
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    }
+   ],
+   "parkour": 32,
    "boss": "",
    "shrines": [],
    "portals": [
@@ -75,7 +650,8 @@
      "target_portal": "z1_s3_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.28
   },
   {
    "id": "1-3",
@@ -85,18 +661,224 @@
    "chunks": [
     "portal_alani",
     "tapinak_alani",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
+    "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
+    "duz_yol",
     "portal_alani"
    ],
-   "walk_px": 3055,
+   "walk_px": 33230,
    "enemies": [
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    }
+   ],
+   "parkour": 35,
    "boss": "",
    "shrines": [
     "mahzen_derinlik"
@@ -114,7 +896,8 @@
      "target_portal": "z1_s4_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.31
   },
   {
    "id": "1-4",
@@ -123,17 +906,137 @@
    "scene": "res://scenes/levels/zones/z1_s4.tscn",
    "chunks": [
     "portal_alani",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 2440,
+   "walk_px": 21740,
    "enemies": [
     "z1_kemik_asker",
-    "z1_magara_sicani"
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker"
    ],
-   "traps": [],
-   "parkour": 0,
+   "traps": [
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "pendulum",
+     "wait": 1.1
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 2.0
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    }
+   ],
+   "parkour": 20,
    "boss": "z1_mahzen_bekcisi",
    "shrines": [],
    "portals": [
@@ -149,7 +1052,8 @@
      "target_portal": "z2_s1_west",
      "requires_chapter": 1
     }
-   ]
+   ],
+   "estimate_minutes": 7.13
   },
   {
    "id": "2-1",
@@ -159,18 +1063,169 @@
    "chunks": [
     "portal_alani",
     "tapinak_alani",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
+    "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 3055,
+   "walk_px": 25510,
    "enemies": [
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    }
+   ],
+   "parkour": 24,
    "boss": "",
    "shrines": [
     "batik_kale"
@@ -188,7 +1243,8 @@
      "target_portal": "z2_s2_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.28
   },
   {
    "id": "2-2",
@@ -197,20 +1253,325 @@
    "scene": "res://scenes/levels/zones/z2_s2.tscn",
    "chunks": [
     "portal_alani",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
-    "cukur_atlama",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
     "portal_alani"
    ],
-   "walk_px": 3195,
+   "walk_px": 36160,
    "enemies": [
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_pasli_sovalye"
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    }
+   ],
+   "parkour": 27,
    "boss": "",
    "shrines": [],
    "portals": [
@@ -226,7 +1587,8 @@
      "target_portal": "z2_s3_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.72
   },
   {
    "id": "2-3",
@@ -236,18 +1598,217 @@
    "chunks": [
     "portal_alani",
     "tapinak_alani",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
+    "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 3070,
+   "walk_px": 31570,
    "enemies": [
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_pasli_sovalye"
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    }
+   ],
+   "parkour": 33,
    "boss": "",
    "shrines": [
     "batik_derinlik"
@@ -265,7 +1826,8 @@
      "target_portal": "z2_s4_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.33
   },
   {
    "id": "2-4",
@@ -274,17 +1836,127 @@
    "scene": "res://scenes/levels/zones/z2_s4.tscn",
    "chunks": [
     "portal_alani",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "basamaklar",
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 2440,
+   "walk_px": 19125,
    "enemies": [
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh"
    ],
-   "traps": [],
-   "parkour": 0,
+   "traps": [
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.99
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.8
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.35
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    }
+   ],
+   "parkour": 17,
    "boss": "z2_bogulmus_kral",
    "shrines": [],
    "portals": [
@@ -300,7 +1972,8 @@
      "target_portal": "z3_s1_west",
      "requires_chapter": 2
     }
-   ]
+   ],
+   "estimate_minutes": 7.64
   },
   {
    "id": "3-1",
@@ -310,18 +1983,158 @@
    "chunks": [
     "portal_alani",
     "tapinak_alani",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 3055,
+   "walk_px": 23425,
    "enemies": [
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi"
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.6
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    }
+   ],
+   "parkour": 22,
    "boss": "",
    "shrines": [
     "kul_tapinagi"
@@ -339,7 +2152,8 @@
      "target_portal": "z3_s2_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.37
   },
   {
    "id": "3-2",
@@ -348,21 +2162,273 @@
    "scene": "res://scenes/levels/zones/z3_s2.tscn",
    "chunks": [
     "portal_alani",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
-    "cukur_atlama",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "hareketli_gecit",
     "duz_yol",
+    "ates_koridoru",
+    "bicak_salonu",
+    "ezici_tunel",
+    "platform_kulesi",
+    "ates_koridoru",
+    "dusen_platformlar",
+    "ok_yolu",
+    "bicak_salonu",
+    "pusu",
     "portal_alani"
    ],
-   "walk_px": 3415,
+   "walk_px": 30160,
    "enemies": [
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 1.6
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "moving",
+     "wait": 1.6
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    }
+   ],
+   "parkour": 24,
    "boss": "",
    "shrines": [],
    "portals": [
@@ -378,7 +2444,8 @@
      "target_portal": "z3_s3_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 10.25
   },
   {
    "id": "3-3",
@@ -388,18 +2455,185 @@
    "chunks": [
     "portal_alani",
     "tapinak_alani",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
     "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "bicak_salonu",
+    "zehir_havuzu",
+    "hareketli_gecit",
+    "ezici_tunel",
+    "dikenli_ucurum",
+    "platform_kulesi",
+    "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "basamaklar",
     "portal_alani"
    ],
-   "walk_px": 3055,
+   "walk_px": 27330,
    "enemies": [
+    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi"
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini"
    ],
-   "traps": [],
-   "parkour": 2,
+   "traps": [
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.6
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "pendulum",
+     "wait": 0.88
+    },
+    {
+     "kind": "poison_water",
+     "wait": 2.0
+    },
+    {
+     "kind": "moving",
+     "wait": 1.6
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.2
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    }
+   ],
+   "parkour": 28,
    "boss": "",
    "shrines": [
     "kul_derinlik"
@@ -417,7 +2651,8 @@
      "target_portal": "z3_s4_west",
      "requires_chapter": 0
     }
-   ]
+   ],
+   "estimate_minutes": 11.53
   },
   {
    "id": "3-4",
@@ -426,17 +2661,88 @@
    "scene": "res://scenes/levels/zones/z3_s4.tscn",
    "chunks": [
     "portal_alani",
+    "dikenli_ucurum",
+    "platform_kulesi",
     "duz_yol",
+    "ates_koridoru",
+    "cukur_atlama",
+    "dusman_arenasi",
+    "ok_yolu",
+    "basamaklar",
+    "dusen_platformlar",
+    "pusu",
+    "basamaklar",
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 2440,
+   "walk_px": 14205,
    "enemies": [
+    "z3_alev_cini",
     "z3_kul_muhafizi",
-    "z3_alev_cini"
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi"
    ],
-   "traps": [],
-   "parkour": 0,
+   "traps": [
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "arrow",
+     "wait": 0.6
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
+     "kind": "falling",
+     "wait": 0.5
+    }
+   ],
+   "parkour": 13,
    "boss": "z3_kul_lordu",
    "shrines": [],
    "portals": [
@@ -452,7 +2758,8 @@
      "target_portal": "camp_east",
      "requires_chapter": 3
     }
-   ]
+   ],
+   "estimate_minutes": 7.68
   }
  ]
 }

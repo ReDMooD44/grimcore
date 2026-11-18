@@ -28,10 +28,15 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   düşman dinlenince geri gelir; boss ölünce bölümü bitirir, dinlenince
   dönmez, oyun yeniden açılınca döner. **İlk kesiliş** büyük ödül ve bir
   eşya veriyor, sonrakiler küçük bir tekrar ödülü. Her kesilişte boss'un
-  **ganimetinden** henüz sahip olunmayan bir eşya da düşüyor. Vurulan oyuncu savrulur ve
+  **ganimetindeki** her eşya nadirliğinin şansıyla düşüyor (sıradan %40,
+  nadir %30, özel %20, epik %8, efsanevi %2). Vurulan oyuncu savrulur ve
   kısa süre dokunulmaz olur.
-- **Büyük harita**: kampın sağında üç bölge, 4 tapınak, çukurlar,
-  platformlar, 6 sandık, 24 sıradan düşman ve 3 boss.
+- **Bölgeler kısımlara bölünmüş**: üç bölge, her biri dört kısım; kısımlar
+  ayrı sahneler, aralarında **portal** ve kararan ekran. Ara kısımlar
+  ~10, boss kısmı ~7 dakika (tahmin). 6 tapınak, 360 sıradan düşman.
+- **Tuzaklar**: duvardan ateş püskürten heykeller, kısmı boydan boya geçen
+  oklar, zehirli su, dikenli uçurumlar, düşen ve hareketli platformlar,
+  sallanan bıçaklar, ezen tavanlar. Hepsinin önceden bir uyarısı var.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -51,7 +56,7 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | üç test paketini ekransız çalıştırır |
+| `test.cmd` | dört test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
 `scenes/levels/test_arena.tscn`.
@@ -72,22 +77,36 @@ kuşan-çıkar, `S` sat (yalnızca tapınakta, alış fiyatının yarısına), `
 kapat. Tapınağın alanındayken `←` `→` ile **Dükkân** (satın al) ve **Tapınak**
 (stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor.
 
-Harita soldan sağa:
+Dünya:
 - **Kamp:** başlangıç tapınağı ve dükkânı, iki kukla (sağdaki zırhsız,
   soldaki platformdaki zırhlı; ölmüyorlar ama canları bitince ruh ve altın
-  veriyorlar, yanma ve zehir onlarda da işliyor), iki sandık, diken.
-- **1. Unutulmuş Mahzen:** Kemik Asker ve Mağara Sıçanı (zehirli), ortada
-  yalnızca dinlenilen bir tapınak, sonda **Mahzen Bekçisi**.
-- **2. Batık Kale:** girişte tapınak ve dükkân, Paslı Şövalye ve Batık Ruh,
-  yüksekte efsanevi Fırtına Yayı'nın sandığı, sonda **Boğulmuş Kral**.
-- **3. Kül Tapınağı:** girişte tapınak ve dükkân, Kül Muhafızı ve Alev Cini
-  (yakıcı), yüksekte efsanevi Ejder Dişi'nin sandığı, sonda **Kül Lordu**.
+  veriyorlar, yanma ve zehir onlarda da işliyor), iki sandık, diken. Sağ
+  uçtaki **portal** 1. bölgeye açılıyor.
+- **1. Unutulmuş Mahzen** (1-1 … 1-4): Kemik Asker ve Mağara Sıçanı
+  (zehirli), 1-3'te yalnızca dinlenilen bir tapınak, 1-4'ün sonunda
+  **Mahzen Bekçisi**.
+- **2. Batık Kale** (2-1 … 2-4): 2-1'de tapınak ve dükkân, 2-3'te tapınak,
+  Paslı Şövalye ve Batık Ruh, 2-2'de yüksekte efsanevi Fırtına Yayı'nın
+  sandığı, sonda **Boğulmuş Kral**.
+- **3. Kül Tapınağı** (3-1 … 3-4): 3-1'de tapınak ve dükkân, 3-3'te tapınak,
+  Kül Muhafızı ve Alev Cini (yakıcı), 3-3'te yüksekte efsanevi Ejder
+  Dişi'nin sandığı, sonda **Kül Lordu**.
+
+Kısmın iki ucunda portal var: içine yürüyünce ekran kararıyor ve sonraki
+(ya da önceki) kısım açılıyor. Portaldan geçmek kaydetmiyor; ölünce son
+dinlendiğin tapınağa dönersin. Boss kısmının çıkış portalı boss kesilene
+kadar kapalı. 2. kısımlar tuzak ağırlıklı.
 
 Boss'lar savrulmaz; turuncu pençe çıkınca kaç (ya da kalkanı kaldır), vuruştan
 sonra vur. Bölüm sonu boss'u ölünce bölüm tamamlanır; dinlenince dönmez,
 oyunu yeniden açınca döner.
 
-Çukura düşersen canının %10'unu kaybedip son sağlam zemine dönersin.
+Çukura düşersen canının %10'unu kaybedip son sağlam zemine dönersin. Zehirli
+suda yavaşlarsın ve zehirlenirsin; çift zıplamayla çıkılıyor.
+
+Her kısımdan çıkarken `godot.log`'a bir satır yazılıyor:
+`[Kısım] 1-2: 11:42, ölüm 1, öldürülen 17`. Kısım süreleri buna göre
+ayarlanacak.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 
@@ -100,7 +119,7 @@ açılınca doluyorlar.
 | Dosya | Ne zaman yazılır | İçinde |
 |---|---|---|
 | `ledger.json` | değiştiği an | ruh, altın, stat seviyeleri, envanter, kuşanılanlar, açılan sandıklar, boss'ların ilk kesilişi, bölüm |
-| `checkpoint.json` | tapınakta dinlenince | son tapınak |
+| `checkpoint.json` | tapınakta dinlenince | son tapınak ve sahnesi (eski kayıtlarda tapınak, `data/world/shrine_index.tres` ile doğru kısma yönleniyor) |
 
 Sıfırdan başlamak için o klasörü sil. Testler gerçek kayda dokunmuyor,
 kendi `test_saves\` klasörlerini kullanıyorlar.
@@ -111,9 +130,12 @@ kendi `test_saves\` klasörlerini kullanıyorlar.
 test.cmd
 ```
 
-Üç paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) her paket
-için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
-koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
+Dört paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
+projeyi içe aktarıyor (yeni `class_name`'ler derlensin), her paket için bir
+zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart koşuyor:
+derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
+anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
+`powershell -File test.ps1 -Only world_test`.
 
 - **`tests/smoke_test.tscn`** (59 kontrol): hareket, kombo, isabet, savrulma, vururken öne atılmamak,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
@@ -128,13 +150,17 @@ koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
   gelmemesi, boss'un dinlenince dönmeyip açılışta dönmesi, ölümünün iksir
   doldurmaması, uçurum kenarında
   durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**; **boss'un ilk
-  ve tekrar ödülü, ganimeti** (her kesilişte sahip olunmayan bir eşya, hepsi
-  alınınca düşmüyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
+  ve tekrar ödülü, ganimeti** (ilk kesilişte özel eşya garanti, tekrarda
+  nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (153 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (167 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
-  eşyanın elde edilebilmesi), **harita** (çukurlar ve basamaklar geçilebilir),
+  eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
+  ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
+  portal hedefleri gerçek, boss çıkışı bölüm istiyor, tapınak dizini, eski
+  sandık ve boss kimlikleri), **kısım süresi** (ara kısımlar 9–16, boss
+  kısmı 6–12 dakika, orantılı, her kısımda tuzak ve düşman arenası),
   yan elde kalkan ya da menzilli, zırh yuvası, eski kaydın yüklenmesi, ilk
   açılışta Demir Kılıç, **envanter menüsü** (kuşanma,
   silahın çıkarılmaması, satış kuralları, tapınak sekmeleri), **iksirler ve
@@ -148,6 +174,15 @@ koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
+- **`tests/world_test.tscn`** (25 kontrol): **portal** (içine yürüyünce
+  yolculuk, varış portalının geri fırlatmaması, geçişte kilit ve
+  dokunulmazlık, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
+  kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
+  saati satırı; **tuzaklar** (ateş uyarıdan sonra yakıyor, ok 1200 pikseli
+  geçip vuruyor, kalkan oku karşılıyor, ezen tavan savuruyor, bıçak ortada
+  vuruyor, tuzak hasarı bölgeyle artıyor); **ortam** (zehirli su yavaşlatıp
+  zehirliyor, Panzehir Muskası süzüyor, düşen platform düşüp geri geliyor
+  ama oyuncunun içine doğmuyor, hareketli platform taşıyor).
 
 Hata varsa çıkış kodu 1 olur, yani CI'ya olduğu gibi takılabilir.
 `rpg_test`'in çıktısındaki birkaç WARNING/ERROR satırı kasıtlı: test, kayıt
@@ -166,7 +201,10 @@ Kodu açmadan değiştirebileceğin şeyler:
 | Eşyalar ve fiyatları | `data/items/*.tres`; yeni eşyayı `item_catalog.tres`'e de ekle |
 | Düşmanın canı, zırhı, saldırısı, uyarı süresi, hızı, ödülü | `data/enemies/*.tres` |
 | Bölgelerin denge varsayımları | `data/zones/zone_*.tres` |
-| Sandık içeriği, dükkân stoku | arenada `Chest` ve `Shrine` düğümleri, Inspector |
+| Sandık içeriği, dükkân stoku | `tools/gen_sections.py` (`CHESTS`, `SHOPS`), kamp için `tools/gen_map.py` |
+| Kısımların içeriği ve uzunluğu | `tools/gen_sections.py` (parçalar, havuzlar, `TARGET_MID` / `TARGET_BOSS`) |
+| Tuzakların süresi ve hasarı | `scripts/traps/*.gd` varsayılanları; bölge hasarı `data/zones/zone_*.tres` → `trap_damage` |
+| Ganimet düşme oranları | `data/loot_table.tres` |
 
 ## Yapı
 
@@ -183,13 +221,16 @@ scripts/
   state_machine/      State, StateMachine, InputQueue (oyuncuya özel bir şey yok)
   player/             gövde ve durumlar (Hurt, Shoot, Drink dahil)
   enemies/            Enemy ve durumları, kukla
-  world/              tapınak, sandık
+  world/              tapınak, sandık, portal, tapınak dizini
+  traps/              ateş heykeli, ok, ezen tavan, sallanan bıçak, zehirli su,
+                      düşen ve hareketli platform (TimedTrap, TrapDamage)
   ui/                 HUD, envanter menüsü
-  levels/
+  levels/             ölüm alanı, kısım saati
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
-scenes/               player, enemies, world, levels
-tests/                üç test paketi ve ortak TestKit
+scenes/               player, enemies, world, traps, levels (kamp), levels/zones (kısımlar)
+tests/                dört test paketi ve ortak TestKit
+tools/                veri ve sahne üreticileri
 ```
 
 Neden böyle:
@@ -200,12 +241,15 @@ Neden böyle:
 
 ## Durum
 
-Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
-261 kontrolü geçiyor.
+Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
+300 kontrolü geçiyor.
 
-Henüz olmayanlar: **oda geçişleri** (üç bölge tek, uzun bir sahnede),
-boss'a özel saldırı desenleri, menzilli düşmanlar, kalkan için ayrı bir
-animasyon (şimdilik kolda bir dikdörtgen).
+Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
+ölçülen `[Kısım]` satırlarıyla ayarlanacak.
+
+Henüz olmayanlar: 7 saatlik içerik (yeni bölgeler, düşman türleri ve
+boss'lar, grafiklerden sonra), boss'a özel saldırı desenleri, menzilli
+düşmanlar, kalkan için ayrı bir animasyon (şimdilik kolda bir dikdörtgen).
 Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
 [docs/dusmanlar.md](docs/dusmanlar.md) sonunda.
 
@@ -213,6 +257,16 @@ Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
 
 Eşyalar, düşmanlar ve harita tablo halinde `tools/` altındaki Python
 betiklerinde: `python tools/gen_items.py .` gibi, proje kökünü vererek
-çalıştırılıyor ve `.tres` / `.tscn` dosyalarını baştan yazıyor. Üretilen
+çalıştırılıyor ve `.tres` / `.tscn` dosyalarını baştan yazıyor.
+
+| Betik | Yazdığı |
+|---|---|
+| `gen_items.py` | eşyalar ve katalog |
+| `gen_map.py` | kamp |
+| `gen_sections.py` | 12 kısım, tapınak dizini, `data/world/sections.json` |
+| `gen_enemies.py` | düşmanlar ve bölgeler; düşman sayısını `sections.json`'dan okuyup düşman başına ödülü gelir hedefine göre ölçekliyor |
+
+Sıra önemli: önce `gen_sections.py`, sonra `gen_enemies.py`. Ortak `.tscn`
+yazıcısı `tools/scene_kit.py`. Üretilen
 dosyaları editörde elle düzenlemek de serbest; ama betiği yeniden
 çalıştırmak elle yapılanı ezer.

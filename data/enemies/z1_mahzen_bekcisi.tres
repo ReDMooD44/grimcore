@@ -39,5 +39,5 @@ souls = 400
 gold = 250
 first_kill_item = &"bekcinin_kalkani"
 drops = Array[StringName]([&"zincir_zirh", &"ates_tasi_kolye", &"demir_kalkan"])
-repeat_souls = 38
-repeat_gold = 25
+repeat_souls = 10
+repeat_gold = 5
