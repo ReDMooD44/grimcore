@@ -53,7 +53,7 @@ haberleşiyorlar.
 
 ---
 
-### Görev 1: UiEvents ve kısım saatinin sinyalleri
+### Task 1: UiEvents ve kısım saatinin sinyalleri
 
 **Dosyalar:**
 - Oluştur: `scripts/ui/ui_events.gd`
@@ -118,7 +118,7 @@ func _test_ui_events() -> void:
 
 ---
 
-### Görev 2: MenuPanel tabanı ve pause ile birlikte çalışma
+### Task 2: MenuPanel tabanı ve pause ile birlikte çalışma
 
 **Dosyalar:**
 - Oluştur: `scripts/ui/menu_panel.gd` (`class_name MenuPanel extends CanvasLayer`)
@@ -204,7 +204,7 @@ func _test_menu_panel() -> void:
 
 ---
 
-### Görev 3: Dükkânda bulunma ve alınca boş yuvaya kuşanma
+### Task 3: Dükkânda bulunma ve alınca boş yuvaya kuşanma
 
 **Dosyalar:**
 - Değiştir: `scripts/core/game_state.gd` (`enter_shop`, `exit_shop`,
@@ -291,7 +291,7 @@ func _test_menu_panel() -> void:
 
 ---
 
-### Görev 4: HUD sahnesi (TextureProgressBar, Tween, sinyaller)
+### Task 4: HUD sahnesi (TextureProgressBar, Tween, sinyaller)
 
 **Dosyalar:**
 - Oluştur: `scenes/ui/hud.tscn`
@@ -381,7 +381,7 @@ func _test_menu_panel() -> void:
 
 ---
 
-### Görev 5: Tapınak menüsü
+### Task 5: Tapınak menüsü
 
 **Dosyalar:**
 - Oluştur: `scenes/ui/upgrade_row.tscn` + `scripts/ui/upgrade_row.gd`
@@ -486,7 +486,7 @@ func _test_shrine_menu() -> void:
 
 ---
 
-### Görev 6: Tüccar tezgâhı ve Dükkân menüsü
+### Task 6: Tüccar tezgâhı ve Dükkân menüsü
 
 **Dosyalar:**
 - Oluştur: `scenes/world/shop_counter.tscn` + `scripts/world/shop_counter.gd`
@@ -598,7 +598,7 @@ func _test_shop_menu() -> void:
 
 ---
 
-### Görev 7: Envanter yalnızca kuşanma için
+### Task 7: Envanter yalnızca kuşanma için
 
 **Dosyalar:**
 - Değiştir: `scripts/ui/inventory_menu.gd`
@@ -642,7 +642,7 @@ func _test_shop_menu() -> void:
 
 ---
 
-### Görev 8: Sahnelere yerleştirme, görüntü, belgeler, APK
+### Task 8: Sahnelere yerleştirme, görüntü, belgeler, APK
 
 **Dosyalar:**
 - Değiştir: `tools/scene_kit.py`
