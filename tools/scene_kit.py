@@ -38,7 +38,9 @@ def value(v):
     if isinstance(v, (int, float)):
         return repr(float(v)) if isinstance(v, float) else str(v)
     if isinstance(v, str):
-        if v.startswith(("&\"", "Vector2(", "Color(", "ExtResource(", "Array[", "SubResource(", "Rect2i(")):
+        # Godot yazımı olan değerler olduğu gibi; gerisi tırnaklı metin.
+        if v.startswith(("&\"", "Vector2(", "Color(", "ExtResource(", "Array[", "SubResource(",
+                         "Rect2i(", "PackedVector2Array(")):
             return v
         return '"%s"' % v
     if isinstance(v, tuple) and len(v) == 2:

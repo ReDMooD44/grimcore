@@ -73,7 +73,7 @@ position = Vector2(0, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 260, 0, 260, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 260, 0, 260, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor"]
 position = Vector2(130.0, 200.0)
@@ -84,7 +84,7 @@ position = Vector2(-20, -900)
 
 [node name="Visual" type="Polygon2D" parent="World/WallWest"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 40, 0, 40, 1300, 0, 1300)"
+polygon = PackedVector2Array(0, 0, 40, 0, 40, 1300, 0, 1300)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallWest"]
 position = Vector2(20.0, 650.0)
@@ -112,7 +112,7 @@ position = Vector2(260, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor2"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor2"]
 position = Vector2(540.0, 200.0)
@@ -121,7 +121,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche" type="Polygon2D" parent="World"]
 position = Vector2(386, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(420, -20)
@@ -133,7 +133,7 @@ period = 2.4
 [node name="Niche2" type="Polygon2D" parent="World"]
 position = Vector2(646, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire2" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(680, -20)
@@ -145,7 +145,7 @@ period = 2.4
 [node name="Niche3" type="Polygon2D" parent="World"]
 position = Vector2(906, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire3" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(940, -20)
@@ -159,7 +159,7 @@ position = Vector2(1340, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor3"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor3"]
 position = Vector2(540.0, 200.0)
@@ -188,7 +188,7 @@ position = Vector2(2420, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor4"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor4"]
 position = Vector2(510.0, 200.0)
@@ -199,7 +199,7 @@ position = Vector2(2420, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling"]
 position = Vector2(510.0, 20.0)
@@ -231,7 +231,7 @@ position = Vector2(3440, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor5"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor5"]
 position = Vector2(380.0, 200.0)
@@ -242,7 +242,7 @@ position = Vector2(3640, -100)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform"]
 position = Vector2(0, 12)
@@ -253,7 +253,7 @@ position = Vector2(3860, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform2"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform2"]
 position = Vector2(0, 12)
@@ -264,7 +264,7 @@ position = Vector2(4060, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform3"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform3"]
 position = Vector2(0, 12)
@@ -280,7 +280,7 @@ position = Vector2(4200, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor6"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor6"]
 position = Vector2(540.0, 200.0)
@@ -289,7 +289,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche4" type="Polygon2D" parent="World"]
 position = Vector2(4326, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire4" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(4360, -20)
@@ -301,7 +301,7 @@ period = 2.4
 [node name="Niche5" type="Polygon2D" parent="World"]
 position = Vector2(4586, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire5" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(4620, -20)
@@ -313,7 +313,7 @@ period = 2.4
 [node name="Niche6" type="Polygon2D" parent="World"]
 position = Vector2(4846, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire6" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(4880, -20)
@@ -327,7 +327,7 @@ position = Vector2(5280, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor7"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor7"]
 position = Vector2(120.0, 200.0)
@@ -350,7 +350,7 @@ position = Vector2(6440, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor8"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor8"]
 position = Vector2(120.0, 200.0)
@@ -361,7 +361,7 @@ position = Vector2(6680, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor9"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor9"]
 position = Vector2(750.0, 200.0)
@@ -397,7 +397,7 @@ position = Vector2(8180, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor10"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor10"]
 position = Vector2(540.0, 200.0)
@@ -426,7 +426,7 @@ position = Vector2(9260, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor11"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor11"]
 position = Vector2(500.0, 200.0)
@@ -437,7 +437,7 @@ position = Vector2(9560, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform4"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform4"]
 position = Vector2(0, 12)
@@ -448,7 +448,7 @@ position = Vector2(9880, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform5"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform5"]
 position = Vector2(0, 12)
@@ -479,7 +479,7 @@ position = Vector2(10260, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor12"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor12"]
 position = Vector2(510.0, 200.0)
@@ -490,7 +490,7 @@ position = Vector2(10260, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling2"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling2"]
 position = Vector2(510.0, 20.0)
@@ -522,7 +522,7 @@ position = Vector2(11280, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor13"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor13"]
 position = Vector2(120.0, 200.0)
@@ -533,7 +533,7 @@ position = Vector2(11520, 70)
 
 [node name="Visual" type="Polygon2D" parent="World/PoolBed"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)"
+polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PoolBed"]
 position = Vector2(270.0, 165.0)
@@ -549,7 +549,7 @@ position = Vector2(11690, 20)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor14"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor14"]
 position = Vector2(100.0, 200.0)
@@ -560,7 +560,7 @@ position = Vector2(12060, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor15"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor15"]
 position = Vector2(120.0, 200.0)
@@ -571,7 +571,7 @@ position = Vector2(12300, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor16"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor16"]
 position = Vector2(120.0, 200.0)
@@ -585,7 +585,7 @@ position = Vector2(12710, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor17"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor17"]
 position = Vector2(120.0, 200.0)
@@ -599,7 +599,7 @@ position = Vector2(13130, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor18"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor18"]
 position = Vector2(120.0, 200.0)
@@ -610,7 +610,7 @@ position = Vector2(13370, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor19"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor19"]
 position = Vector2(120.0, 200.0)
@@ -626,7 +626,7 @@ position = Vector2(14090, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor20"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor20"]
 position = Vector2(120.0, 200.0)
@@ -637,7 +637,7 @@ position = Vector2(14330, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor21"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor21"]
 position = Vector2(520.0, 200.0)
@@ -663,7 +663,7 @@ position = Vector2(15370, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor22"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor22"]
 position = Vector2(540.0, 200.0)
@@ -672,7 +672,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche7" type="Polygon2D" parent="World"]
 position = Vector2(15496, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire7" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(15530, -20)
@@ -684,7 +684,7 @@ period = 2.4
 [node name="Niche8" type="Polygon2D" parent="World"]
 position = Vector2(15756, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire8" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(15790, -20)
@@ -696,7 +696,7 @@ period = 2.4
 [node name="Niche9" type="Polygon2D" parent="World"]
 position = Vector2(16016, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire9" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(16050, -20)
@@ -710,7 +710,7 @@ position = Vector2(16450, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor23"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor23"]
 position = Vector2(540.0, 200.0)
@@ -739,7 +739,7 @@ position = Vector2(17530, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor24"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor24"]
 position = Vector2(510.0, 200.0)
@@ -750,7 +750,7 @@ position = Vector2(17530, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling3"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling3"]
 position = Vector2(510.0, 20.0)
@@ -782,7 +782,7 @@ position = Vector2(18550, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor25"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor25"]
 position = Vector2(380.0, 200.0)
@@ -793,7 +793,7 @@ position = Vector2(18750, -100)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform6"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform6"]
 position = Vector2(0, 12)
@@ -804,7 +804,7 @@ position = Vector2(18970, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform7"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform7"]
 position = Vector2(0, 12)
@@ -815,7 +815,7 @@ position = Vector2(19170, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform8"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform8"]
 position = Vector2(0, 12)
@@ -831,7 +831,7 @@ position = Vector2(19310, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor26"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor26"]
 position = Vector2(540.0, 200.0)
@@ -840,7 +840,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche10" type="Polygon2D" parent="World"]
 position = Vector2(19436, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire10" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(19470, -20)
@@ -852,7 +852,7 @@ period = 2.4
 [node name="Niche11" type="Polygon2D" parent="World"]
 position = Vector2(19696, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire11" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(19730, -20)
@@ -864,7 +864,7 @@ period = 2.4
 [node name="Niche12" type="Polygon2D" parent="World"]
 position = Vector2(19956, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire12" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(19990, -20)
@@ -878,7 +878,7 @@ position = Vector2(20390, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor27"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor27"]
 position = Vector2(120.0, 200.0)
@@ -901,7 +901,7 @@ position = Vector2(21550, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor28"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor28"]
 position = Vector2(120.0, 200.0)
@@ -912,7 +912,7 @@ position = Vector2(21790, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor29"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor29"]
 position = Vector2(750.0, 200.0)
@@ -948,7 +948,7 @@ position = Vector2(23290, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor30"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor30"]
 position = Vector2(540.0, 200.0)
@@ -977,7 +977,7 @@ position = Vector2(24370, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor31"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor31"]
 position = Vector2(500.0, 200.0)
@@ -988,7 +988,7 @@ position = Vector2(24670, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform9"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform9"]
 position = Vector2(0, 12)
@@ -999,7 +999,7 @@ position = Vector2(24990, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform10"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform10"]
 position = Vector2(0, 12)
@@ -1030,7 +1030,7 @@ position = Vector2(25370, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor32"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor32"]
 position = Vector2(510.0, 200.0)
@@ -1041,7 +1041,7 @@ position = Vector2(25370, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling4"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling4"]
 position = Vector2(510.0, 20.0)
@@ -1073,7 +1073,7 @@ position = Vector2(26390, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor33"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor33"]
 position = Vector2(120.0, 200.0)
@@ -1084,7 +1084,7 @@ position = Vector2(26630, 70)
 
 [node name="Visual" type="Polygon2D" parent="World/PoolBed2"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)"
+polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PoolBed2"]
 position = Vector2(270.0, 165.0)
@@ -1100,7 +1100,7 @@ position = Vector2(26800, 20)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor34"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor34"]
 position = Vector2(100.0, 200.0)
@@ -1111,7 +1111,7 @@ position = Vector2(27170, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor35"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor35"]
 position = Vector2(120.0, 200.0)
@@ -1122,7 +1122,7 @@ position = Vector2(27410, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor36"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor36"]
 position = Vector2(120.0, 200.0)
@@ -1136,7 +1136,7 @@ position = Vector2(27820, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor37"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor37"]
 position = Vector2(120.0, 200.0)
@@ -1150,7 +1150,7 @@ position = Vector2(28240, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor38"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor38"]
 position = Vector2(120.0, 200.0)
@@ -1161,7 +1161,7 @@ position = Vector2(28480, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor39"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor39"]
 position = Vector2(120.0, 200.0)
@@ -1177,7 +1177,7 @@ position = Vector2(29200, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor40"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor40"]
 position = Vector2(120.0, 200.0)
@@ -1188,7 +1188,7 @@ position = Vector2(29440, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor41"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1040, 0, 1040, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor41"]
 position = Vector2(520.0, 200.0)
@@ -1214,7 +1214,7 @@ position = Vector2(30480, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor42"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor42"]
 position = Vector2(540.0, 200.0)
@@ -1223,7 +1223,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche13" type="Polygon2D" parent="World"]
 position = Vector2(30606, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire13" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(30640, -20)
@@ -1235,7 +1235,7 @@ period = 2.4
 [node name="Niche14" type="Polygon2D" parent="World"]
 position = Vector2(30866, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire14" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(30900, -20)
@@ -1247,7 +1247,7 @@ period = 2.4
 [node name="Niche15" type="Polygon2D" parent="World"]
 position = Vector2(31126, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire15" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(31160, -20)
@@ -1261,7 +1261,7 @@ position = Vector2(31560, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor43"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor43"]
 position = Vector2(540.0, 200.0)
@@ -1290,7 +1290,7 @@ position = Vector2(32640, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor44"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor44"]
 position = Vector2(510.0, 200.0)
@@ -1301,7 +1301,7 @@ position = Vector2(32640, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling5"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling5"]
 position = Vector2(510.0, 20.0)
@@ -1333,7 +1333,7 @@ position = Vector2(33660, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor45"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 760, 0, 760, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor45"]
 position = Vector2(380.0, 200.0)
@@ -1344,7 +1344,7 @@ position = Vector2(33860, -100)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform11"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform11"]
 position = Vector2(0, 12)
@@ -1355,7 +1355,7 @@ position = Vector2(34080, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform12"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform12"]
 position = Vector2(0, 12)
@@ -1366,7 +1366,7 @@ position = Vector2(34280, -300)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform13"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)"
+polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform13"]
 position = Vector2(0, 12)
@@ -1382,7 +1382,7 @@ position = Vector2(34420, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor46"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor46"]
 position = Vector2(540.0, 200.0)
@@ -1391,7 +1391,7 @@ shape = SubResource("RectangleShape2D_3")
 [node name="Niche16" type="Polygon2D" parent="World"]
 position = Vector2(34546, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire16" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(34580, -20)
@@ -1403,7 +1403,7 @@ period = 2.4
 [node name="Niche17" type="Polygon2D" parent="World"]
 position = Vector2(34806, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire17" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(34840, -20)
@@ -1415,7 +1415,7 @@ period = 2.4
 [node name="Niche18" type="Polygon2D" parent="World"]
 position = Vector2(35066, -70)
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)"
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 70, 0, 70)
 
 [node name="Fire18" parent="World" instance=ExtResource("2_fire_statue")]
 position = Vector2(35100, -20)
@@ -1429,7 +1429,7 @@ position = Vector2(35500, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor47"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor47"]
 position = Vector2(120.0, 200.0)
@@ -1452,7 +1452,7 @@ position = Vector2(36660, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor48"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor48"]
 position = Vector2(120.0, 200.0)
@@ -1463,7 +1463,7 @@ position = Vector2(36900, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor49"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor49"]
 position = Vector2(750.0, 200.0)
@@ -1499,7 +1499,7 @@ position = Vector2(38400, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor50"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1080, 0, 1080, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor50"]
 position = Vector2(540.0, 200.0)
@@ -1528,7 +1528,7 @@ position = Vector2(39480, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor51"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1000, 0, 1000, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor51"]
 position = Vector2(500.0, 200.0)
@@ -1539,7 +1539,7 @@ position = Vector2(39780, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform14"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform14"]
 position = Vector2(0, 12)
@@ -1550,7 +1550,7 @@ position = Vector2(40100, -110)
 
 [node name="Visual" type="Polygon2D" parent="World/Platform15"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)"
+polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform15"]
 position = Vector2(0, 12)
@@ -1581,7 +1581,7 @@ position = Vector2(40480, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor52"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor52"]
 position = Vector2(510.0, 200.0)
@@ -1592,7 +1592,7 @@ position = Vector2(40480, -200)
 
 [node name="Visual" type="Polygon2D" parent="World/Ceiling6"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)"
+polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling6"]
 position = Vector2(510.0, 20.0)
@@ -1624,7 +1624,7 @@ position = Vector2(41500, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor53"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor53"]
 position = Vector2(120.0, 200.0)
@@ -1635,7 +1635,7 @@ position = Vector2(41740, 70)
 
 [node name="Visual" type="Polygon2D" parent="World/PoolBed3"]
 color = Color(0.26, 0.27, 0.33, 1)
-polygon = "PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)"
+polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PoolBed3"]
 position = Vector2(270.0, 165.0)
@@ -1651,7 +1651,7 @@ position = Vector2(41910, 20)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor54"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 200, 0, 200, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor54"]
 position = Vector2(100.0, 200.0)
@@ -1662,7 +1662,7 @@ position = Vector2(42280, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor55"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor55"]
 position = Vector2(120.0, 200.0)
@@ -1673,7 +1673,7 @@ position = Vector2(42520, 0)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor56"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 260, 0, 260, 400, 0, 400)"
+polygon = PackedVector2Array(0, 0, 260, 0, 260, 400, 0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor56"]
 position = Vector2(130.0, 200.0)
@@ -1684,7 +1684,7 @@ position = Vector2(42760, -900)
 
 [node name="Visual" type="Polygon2D" parent="World/WallEast"]
 color = Color(0.2, 0.21, 0.26, 1)
-polygon = "PackedVector2Array(0, 0, 40, 0, 40, 1300, 0, 1300)"
+polygon = PackedVector2Array(0, 0, 40, 0, 40, 1300, 0, 1300)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallEast"]
 position = Vector2(20.0, 650.0)
@@ -1708,7 +1708,7 @@ script = ExtResource("13_respawn_zone")
 shape = SubResource("RectangleShape2D_15")
 
 [node name="Player" parent="." instance=ExtResource("14_player")]
-position = Vector2(110, -2)
+position = Vector2(210, -2)
 
 [node name="SectionClock" type="Node" parent="."]
 script = ExtResource("15_section_clock")

@@ -261,7 +261,9 @@ def portal_alani(ctx, x, y, side, target_scene, target_portal, label, requires_c
     ctx.info["portals"].append(dict(id=pid, target_scene=target_scene, target_portal=target_portal,
                                     requires_chapter=requires_chapter))
     if side == "west":
-        ctx.spawn = (px, y - 2)
+        # Sahne doğrudan açılırsa oyuncu portalın içinde değil, yanında doğsun:
+        # varış koruması yalnızca portaldan gelince var.
+        ctx.spawn = (px + 100, y - 2)
     return w, y
 
 

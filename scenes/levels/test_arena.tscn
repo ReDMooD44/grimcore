@@ -32,7 +32,7 @@ metadata/camera_limits = Rect2i(-1300, -800, 2700, 1300)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor"]
 color = Color(0.164706, 0.180392, 0.247059, 1)
-polygon = "PackedVector2Array(-900, 0, 1300, 0, 1300, 400, -900, 400)"
+polygon = PackedVector2Array(-900, 0, 1300, 0, 1300, 400, -900, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor"]
 position = Vector2(200.0, 60)
@@ -43,7 +43,7 @@ position = Vector2(-330, -120)
 
 [node name="Visual" type="Polygon2D" parent="World/PlatformLeft"]
 color = Color(0.215686, 0.235294, 0.313726, 1)
-polygon = "PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)"
+polygon = PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformLeft"]
 position = Vector2(0, 12)
@@ -54,7 +54,7 @@ position = Vector2(340, -230)
 
 [node name="Visual" type="Polygon2D" parent="World/PlatformRight"]
 color = Color(0.215686, 0.235294, 0.313726, 1)
-polygon = "PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)"
+polygon = PackedVector2Array(-130, 0, 130, 0, 130, 24, -130, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformRight"]
 position = Vector2(0, 12)
@@ -96,7 +96,7 @@ position = Vector2(1300, -700)
 
 [node name="Visual" type="Polygon2D" parent="World/EndWall"]
 color = Color(0.164706, 0.180392, 0.247059, 1)
-polygon = "PackedVector2Array(0, 0, 40, 0, 40, 1100, 0, 1100)"
+polygon = PackedVector2Array(0, 0, 40, 0, 40, 1100, 0, 1100)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/EndWall"]
 position = Vector2(20.0, 550.0)

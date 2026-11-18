@@ -1058,6 +1058,22 @@ func _test_map() -> void:
 				repeats.append("%s: %s" % [section_info.id, chunks[i]])
 	_check("aynı parça arka arkaya gelmiyor", repeats.is_empty(), ", ".join(repeats))
 
+	# Çarpışma şekli olan her katı gövdenin görüntüsü de çizilebilir olmalı:
+	# görünmeyen zeminde oyuncu neye bastığını bilemez.
+	var invisible := PackedStringArray()
+	for path in _world_scenes():
+		var scene: Node = load(path).instantiate()
+		for node in _all_nodes(scene):
+			# Düşen ve hareketli platform görüntülerini _ready'de kendileri
+			# çiziyor; burada sahne ağaca eklenmediği için atlanıyorlar.
+			if node is StaticBody2D and not node is FallingPlatform and not node is MovingPlatform:
+				var visual := node.get_node_or_null(^"Visual") as Polygon2D
+				if visual == null or visual.polygon.size() < 3:
+					invisible.append("%s:%s" % [path.get_file(), node.name])
+		scene.free()
+	_check("her zeminin, platformun ve duvarın görüntüsü çiziliyor", invisible.is_empty(),
+		"%d görünmez gövde, ör. %s" % [invisible.size(), ", ".join(invisible.slice(0, 4))])
+
 	var camp: Node = load(ARENA).instantiate()
 	var camp_portal := camp.get_node_or_null(^"World/PortalZ1") as Portal
 	_check("kamp: sağ uçta 1-1'e giden portal",
