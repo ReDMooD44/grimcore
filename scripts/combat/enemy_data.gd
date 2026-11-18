@@ -63,11 +63,13 @@ extends Resource
 @export var souls: int = 0
 ## Yenildiği an Defter'e geçen altın. Boss'ta: ilk kesilişin ödülü.
 @export var gold: int = 0
-## Yalnızca boss: ilk kesilişte düşen eşya (id). Bir kez verilir.
+## Yalnızca boss: ilk kesilişte garanti düşen özel eşya (id). Sonraki
+## kesilişlerde nadirliğinin şansıyla düşer (LootTable).
 @export var first_kill_item: StringName = &""
-## Yalnızca boss: ganimet listesi. Her kesilişte (ilk de dahil) bu listeden
-## henüz sahip olunmayan bir eşya düşer; hepsi alınınca düşmez. Bu eşyalar
-## dükkânda satılmıyor: altın yerine boss'u kesmek getiriyor.
+## Yalnızca boss: ganimet listesi. Her kesilişte (ilk de dahil) her eşya
+## kendi nadirliğinin şansıyla ayrı zar atar (data/loot_table.tres); sahip
+## olunan eşya da düşebilir. Bu eşyalar dükkânda satılmıyor: altın yerine
+## boss'u kesmek getiriyor.
 @export var drops: Array[StringName] = []
 ## Yalnızca boss: oyun yeniden açılıp tekrar kesildiğinde verilen ruh ve
 ## altın. İlk ödülün küçük bir kısmı; bölgenin sıradan düşmanının ruhunun

@@ -5,7 +5,7 @@
 # bekler. Bu yuzden her paketin bir zaman asimi var, ve basarili sayilmasi
 # icin ciktisinda "N kontrol, 0 kaldı" satirinin gorunmesi sart.
 
-param([int]$TimeoutSeconds = 300)
+param([int]$TimeoutSeconds = 120)
 
 $ErrorActionPreference = "Stop"
 $project = $PSScriptRoot
@@ -14,6 +14,13 @@ if (-not $godot) { $godot = "$env:LOCALAPPDATA\Microsoft\WinGet\Links\godot_cons
 
 $suites = @("smoke_test", "rpg_test", "enemy_test")
 $failed = @()
+
+# Yeni bir class_name eklenince Godot'nun sinif onbellegi (.godot/) ancak
+# ice aktarmayla guncelleniyor; guncellenmezse o sinifi kullanan betik
+# derlenmiyor ve paket zaman asimina kadar takiliyor.
+$import = Start-Process -FilePath $godot -PassThru -NoNewWindow -Wait `
+    -ArgumentList "--headless", "--import", "--path", "`"$project`"" `
+    -RedirectStandardOutput "$env:TEMP\grimcore_import.txt" -RedirectStandardError "$env:TEMP\grimcore_import_err.txt"
 
 foreach ($suite in $suites) {
     $out = New-TemporaryFile
@@ -37,7 +44,11 @@ foreach ($suite in $suites) {
     $text = (Get-Content $out.FullName -Raw -Encoding UTF8) + (Get-Content $err.FullName -Raw -Encoding UTF8)
     Write-Output $text
     $summary = [regex]::Match($text, "(\d+) kontrol, (\d+) kald")
-    if ($proc.ExitCode -ne 0 -or -not $summary.Success -or $summary.Groups[2].Value -ne "0") {
+    # Calisma anindaki bir betik hatasi o fonksiyonu yarida keser ama paket
+    # yine "0 kaldi" diyebilir: hata satiri da kalmis sayilir.
+    $scriptError = $text -match "SCRIPT ERROR"
+    if ($scriptError) { Write-Host "${suite}: calisma aninda SCRIPT ERROR" -ForegroundColor Red }
+    if ($proc.ExitCode -ne 0 -or -not $summary.Success -or $summary.Groups[2].Value -ne "0" -or $scriptError) {
         Write-Host "${suite}: BASARISIZ (cikis kodu $($proc.ExitCode))" -ForegroundColor Red
         $failed += $suite
     }

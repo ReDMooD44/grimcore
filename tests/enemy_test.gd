@@ -333,8 +333,10 @@ func _test_boss_rewards() -> void:
 			and GameState.item_count(data.first_kill_item) == items + 1,
 		"+%d ruh, +%d altın, %s ×%d" % [GameState.souls() - souls, GameState.gold() - gold,
 			data.first_kill_item, GameState.item_count(data.first_kill_item) - items])
-	_check("ilk kesilişte ganimet listesinden bir eşya da düşüyor",
-		data.drops.size() >= 2 and _owned(data.drops) == 1, "sahip olunan=%d" % _owned(data.drops))
+	var first_loot := _total(data.drops)
+	_check("ilk kesilişte özel eşya garanti, ganimet şansla",
+		data.drops.size() >= 3 and first_loot >= 0 and first_loot <= data.drops.size(),
+		"ganimetten düşen=%d" % first_loot)
 
 	GameState.load_game()
 	souls = GameState.souls()
@@ -343,34 +345,47 @@ func _test_boss_rewards() -> void:
 	await _step(3)
 	_check("oyun yeniden açılınca boss yine orada", is_instance_valid(again) and not again.is_dead)
 	again.hurtbox.take_hit(_packet(99999))
-	_check("yeniden kesilince küçük tekrar ödülü geliyor, ilk eşya bir daha düşmüyor",
+	_check("yeniden kesilince küçük tekrar ödülü geliyor",
 		GameState.souls() - souls == data.repeat_souls and GameState.gold() - gold == data.repeat_gold
-			and GameState.item_count(data.first_kill_item) == items + 1,
+			and GameState.item_count(data.first_kill_item) >= items + 1,
 		"+%d ruh, +%d altın (ilk: %d / %d)" % [GameState.souls() - souls, GameState.gold() - gold,
 			data.souls, data.gold])
-	_check("yeniden kesilince ganimetten sahip olunmayan başka bir eşya düşüyor",
-		_owned(data.drops) == 2, "sahip olunan=%d" % _owned(data.drops))
-	for i in data.drops.size():
-		GameState.roll_boss_drop(data)
+
+	# Tekrar kesilişte özel eşya da nadirliğinin şansıyla zar atıyor.
+	var signature := GameState.ITEM_CATALOG.find(data.first_kill_item)
+	var expected: float = GameState.LOOT_TABLE.chance(signature.rarity)
+	GameState.rng.seed = 7
+	var signature_drops := 0
+	for i in 200:
+		if GameState.roll_boss_loot(data, true).has(data.first_kill_item):
+			signature_drops += 1
+	var rate := signature_drops / 200.0
+	_check("tekrar kesilişte özel eşya garanti değil, nadirliğinin şansıyla düşüyor",
+		absf(rate - expected) <= 0.05, "oran=%.3f, beklenen=%.2f" % [rate, expected])
+
+	# Sahip olunan eşya da yeniden düşebiliyor: fazlası satılır.
+	for item_id in data.drops:
+		GameState.ledger.inventory[item_id] = 1
+	GameState.rng.seed = 11
+	for i in 50:
+		GameState.roll_boss_loot(data, false)
 	var counts := PackedStringArray()
-	var each_once := true
+	var any_twice := false
 	for item_id in data.drops:
 		counts.append("%s×%d" % [item_id, GameState.item_count(item_id)])
-		each_once = each_once and GameState.item_count(item_id) == 1
-	_check("ganimetin hepsi alınınca bir daha düşmüyor, hiçbiri iki kez düşmedi",
-		each_once and GameState.roll_boss_drop(data) == &"", ", ".join(counts))
+		any_twice = any_twice or GameState.item_count(item_id) >= 2
+	_check("sahip olunan eşya da düşüyor", any_twice, ", ".join(counts))
 	await get_tree().process_frame
 	var on_disk := Ledger.from_dict(SaveManager.read(SaveManager.LEDGER))
 	_check("ilk kesiliş Defter'e yazıldı",
 		on_disk.has_flag(GameState.FIRST_KILL_PREFIX + "test/boss_reward"))
 
 
-func _owned(item_ids: Array[StringName]) -> int:
-	var owned := 0
+func _total(item_ids: Array[StringName]) -> int:
+	var total := 0
 	for item_id in item_ids:
-		if GameState.item_count(item_id) > 0:
-			owned += 1
-	return owned
+		total += GameState.item_count(item_id)
+	return total
 
 
 # ---------------------------------------------------------------------------

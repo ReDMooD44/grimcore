@@ -40,6 +40,7 @@ signal chapter_completed(chapter: int)
 
 const STAT_TABLE: StatTable = preload("res://data/stat_table.tres")
 const ITEM_CATALOG: ItemCatalog = preload("res://data/items/item_catalog.tres")
+const LOOT_TABLE: LootTable = preload("res://data/loot_table.tres")
 const DEFAULT_SCENE := "res://scenes/levels/test_arena.tscn"
 const DEFAULT_SHRINE := &"arena_start"
 ## İlk açılışta elde olan kılıç. Bölge dengesi oyuncunun 1. bölgeye
@@ -230,6 +231,9 @@ func collect(flag_id: String, souls_reward: int = 0, gold_reward: int = 0,
 ## küçük tekrar ödülü (repeat_souls, repeat_gold) gelir. İlk kesiliş
 ## olduysa true döner.
 ##
+## Ganimet her kesilişte şansla düşer (roll_boss_loot). İlk kesilişte özel
+## eşya garanti; sonrakilerde o da nadirliğinin şansıyla zar atar.
+##
 ## Ruh kazancı statı (eşyalardan) bütün düşman ruhunu artırır; sandık
 ## ruhunu artırmaz.
 func reward_defeat(data: EnemyData, spawn_id: String = "") -> bool:
@@ -238,41 +242,51 @@ func reward_defeat(data: EnemyData, spawn_id: String = "") -> bool:
 	if data.is_boss and not spawn_id.is_empty():
 		var first := collect(FIRST_KILL_PREFIX + spawn_id, with_soul_gain(data.souls), data.gold,
 			data.first_kill_item)
-		var loot := roll_boss_drop(data)
+		var loot := roll_boss_loot(data, not first)
 		if first:
 			_log("%s yenildi! İlk zafer: %d ruh, %d altın%s%s" % [data.display_name,
 				with_soul_gain(data.souls), data.gold, _item_suffix(data.first_kill_item),
-				_item_suffix(loot)])
+				_loot_suffix(loot)])
 			return true
 		add_souls(with_soul_gain(data.repeat_souls))
 		add_gold(data.repeat_gold)
 		_log("%s yeniden yenildi: %d ruh, %d altın%s" % [data.display_name,
-			with_soul_gain(data.repeat_souls), data.repeat_gold, _item_suffix(loot)])
+			with_soul_gain(data.repeat_souls), data.repeat_gold, _loot_suffix(loot)])
 		return false
 	add_souls(with_soul_gain(data.souls))
 	add_gold(data.gold)
 	return false
 
 
-## Boss'un ganimet listesinden henüz sahip olunmayan bir eşyayı rastgele
-## düşürür ve hemen Defter'e yazar. Hepsine sahipse hiçbir şey düşmez ve
-## boş döner. Satılan eşya yeniden düşebilir.
-func roll_boss_drop(data: EnemyData) -> StringName:
-	var missing: Array[StringName] = []
-	for item_id in data.drops:
-		if item_count(item_id) == 0 and ITEM_CATALOG.find(item_id) != null:
-			missing.append(item_id)
-	if missing.is_empty():
-		return &""
-	var item_id := missing[randi() % missing.size()]
-	_add_item(item_id)
-	_mark_dirty()
-	return item_id
+## Boss'un ganimetinden düşenler. Her eşya kendi nadirliğinin şansıyla
+## (LOOT_TABLE) ayrı zar atar; sahip olunan eşya da düşebilir.
+## include_signature: özel eşya da zar atsın mı (tekrar kesilişler).
+## Düşenler hemen envantere girer ve Defter'e yazılır.
+func roll_boss_loot(data: EnemyData, include_signature: bool) -> Array[StringName]:
+	var candidates: Array[StringName] = data.drops.duplicate()
+	if include_signature and data.first_kill_item != &"":
+		candidates.append(data.first_kill_item)
+	var dropped: Array[StringName] = []
+	for item_id in candidates:
+		var item := ITEM_CATALOG.find(item_id)
+		if item != null and LOOT_TABLE.rolls(item.rarity, rng):
+			_add_item(item_id)
+			dropped.append(item_id)
+	if not dropped.is_empty():
+		_mark_dirty()
+	return dropped
 
 
 func _item_suffix(item_id: StringName) -> String:
 	var item := ITEM_CATALOG.find(item_id) if item_id != &"" else null
 	return ", %s" % item.display_name if item != null else ""
+
+
+func _loot_suffix(loot: Array[StringName]) -> String:
+	var names := PackedStringArray()
+	for item_id in loot:
+		names.append(ITEM_CATALOG.find(item_id).display_name)
+	return ", Ganimet: %s" % ", ".join(names) if not names.is_empty() else ""
 
 
 func with_soul_gain(amount: int) -> int:

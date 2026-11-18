@@ -45,6 +45,7 @@ func _ready() -> void:
 	_test_combat_math()
 	_test_content_balance()
 	_test_zones()
+	_test_loot_rates()
 	await _test_world_ids()
 	_test_map()
 
@@ -809,6 +810,40 @@ func _test_content_balance() -> void:
 ##   - oyuncu bölgeye girerken sıradan düşmanın 6–12 darbesiyle ölür
 ##   - boss, bölge sonundaki güçle 8–20 kombo sürer, oyuncuyu 5–10 darbede yener
 ##   - her bölgenin geliri, hedefinin ±%15'i içinde
+## Boss ganimetinin düşme şansı nadirliğe bağlı. Oranlar araştırılan
+## oyunların tablolarından derlendi (docs/denge.md); burada tablonun tam
+## değerleri ve zarın gerçekten o oranda tuttuğu kontrol ediliyor.
+func _test_loot_rates() -> void:
+	section("Ganimet oranları")
+	var table: LootTable = GameState.LOOT_TABLE
+	var expected := {
+		ItemData.Rarity.COMMON: 0.40, ItemData.Rarity.RARE: 0.30, ItemData.Rarity.SPECIAL: 0.20,
+		ItemData.Rarity.EPIC: 0.08, ItemData.Rarity.LEGENDARY: 0.02,
+	}
+	var values_ok := true
+	var notes := PackedStringArray()
+	for rarity in expected:
+		values_ok = values_ok and is_equal_approx(table.chance(rarity), expected[rarity])
+		notes.append("%s %.2f" % [ItemData.RARITY_NAMES[rarity], table.chance(rarity)])
+	_check("tablo: sıradan %40, nadir %30, özel %20, epik %8, efsanevi %2",
+		values_ok, ", ".join(notes))
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234
+	var rates_ok := true
+	var observed := PackedStringArray()
+	for rarity in expected:
+		var hits := 0
+		for i in 10000:
+			if table.rolls(rarity, rng):
+				hits += 1
+		var rate := hits / 10000.0
+		rates_ok = rates_ok and absf(rate - float(expected[rarity])) <= 0.01
+		observed.append("%.3f" % rate)
+	_check("10 000 zarda her nadirliğin oranı tablonun ±%1'i içinde",
+		rates_ok, ", ".join(observed))
+
+
 func _test_zones() -> void:
 	section("Bölgeler ve düşmanlar")
 	var combo := 0.0
