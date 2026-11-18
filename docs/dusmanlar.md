@@ -113,6 +113,32 @@ dikenden sekip boşluğa düşmek dikenin değil, oyuncunun hatası olmalı. Dik
 yineleme aralığı (0.8 sn) dokunulmazlıktan biraz uzun; dikende kalan yanmaya
 devam ediyor.
 
+## Devriye
+
+`patrol_range` 0'dan büyükse düşman boştayken doğduğu yerin ± bu kadar
+içinde gidip geliyor (`Patrol` durumu): hızı `move_speed`'in %40'ı, uçlarda
+0.6–1.2 sn bekliyor (spawn_id'den tohumlu), önü uçurumsa dönüyor. Oyuncuyu
+görünce kovalıyor; bırakınca alanına dönüp devriyeye devam ediyor. Üretici
+düz yol, devriye koridoru, ok yolu ve bazı arenalardaki düşmanlara alan
+veriyor.
+
+## Menzilli düşmanlar
+
+| Bölge | Tür | Mermi | Uyarı | Mesafe |
+|---|---|---|---|---|
+| 1 | Kemik Okçu | ok, hızlı | 0.65 sn | 260–460 |
+| 2 | Zıpkıncı | zıpkın, yavaş, ağır | 0.80 sn | 280–480 |
+| 3 | Kül Büyücüsü | ateş topu, yakar | 0.70 sn | 280–480 |
+
+Menzilli düşman kovalamıyor (`Keep`): bandın içinde duruyor, oyuncu
+yaklaşınca geri çekiliyor (arkası uçurumsa olduğu yerden atıyor), uzaksa
+yaklaşıyor. `Shoot`'ta windup kadar parlayıp oyuncuya doğru bir
+`EnemyProjectile` atıyor, iki atış arası `recovery`. **Görüş ışınında** dünya
+geometrisi varsa atmıyor. Mermi kendisini kaynak olarak taşıdığı için kalkan
+önden karşılıyor. Denge: girişte 1–3 komboda ölüyor, oyuncuyu 8–16 isabette
+öldürüyor, ödülü bölgenin sıradanlarının ortalaması. Kulelerin, pusuların ve
+arenaların arkasında, platformların tepesinde duruyorlar.
+
 ## Ölüm kaydı
 
 | | Ölünce | Dinlenince | Oyun yeniden açılınca |
@@ -144,8 +170,8 @@ başlatmadan siliniyor. Ödülü `DefeatReward` düğümü `GameState.reward_def
 
 ## Haritadaki yerleşim
 
-Haritada 360 sıradan düşman ve 3 boss var: her bölgenin dört kısmına
-dağılmış, bölgenin iki türü karışık. Düşmanlar parçalarla geliyor (düz yol,
+Haritada 845 sıradan düşman (212'si menzilli, 376'sı devriye geziyor) ve 3
+boss var: her bölgenin dört kısmına dağılmış. Düşmanlar parçalarla geliyor (düz yol,
 düşman arenası, pusu, ok yolu, platform kulesi); bazıları platformların
 üstünde, kenar ışını onları orada tutuyor. Yerleşim `tools/gen_sections.py`
 tarafından üretiliyor; `spawn_id`'ler kısım ve parçadan türetiliyor

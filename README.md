@@ -3,7 +3,7 @@
 Grimvalor / Swordigo tarzı bir aksiyon-platform oyununun çekirdeği:
 hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 
-- Akıcı koşma, zıplama, **çift zıplama**, **dash**
+- Akıcı koşma, zıplama, **çift zıplama**, **dash** (bas: kısa, basılı tut: uzun)
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
   açılıp kapanıyor. Karakter vururken öne atılmıyor, yerinde kalıyor.
 - **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik, iksir)
@@ -33,10 +33,22 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   kısa süre dokunulmaz olur.
 - **Bölgeler kısımlara bölünmüş**: üç bölge, her biri dört kısım; kısımlar
   ayrı sahneler, aralarında **portal** ve kararan ekran. Ara kısımlar
-  ~10, boss kısmı ~7 dakika (tahmin). 6 tapınak, 360 sıradan düşman.
+  ~10, boss kısmı ~7 dakika (ölçümle düzeltilmiş tahmin). **Her kısmın
+  başında bir dinlenme yeri** (13 tapınak), 845 sıradan düşman. Parçaların
+  sayıları ve sırası her kısımda farklı: harita kendini tekrar etmiyor.
+- **Devriye ve menzilli düşmanlar**: bazı düşmanlar kendi alanında gezip
+  duruyor; her bölgede bir menzilli tür (Kemik Okçu, Zıpkıncı, Kül
+  Büyücüsü) mesafe koruyup uyararak atıyor, mermisi kalkanla karşılanıyor.
 - **Tuzaklar**: duvardan ateş püskürten heykeller, kısmı boydan boya geçen
   oklar, zehirli su, dikenli uçurumlar, düşen ve hareketli platformlar,
-  sallanan bıçaklar, ezen tavanlar. Hepsinin önceden bir uyarısı var.
+  sallanan bıçaklar (kalkan durdurmuyor), ezen tavanlar. Hepsinin önceden
+  bir uyarısı var.
+- **Ana menü ve pause**: Devam et, Yeni oyun (eski kayıt yedeğe taşınır);
+  Esc ile Devam, Tuşlar, Ana menü, Çıkış.
+- **Canlı HUD**: kırmızı can barı (hasar izi geç yetişir), iksir şişeleri,
+  sayarak değişen altın ve ruh, kısım saati. Ekranda başka bir şey yok.
+- **Siluetli envanter**: karakterin üstünde beş yuva, yuvaya dokununca
+  ona uyan eşyalar; yanında bütün statlar.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -58,39 +70,44 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 | `editor.cmd` | projeyi editörde açar |
 | `test.cmd` | dört test paketini ekransız çalıştırır |
 
-Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne
-`scenes/levels/test_arena.tscn`.
+Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
+(`scenes/ui/main_menu.tscn`); kamp `scenes/levels/test_arena.tscn`.
 
 | Tuş | İş |
 |---|---|
 | `A` / `D` · `←` `→` | hareket |
 | `Space` / `K` | zıpla; havada tekrar basınca çift zıplama |
-| `Shift` / `L` | dash |
+| `Shift` / `L` | dash: bas-bırak kısa, basılı tut uzun |
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
 | `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
 | `E` / `↑` | tapınakta dinlen, sandık aç |
 | `I` / `Tab` | envanter (tapınakta: dükkân ve yükseltme de) |
+| `Esc` | pause (envanter açıkken envanteri kapatır) |
 
 **Envanter menüsü** açıkken oyun duruyor. `↑` `↓` seç, `Enter` / `E`
 kuşan-çıkar, `S` sat (yalnızca tapınakta, alış fiyatının yarısına), `Esc`
 kapat. Tapınağın alanındayken `←` `→` ile **Dükkân** (satın al) ve **Tapınak**
-(stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor.
+(stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor. Soldaki
+siluette bir yuvaya tıklayınca liste o yuvaya uyanlara süzülüyor; birini
+seçmek o yuvaya kuşanıyor.
 
 Dünya:
 - **Kamp:** başlangıç tapınağı ve dükkânı, iki kukla (sağdaki zırhsız,
   soldaki platformdaki zırhlı; ölmüyorlar ama canları bitince ruh ve altın
   veriyorlar, yanma ve zehir onlarda da işliyor), iki sandık, diken. Sağ
   uçtaki **portal** 1. bölgeye açılıyor.
-- **1. Unutulmuş Mahzen** (1-1 … 1-4): Kemik Asker ve Mağara Sıçanı
-  (zehirli), 1-3'te yalnızca dinlenilen bir tapınak, 1-4'ün sonunda
-  **Mahzen Bekçisi**.
-- **2. Batık Kale** (2-1 … 2-4): 2-1'de tapınak ve dükkân, 2-3'te tapınak,
-  Paslı Şövalye ve Batık Ruh, 2-2'de yüksekte efsanevi Fırtına Yayı'nın
-  sandığı, sonda **Boğulmuş Kral**.
-- **3. Kül Tapınağı** (3-1 … 3-4): 3-1'de tapınak ve dükkân, 3-3'te tapınak,
-  Kül Muhafızı ve Alev Cini (yakıcı), 3-3'te yüksekte efsanevi Ejder
+- **1. Unutulmuş Mahzen** (1-1 … 1-4): Kemik Asker, Mağara Sıçanı (zehirli)
+  ve Kemik Okçu, 1-4'ün sonunda **Mahzen Bekçisi**.
+- **2. Batık Kale** (2-1 … 2-4): 2-1'de dükkân, Paslı Şövalye, Batık Ruh ve
+  Zıpkıncı, 2-2'de yüksekte efsanevi Fırtına Yayı'nın sandığı, sonda
+  **Boğulmuş Kral**.
+- **3. Kül Tapınağı** (3-1 … 3-4): 3-1'de dükkân, Kül Muhafızı, Alev Cini
+  (yakıcı) ve Kül Büyücüsü (ateş topu), 3-3'te yüksekte efsanevi Ejder
   Dişi'nin sandığı, sonda **Kül Lordu**.
+
+Her kısmın başında, portalın önündeki güvenli düzlükten hemen sonra bir
+tapınak var: ölünce o kısmın başından devam edersin.
 
 Kısmın iki ucunda portal var: içine yürüyünce ekran kararıyor ve sonraki
 (ya da önceki) kısım açılıyor. Portaldan geçmek kaydetmiyor; ölünce son
@@ -105,8 +122,9 @@ oyunu yeniden açınca döner.
 suda yavaşlarsın ve zehirlenirsin; çift zıplamayla çıkılıyor.
 
 Her kısımdan çıkarken `godot.log`'a bir satır yazılıyor:
-`[Kısım] 1-2: 11:42, ölüm 1, öldürülen 17`. Kısım süreleri buna göre
-ayarlanacak.
+`[Kısım] 1-2: 11:42, ölüm 1, öldürülen 17` (pause'da saat durur). Kısım
+süreleri buna göre ayarlanıyor: tahmin formülü, 1-1'in ölçülen tam geçişine
+göre 0.45 katsayısıyla düzeltildi.
 
 Hitbox'ları görmek için editörde **Debug → Visible Collision Shapes**.
 
@@ -143,7 +161,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek,
   gerçek tapınakta `E` ile dinlenip can ve iksirin dolması.
-- **`tests/enemy_test.tscn`** (49 kontrol): fark etme, kovalama, uyarı
+- **`tests/enemy_test.tscn`** (61 kontrol): fark etme, kovalama, **devriye** (oyuncu yokken gezme, alanda ve platformda kalma, kovalayıp geri dönme), **menzilli düşman** (mesafe, uyarı, mermi, kalkan, duvar arkasına atmama, ateş topu), uyarı
   süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
   dokunulmazlığı, **vuruşun düşmanın saldırısını kesmemesi**, boss'un
   savrulmaması, ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri
@@ -154,7 +172,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (169 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (185 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -174,7 +192,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (26 kontrol): **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (44 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **HUD** (can izi, sayaçlar, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
@@ -242,7 +260,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
-303 kontrolü geçiyor.
+349 kontrolü geçiyor.
 
 Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
 ölçülen `[Kısım]` satırlarıyla ayarlanacak.

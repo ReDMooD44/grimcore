@@ -6,9 +6,16 @@
 script = ExtResource("1_index")
 scenes = {
 &"arena_start": "res://scenes/levels/test_arena.tscn",
+&"batik_avlu": "res://scenes/levels/zones/z2_s2.tscn",
 &"batik_derinlik": "res://scenes/levels/zones/z2_s3.tscn",
 &"batik_kale": "res://scenes/levels/zones/z2_s1.tscn",
+&"bekci_onu": "res://scenes/levels/zones/z1_s4.tscn",
+&"kral_onu": "res://scenes/levels/zones/z2_s4.tscn",
 &"kul_derinlik": "res://scenes/levels/zones/z3_s3.tscn",
+&"kul_koridoru": "res://scenes/levels/zones/z3_s2.tscn",
 &"kul_tapinagi": "res://scenes/levels/zones/z3_s1.tscn",
-&"mahzen_derinlik": "res://scenes/levels/zones/z1_s3.tscn"
+&"lord_onu": "res://scenes/levels/zones/z3_s4.tscn",
+&"mahzen_dehlizi": "res://scenes/levels/zones/z1_s2.tscn",
+&"mahzen_derinlik": "res://scenes/levels/zones/z1_s3.tscn",
+&"mahzen_esigi": "res://scenes/levels/zones/z1_s1.tscn"
 }

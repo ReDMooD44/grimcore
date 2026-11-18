@@ -166,6 +166,18 @@ paylaşıyor: bekleme → uyarı → etkin. Hasarı `TrapDamage` veriyor: yalnı
 oyuncunun hurtbox'ını tarıyor, paketin kaynağı tuzak; bu yüzden kalkan önden
 gelen ateşi ve oku karşılıyor.
 
+## Menüler ve HUD
+
+- `PauseMenu` (`scripts/ui/pause_menu.gd`) her sahnede; `_unhandled_input`
+  ile Esc'i alıyor, envanter Esc'i `_input`'ta önce yakaladığı için envanter
+  açıkken pause açılmıyor. Portal geçişinde ve karartmada da açılmıyor.
+- Ana sahne `scenes/ui/main_menu.tscn`. "Yeni oyun" kayıt klasörünü
+  `SaveManager.backup_and_clear()` ile tarihli bir yedeğe taşıyor.
+- `SectionClock` oyun süresini `_process`'te topluyor; pause'da duruyor. HUD
+  saati onu `section_clock` grubundan okuyor.
+- HUD (`scripts/ui/hud.gd`) kendini çizen bir `Control`: can barı ve izi,
+  iksirler, sayaçlar, saat, olay satırı. Statlar envanterde.
+
 ## Buradan sonrası
 
 Çekirdeğin üzerine gelecek şeyler için hazır olan yerler:

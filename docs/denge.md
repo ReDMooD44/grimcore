@@ -264,15 +264,18 @@ okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karş�
 
 | | Can | Zırh | Vuruş | Uyarı | Ruh | Altın | Girişte kombo | Oyuncu ölür |
 |---|---|---|---|---|---|---|---|---|
-| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 4 | 1 | 2.0 → 1.5 | 7 darbe |
-| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 3 | 1 | 1.3 → 1.0 | 7 darbe |
+| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 2 | 1 | 2.0 → 1.5 | 7 darbe |
+| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 1 | 0 | 1.3 → 1.0 | 7 darbe |
 | **Mahzen Bekçisi** | 1500 | 10 | 24 | 0.80 sn | 400 | 250 | 12.5 (sonda) | 8 darbe |
-| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 10 | 4 | 3.6 → 2.4 | 7 darbe |
-| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 7 | 3 | 1.8 → 1.3 | 6 darbe |
+| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 4 | 2 | 3.6 → 2.4 | 7 darbe |
+| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 3 | 1 | 1.8 → 1.3 | 6 darbe |
 | **Boğulmuş Kral** | 2600 | 40 | 45 | 0.75 sn | 1000 | 500 | 18.3 (sonda) | 6 darbe |
-| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 21 | 5 | 3.9 → 3.7 | 6 darbe |
-| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 16 | 5 | 2.5 → 2.3 | 6 darbe |
+| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 9 | 2 | 3.9 → 3.7 | 6 darbe |
+| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 7 | 2 | 2.5 → 2.3 | 6 darbe |
 | **Kül Lordu** | 2800 | 50 | 46 + %25 yanma | 0.70 sn | 1500 | 300 | 19.6 (sonda) | 5 darbe |
+| Kemik Okçu (menzilli) | 120 | 0 | 9 (ok) | 0.65 sn | 2 | 1 | 1.2 | 11 isabet |
+| Zıpkıncı (menzilli) | 230 | 20 | 18 (zıpkın) | 0.80 sn | 4 | 2 | 2.1 | 11 isabet |
+| Kül Büyücüsü (menzilli) | 330 | 10 | 20 + %40 yanma | 0.70 sn | 8 | 2 | 1.9 | 13 isabet |
 
 "Oyuncu ölür" yanma ve zehri de sayıyor. Boss'ların ruh ve altını **ilk
 kesilişin** ödülü; tekrar ödülü aşağıda.
@@ -364,44 +367,61 @@ Kamp ayrı bir sahne ve merkez; sağ ucundaki portal 1-1'e açılıyor. Her böl
 dört kısım, her kısım ayrı bir sahne (`scenes/levels/zones/`), kısımlar
 portalla bağlı. Geçerken ekran kararıyor; geçiş hiçbir şey kaydetmiyor.
 
-| Kısım | Süre (tahmin) | Sıradan düşman | Tuzak | Parkur | Genişlik | Özel |
+| Kısım | Süre (tahmin) | Sıradan düşman (menzilli / devriye) | Tuzak | Parkur | Genişlik | Tapınak |
 |---|---|---|---|---|---|---|
-| 1-1 | 10.5 dk | 36 | 36 | 32 | 32 000 px | Panzehir Muskası (yüksekte) |
-| 1-2 | 10.3 dk | 27 | 78 | 32 | 42 800 px | tuzak ağırlıklı |
-| 1-3 | 10.3 dk | 36 | 36 | 35 | 33 200 px | tapınak: Mahzen Derinliği |
-| 1-4 | 7.1 dk | 24 | 20 | 20 | 21 700 px | **Mahzen Bekçisi** |
-| 2-1 | 10.3 dk | 33 | 25 | 24 | 25 500 px | tapınak ve dükkân: Batık Kale |
-| 2-2 | 10.7 dk | 31 | 62 | 27 | 36 200 px | Delici Tılsım, **Fırtına Yayı** (yüksekte); tuzak ağırlıklı |
-| 2-3 | 10.3 dk | 31 | 36 | 33 | 31 600 px | tapınak: Batık Derinliği |
-| 2-4 | 7.6 dk | 24 | 18 | 17 | 19 100 px | **Boğulmuş Kral** |
-| 3-1 | 10.4 dk | 33 | 23 | 22 | 23 400 px | tapınak ve dükkân: Kül Tapınağı |
-| 3-2 | 10.2 dk | 28 | 51 | 24 | 30 200 px | tuzak ağırlıklı |
-| 3-3 | 11.5 dk | 35 | 28 | 28 | 27 300 px | tapınak: Kül Derinliği; **Ejder Dişi** (yüksekte) |
-| 3-4 | 7.7 dk | 22 | 10 | 13 | 14 200 px | **Kül Lordu** |
+| 1-1 | 10.4 dk | 79 (21 / 37) | 73 | 72 | 62 800 px | Mahzen Eşiği; Panzehir Muskası (yüksekte) |
+| 1-2 | 10.1 dk | 76 (24 / 29) | 89 | 71 | 63 600 px | Mahzen Dehlizi; tuzak ağırlıklı |
+| 1-3 | 10.1 dk | 84 (21 / 34) | 77 | 68 | 62 300 px | Mahzen Derinliği |
+| 1-4 | 7.1 dk | 54 (15 / 22) | 48 | 49 | 44 500 px | Bekçi Önü; **Mahzen Bekçisi** |
+| 2-1 | 10.2 dk | 75 (17 / 24) | 48 | 52 | 48 200 px | Batık Kale (dükkân) |
+| 2-2 | 10.1 dk | 70 (19 / 32) | 85 | 59 | 57 100 px | Batık Avlu; Delici Tılsım, **Fırtına Yayı**; tuzak ağırlıklı |
+| 2-3 | 10.4 dk | 80 (19 / 45) | 69 | 60 | 58 800 px | Batık Derinliği |
+| 2-4 | 7.8 dk | 59 (12 / 30) | 44 | 44 | 42 500 px | Kral Önü; **Boğulmuş Kral** |
+| 3-1 | 10.4 dk | 72 (18 / 27) | 54 | 52 | 48 200 px | Kül Tapınağı (dükkân) |
+| 3-2 | 10.3 dk | 74 (19 / 29) | 68 | 47 | 47 300 px | Kül Koridoru; tuzak ağırlıklı |
+| 3-3 | 10.3 dk | 75 (15 / 43) | 48 | 50 | 46 300 px | Kül Derinliği; **Ejder Dişi** |
+| 3-4 | 7.3 dk | 47 (11 / 24) | 36 | 37 | 32 600 px | Lord Önü; **Kül Lordu** |
 
-Toplam ~2 saat (tahmin). Kısımlar bir **parça kütüphanesinden**
-(`tools/gen_sections.py`) üretiliyor: düz yol, çukur, dikenli uçurum,
-basamaklar, platform kulesi, düşen platformlar, hareketli geçit, ateş
-koridoru, ok yolu, zehir havuzu, bıçak salonu, ezici tünel, düşman arenası,
-pusu, tapınak alanı, boss odası, portal alanı. Üretici, kısmın parça
-havuzundan sırayla parça ekliyor, ta ki süre tahmini hedefe (ara kısım 10,
-boss kısmı 7 dakika) ulaşana kadar; havuzda aynı parça yan yana olmadığı için
-aynı parça arka arkaya gelmiyor. Bölge ilerledikçe düşman kalabalığı ×1 /
-×1.2 / ×1.4, tuzak temposu ×1 / ×0.9 / ×0.8.
+Toplam ~2 saat (düzeltilmiş tahmin). Her kısmın başında bir dinlenme yeri
+var. Kısımlar bir **parça kütüphanesinden** (`tools/gen_sections.py`)
+üretiliyor: düz yol, çukur, dikenli uçurum, basamaklar, platform kulesi,
+düşen platformlar, hareketli geçit, ateş koridoru, ok yolu, zehir havuzu,
+bıçak salonu, ezici tünel, düşman arenası, pusu, **tırmanış**, **okçu
+kulesi**, **devriye koridoru**, **dikenli köprü**, **karma salon**, tapınak
+alanı, boss odası, portal alanı.
+
+**Tekrar etmiyor:** her kısmın kendi tohumlu rastgele üreteci var (aynı
+tohum aynı harita). Parçalar sayılarını (çukur genişliği, heykel ve bıçak
+sayısı, faz kayması, düşman sayısı) bu üreteçten seçiyor; havuz tur tur
+karışıyor ve 6 parçalık bir pencerede aynı parça iki kez gelmiyor. Üretici
+parça eklemeyi süre tahmini hedefe (ara kısım 10, boss kısmı 7 dakika)
+ulaşana kadar sürdürüyor. Bölge ilerledikçe düşman kalabalığı ×1 / ×1.2 /
+×1.4, tuzak temposu ×1 / ×0.9 / ×0.8.
 
 **Süre tahmini** (`rpg_test` ve üretici aynı formülü kullanıyor):
 
 ```
-yürüme (genişlik / 330)
+( yürüme (genişlik / 330)
 + her düşman: kombo sayısı × 1.3 sn × 2 (kaçınma) + 4 sn (yaklaşma)
+             menzilliyse + 3 sn
 + her tuzak: ortalama bekleme
 + her parkur: 6 sn
-+ boss: kombo sayısı × 1.3 sn × 3
++ boss: kombo sayısı × 1.3 sn × 3 ) × 0.45
 ```
 
+**0.45 ölçüm katsayısı:** 1-1'in tam geçişi (36 düşmanın 35'i öldürülerek)
+4:46 sürdü, formül 10.5 dakika diyordu. Her yeni ölçümle güncelleniyor.
+
 Kombo sayısı, bölgenin beklenen oyuncusuyla (kısım sırasına göre bölgenin
-girişi ile çıkışı arası) hesaplanıyor. Bu bir ölçüm değil: her kısımdan
-çıkarken `godot.log`'a yazılan `[Kısım]` satırlarıyla sabitler ayarlanacak.
+girişi ile çıkışı arası) hesaplanıyor. Her kısımdan çıkarken `godot.log`'a
+yazılan `[Kısım]` satırları gerçek süreyi veriyor (pause'da saat durur).
+
+**Ekonomi:** düşman sayısı ~2.3 katına çıktı ama bölge gelir hedefleri
+aynı. Düşman başına ruh 1–9, altın 0–2; bir türün altını 0 olabilir.
+`gen_enemies.py` her bölge için gelir hedefine en yakın tam sayı çiftini
+seçiyor. Ruhta her bölgenin en ucuz türü öncekinin en değerlisinden değerli;
+altında bölge ortalaması bölgeden bölgeye artıyor (düşman başına bir altının
+altında en ucuz–en pahalı kuralı tutamıyor).
 
 - Zemin parçaları arasında çukurlar var. Düşen oyuncu **canının %10'unu**
   kaybedip son sağlam zemine döner; can biterse ölür.

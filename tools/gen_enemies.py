@@ -104,21 +104,43 @@ def rescale_rewards():
     sections = json.load(open(path, encoding="utf-8"))["sections"]
     rows = {r[0]: list(r) for r in ENEMIES}
     new_zones = []
-    previous_max = {15: 0, 16: 0}
+    # Ruh: her bölgenin en ucuz türü öncekinin en değerlisinden değerli.
+    # Altın: düşman başına bir altının altına inince bu tutmuyor (bütçe
+    # sabit); altında bölge ortalaması bölgeden bölgeye artıyor. Bir türün
+    # altını 0 olabilir.
+    previous_max_souls = 0
+    previous_avg_gold = -1.0
     for zone in ZONES:
         order, normals, boss, chest = zone[0], zone[4], zone[5], zone[7]
         count = sum(len(s["enemies"]) for s in sections if s["zone"] == order)
         targets = {15: zone[8] - rows[boss][15], 16: zone[9] - rows[boss][16] - chest}
         for col, total in targets.items():
             base = [rows[n][col] for n in normals]
-            scale = (total / count) / (sum(base) / len(base))
-            values = [max(1, round(b * scale)) for b in base]
-            values = [max(v, previous_max[col] + 1) for v in values]
+            per_enemy = total / count
+            best = None
+            limit = int(per_enemy * 3) + 4
+            for a in range(0, limit):
+                for b in range(0, limit):
+                    if (base[0] >= base[1]) != (a >= b) and a != b:
+                        continue
+                    avg = (a + b) / 2
+                    if col == 15 and (min(a, b) <= previous_max_souls or min(a, b) < 1):
+                        continue
+                    if col == 16 and avg <= previous_avg_gold:
+                        continue
+                    ratio_gap = abs((a / max(b, 1)) - (base[0] / max(base[1], 1)))
+                    score = (abs(avg - per_enemy), ratio_gap)
+                    if best is None or score < best[0]:
+                        best = (score, a, b)
+            values = [best[1], best[2]]
             for n, v in zip(normals, values):
                 rows[n][col] = v
-            previous_max[col] = max(values)
+            if col == 15:
+                previous_max_souls = max(values)
+            else:
+                previous_avg_gold = sum(values) / 2
             # Menzilli tür sıradanların ortalamasını veriyor.
-            rows[RANGED[order]][col] = max(1, round(sum(values) / len(values)))
+            rows[RANGED[order]][col] = int(sum(values) / 2 + 0.5)
         new_zones.append(zone[:6] + (count,) + zone[7:])
     ZONES = new_zones
     for i, r in enumerate(ENEMIES):
@@ -132,7 +154,8 @@ def repeat_reward(eid):
     rows = [r for r in ENEMIES if r[0] in NORMALS[eid[:2]]]
     souls = sum(r[15] for r in rows) / len(rows)
     gold = sum(r[16] for r in rows) / len(rows)
-    return round(souls * 3), round(gold * 5)
+    # Yarımlar yukarı yuvarlanıyor (Python'un round'u çifte yuvarlıyor).
+    return int(souls * 3 + 0.5), int(gold * 5 + 0.5)
 
 
 def f(value):
