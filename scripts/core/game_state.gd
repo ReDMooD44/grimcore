@@ -73,10 +73,14 @@ var stats: PlayerStats = null
 ## Kritik zarları buradan atılır; testler tohumlayıp tekrarlanabilir kılar.
 var rng := RandomNumberGenerator.new()
 
-## Oyuncunun içinde durduğu tapınak. Dükkân ve yükseltme kuralı arayüzde
-## değil burada, veri katmanında uygulanıyor: tapınak dışından çağrılan
-## buy_item ya da upgrade_stat sessizce reddedilir.
+## Oyuncunun içinde durduğu tapınak. Yükseltme kuralı arayüzde değil
+## burada, veri katmanında uygulanıyor: tapınak dışından çağrılan
+## upgrade_stat sessizce reddedilir.
 var current_shrine: StringName = &""
+## Oyuncunun önünde durduğu tüccar tezgâhı (tapınağın kimliğiyle). Alım ve
+## satım yalnızca burada; tezgâh dışından çağrılan buy_item / sell_item
+## reddedilir.
+var current_shop: StringName = &""
 ## En son olay satırı. HUD sahneyle birlikte yeniden oluştuğunda (ölüm,
 ## dinlenme) son olayı buradan okuyabilsin diye.
 var last_event: String = ""
@@ -160,6 +164,7 @@ func _start_session() -> void:
 	_flush_queued = false
 	_respawning = false
 	current_shrine = &""
+	current_shop = &""
 	_pending_spawn = checkpoint.shrine_id
 	stats.rebuild(ledger)
 	# Oyun her açıldığında boss'lar geri doğuyor; dinlenince ve ölünce değil.
@@ -453,6 +458,19 @@ func is_at_shrine() -> bool:
 	return current_shrine != &""
 
 
+func enter_shop(shrine_id: StringName) -> void:
+	current_shop = shrine_id
+
+
+func exit_shop(shrine_id: StringName) -> void:
+	if current_shop == shrine_id:
+		current_shop = &""
+
+
+func is_at_shop() -> bool:
+	return current_shop != &""
+
+
 ## Bir sonraki seviyenin ruh maliyeti; yükseltilemiyorsa ya da tavandaysa -1.
 func upgrade_cost(stat: StringName) -> int:
 	var def := STAT_TABLE.find(stat)
@@ -490,19 +508,25 @@ func upgrade_stat(stat: StringName) -> bool:
 	return true
 
 
-## Altını harcayıp eşyayı envantere koyar. İkisi aynı yazmaya girer:
-## eşyayı alıp oyunu kapatınca altının geri gelmesi mümkün değil.
+## Altını harcayıp eşyayı envantere koyar; eşyanın yuvası boşsa hemen
+## kuşanır (dolu yuvadaki eşyayı yerinden etmez). Stat'lar PlayerStats'ın
+## tavanıyla kırpılarak gelir. Altın, envanter ve kuşanma aynı yazmaya
+## girer: eşyayı alıp oyunu kapatınca altının geri gelmesi mümkün değil.
 func buy_item(item_id: StringName) -> bool:
-	if not is_at_shrine():
+	if not is_at_shop():
 		return false
 	var item := ITEM_CATALOG.find(item_id)
 	if item == null or ledger.gold < item.price:
 		return false
 	ledger.gold -= item.price
 	_add_item(item_id)
+	var worn := equip_if_free(item_id)
 	gold_changed.emit(ledger.gold)
 	_mark_dirty()
-	_log("%s alındı: %d altın" % [item.display_name, item.price])
+	if worn:
+		_log("%s alındı ve kuşanıldı: %d altın" % [item.display_name, item.price])
+	else:
+		_log("%s alındı (çantada): %d altın" % [item.display_name, item.price])
 	return true
 
 
@@ -511,9 +535,9 @@ func sell_price(item_id: StringName) -> int:
 	return floori(item.price * SELL_RATIO) if item != null else 0
 
 
-## Satılabilir mi: tapınaktayız ve kuşanılmamış bir kopyası var.
+## Satılabilir mi: tezgâhtayız ve kuşanılmamış bir kopyası var.
 func can_sell(item_id: StringName) -> bool:
-	return is_at_shrine() and ITEM_CATALOG.find(item_id) != null \
+	return is_at_shop() and ITEM_CATALOG.find(item_id) != null \
 		and ledger.count(item_id) > equipped_count(item_id)
 
 
@@ -708,6 +732,7 @@ func die() -> void:
 func _respawn_at_checkpoint() -> void:
 	_pending_spawn = checkpoint.shrine_id
 	current_shrine = &""
+	current_shop = &""
 	var scene_path := checkpoint.scene_path
 	if not ResourceLoader.exists(scene_path):
 		push_error("GameState: kontrol noktası sahnesi '%s' yok, varsayılana dönülüyor." % scene_path)
@@ -748,6 +773,7 @@ func travel(target_scene: String, target_portal: StringName) -> void:
 	_pending_spawn = target_portal
 	_arrival_portal = target_portal
 	current_shrine = &""
+	current_shop = &""
 	travel_requested.emit(target_scene, target_portal)
 	if auto_change_scene and is_inside_tree():
 		if not ResourceLoader.exists(target_scene):

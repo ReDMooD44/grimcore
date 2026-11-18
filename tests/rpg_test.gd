@@ -245,9 +245,9 @@ func _test_sell_and_ranged_slot() -> void:
 	GameState.collect("test/sell_1", 0, 0, &"vampir_yuzugu")
 	GameState.collect("test/sell_2", 0, 0, &"vampir_yuzugu")
 	GameState.equip(&"vampir_yuzugu")
-	_check("tapınak dışında satılmıyor", not GameState.sell_item(&"vampir_yuzugu"))
+	_check("tezgâh dışında satılmıyor", not GameState.sell_item(&"vampir_yuzugu"))
 
-	GameState.enter_shrine(&"test")
+	GameState.enter_shop(&"test")
 	var price := GameState.sell_price(&"vampir_yuzugu")
 	_check("satış fiyatı alış fiyatının yarısı",
 		price == floori(GameState.ITEM_CATALOG.find(&"vampir_yuzugu").price * 0.5), "%d altın" % price)
@@ -260,7 +260,7 @@ func _test_sell_and_ranged_slot() -> void:
 	var disk := _ledger_on_disk()
 	_check("satış ve altın aynı yazmada diske gitti",
 		disk.gold == price and disk.count(&"vampir_yuzugu") == 1)
-	GameState.exit_shrine(&"test")
+	GameState.exit_shop(&"test")
 
 	GameState.collect("test/bow", 0, 0, &"av_yayi")
 	_check("menzilli silah ne silah ne aksesuar yuvasına giriyor",
@@ -476,6 +476,7 @@ func _test_inventory_menu() -> void:
 	_check("kapanınca oyun devam ediyor", not get_tree().paused)
 
 	GameState.enter_shrine(&"test")
+	GameState.enter_shop(&"test")
 	menu.open()
 	_check("tapınakta Dükkân ve Tapınak sekmeleri de açılıyor",
 		menu.tab_names() == PackedStringArray(["Envanter", "Dükkân", "Tapınak"]),
@@ -500,6 +501,7 @@ func _test_inventory_menu() -> void:
 
 	menu.close()
 	GameState.exit_shrine(&"test")
+	GameState.exit_shop(&"test")
 	menu.queue_free()
 
 
@@ -508,12 +510,12 @@ func _test_inventory_menu() -> void:
 # ---------------------------------------------------------------------------
 
 func _test_shop() -> void:
-	section("Dükkân (yalnızca tapınakta)")
+	section("Dükkân (yalnızca tezgâhta)")
 	GameState.new_game()
 	GameState.add_gold(100)
-	_check("tapınak dışında satın alma reddediliyor",
+	_check("tezgâh dışında satın alma reddediliyor",
 		not GameState.buy_item(&"kan_yuzugu"))
-	GameState.enter_shrine(&"test")
+	GameState.enter_shop(&"test")
 	_check("yetersiz altınla satın alma reddediliyor",
 		not GameState.buy_item(&"kan_yuzugu") and GameState.gold() == 100)
 
@@ -533,6 +535,54 @@ func _test_shop() -> void:
 	_check("oyunu kapatıp açınca altın iade edilmiyor (kopyalama açığı yok)",
 		GameState.gold() == 350 and GameState.item_count(&"kan_yuzugu") == 1,
 		"altın=%d, adet=%d" % [GameState.gold(), GameState.item_count(&"kan_yuzugu")])
+	GameState.exit_shop(&"test")
+
+	section("Satın alınca boş yuvaya kuşanma")
+	GameState.new_game()
+	GameState.add_gold(5000)
+	GameState.enter_shrine(&"test")
+	_check("tapınakta ama tezgâhta değilken alım reddediliyor",
+		not GameState.buy_item(&"kan_yuzugu"))
+	GameState.exit_shrine(&"test")
+	GameState.enter_shop(&"test")
+	var dmg_before := GameState.stats.value(StatId.DAMAGE)
+	GameState.buy_item(&"demir_kilic")
+	_check("boş silah yuvasına alınan kılıç kuşanılıyor ve stat geliyor",
+		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"demir_kilic"
+			and GameState.stats.value(StatId.DAMAGE) > dmg_before,
+		"silah=%s, hasar %.2f -> %.2f" % [GameState.ledger.equipped_in(Ledger.SLOT_WEAPON),
+			dmg_before, GameState.stats.value(StatId.DAMAGE)])
+	GameState.buy_item(&"gumus_pala")
+	_check("dolu yuvada alınan eşya çantaya giriyor, eldeki değişmiyor",
+		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"demir_kilic"
+			and GameState.item_count(&"gumus_pala") == 1)
+	for _i in 3:
+		GameState.buy_item(&"kan_yuzugu")
+	_check("iki yüzük yuvası dolunca üçüncü yüzük çantada",
+		GameState.equipped_count(&"kan_yuzugu") == 2 and GameState.item_count(&"kan_yuzugu") == 3,
+		"takılı=%d, adet=%d" % [GameState.equipped_count(&"kan_yuzugu"), GameState.item_count(&"kan_yuzugu")])
+	await get_tree().process_frame
+	var bought_disk := _ledger_on_disk()
+	_check("alım, kuşanma ve altın aynı yazmada diskte",
+		bought_disk.equipped_in(Ledger.SLOT_WEAPON) == &"demir_kilic"
+			and bought_disk.gold == GameState.gold())
+	# Tavan: kritik sonuna kadar yükseltilmiş, üstüne kritik veren silah ve
+	# iki tılsım alınıyor; değer tavanı aşmıyor.
+	var crit := GameState.STAT_TABLE.find(StatId.CRIT_CHANCE)
+	GameState.ledger.stat_levels[StatId.CRIT_CHANCE] = crit.max_level()
+	GameState.unequip(Ledger.SLOT_ACCESSORY_1)
+	GameState.unequip(Ledger.SLOT_ACCESSORY_2)
+	GameState.add_gold(100000)
+	GameState.buy_item(&"keskinlik_tilsimi")
+	GameState.buy_item(&"keskinlik_tilsimi")
+	GameState.buy_item(&"ejder_disi")
+	GameState.equip(&"ejder_disi")
+	_check("alınan eşyalar stat'ı tavanın üstüne çıkarmıyor",
+		GameState.stats.value(StatId.CRIT_CHANCE) <= crit.cap + 0.0001
+			and GameState.stats.value(StatId.CRIT_CHANCE) > crit.value_at(crit.max_level()),
+		"kritik %%%.1f / tavan %%%.1f" % [GameState.stats.value(StatId.CRIT_CHANCE) * 100.0, crit.cap * 100.0])
+	GameState.exit_shop(&"test")
+	_check("tezgâhtan çıkınca alım reddediliyor", not GameState.buy_item(&"kan_yuzugu"))
 
 
 func _test_collect() -> void:
