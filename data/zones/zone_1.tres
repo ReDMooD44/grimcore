@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="ZoneProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="ZoneProfile" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/zone_profile.gd" id="1_zone"]
 [ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="2_z1_kemik_asker"]
 [ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="3_z1_magara_sicani"]
-[ext_resource type="Resource" path="res://data/enemies/z1_mahzen_bekcisi.tres" id="4_z1_mahzen_bekcisi"]
+[ext_resource type="Resource" path="res://data/enemies/z1_kemik_okcu.tres" id="4_z1_kemik_okcu"]
+[ext_resource type="Resource" path="res://data/enemies/z1_mahzen_bekcisi.tres" id="5_z1_mahzen_bekcisi"]
 
 [resource]
 script = ExtResource("1_zone")
@@ -16,7 +17,8 @@ exit_damage = 1.65
 exit_armor_pen = 0.0
 exit_health = 200
 enemies = Array[EnemyData]([ExtResource("2_z1_kemik_asker"), ExtResource("3_z1_magara_sicani")])
-boss = ExtResource("4_z1_mahzen_bekcisi")
+ranged_enemies = Array[EnemyData]([ExtResource("4_z1_kemik_okcu")])
+boss = ExtResource("5_z1_mahzen_bekcisi")
 enemy_count = 123
 chest_gold = 200
 souls_target = 800

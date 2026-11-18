@@ -45,6 +45,19 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var burn_resist: float = 0.0
 @export_range(0.0, 1.0, 0.05) var poison_resist: float = 0.0
 
+@export_group("Menzilli")
+## Menzilli düşman: yakına gelmez, mesafe korur, uyarıp mermi atar
+## (Keep ve Shoot durumları). Merminin hasarı attack.damage, uyarısı
+## windup, iki atış arası recovery.
+@export var ranged: bool = false
+@export var projectile_speed: float = 480.0
+## Oyuncuyla arasında tutmaya çalıştığı mesafe.
+@export var preferred_min: float = 260.0
+@export var preferred_max: float = 480.0
+@export var projectile_color: Color = Color(0.9, 0.85, 0.7, 1.0)
+## Merminin bıraktığı yanma: düşen hasarın bu oranı.
+@export_range(0.0, 2.0, 0.05) var projectile_burn: float = 0.0
+
 @export_group("Görünüş")
 @export var color: Color = Color(0.7, 0.4, 0.4, 1.0)
 ## Gövde, çarpışma ve hurtbox bu oranla büyür.

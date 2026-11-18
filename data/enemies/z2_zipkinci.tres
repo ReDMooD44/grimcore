@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="AttackData_hit"]
+script = ExtResource("2_attack")
+animation = &""
+damage = 18
+hit_stop = 0.0
+knockback = Vector2(220, -120)
+lunge_speed = 0.0
+gravity_scale = 1.0
+hitbox_offset = Vector2(20, -20)
+hitbox_size = Vector2(10, 10)
+burn = 0.0
+poison = 0.0
+
+[resource]
+script = ExtResource("1_enemy")
+display_name = "Zıpkıncı"
+max_health = 230
+armor = 20.0
+attack = SubResource("AttackData_hit")
+windup = 0.8
+active = 0.05
+recovery = 1.3
+move_speed = 70.0
+aggro_range = 540.0
+attack_range = 480.0
+knockback_scale = 0.8
+burn_resist = 0.0
+poison_resist = 0.0
+color = Color(0.35, 0.5, 0.55, 1)
+body_scale = 1.0
+is_boss = false
+completes_chapter = 0
+souls = 8
+gold = 4
+first_kill_item = &""
+drops = Array[StringName]([])
+repeat_souls = 0
+repeat_gold = 0
+ranged = true
+projectile_speed = 380.0
+preferred_min = 280.0
+preferred_max = 480.0
+projectile_color = Color(0.55, 0.75, 0.8, 1)
+projectile_burn = 0.0

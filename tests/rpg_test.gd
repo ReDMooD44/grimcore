@@ -916,6 +916,22 @@ func _test_zones() -> void:
 				and item.rarity != ItemData.Rarity.LEGENDARY and item_id != boss.first_kill_item
 		_check("%s: boss'un en az 3 eşyalık ganimeti var, dükkânda satılmıyor" % tag,
 			loot_ok, ", ".join(boss.drops))
+		# Menzilli düşmanlar: bölgede bir tür; girişte 1–3 komboda ölüyor,
+		# oyuncuyu 8–16 isabette öldürüyor, ödülü sıradanların ortalamasında.
+		var ranged_ok := zone.ranged_enemies.size() == 1
+		var ranged_notes := PackedStringArray()
+		for shooter in zone.ranged_enemies:
+			var shooter_combos := _combos(shooter, combo, zone.entry_damage, zone.entry_armor_pen)
+			var shooter_hits := zone.entry_health / _hit_damage(shooter)
+			var reward_ratio := shooter.souls / maxf(_average(zone.enemies, "souls"), 1.0)
+			ranged_notes.append("%s: %.1f kombo, %.1f isabet, ödül ×%.2f" % [
+				shooter.display_name, shooter_combos, shooter_hits, reward_ratio])
+			ranged_ok = ranged_ok and shooter.ranged and shooter_combos >= 1.0 and shooter_combos <= 3.0 \
+				and shooter_hits >= 8.0 and shooter_hits <= 16.0 and absf(reward_ratio - 1.0) <= 0.3 \
+				and shooter.preferred_min >= 260.0 and shooter.preferred_max <= 480.0 \
+				and shooter.windup >= 0.6 and shooter.windup <= 0.8
+		_check("%s: bir menzilli tür; girişte 1–3 kombo, oyuncu 8–16 isabette ölür" % tag,
+			ranged_ok, ", ".join(ranged_notes))
 		var souls := zone.enemy_count * _average(zone.enemies, "souls") + boss.souls
 		var gold := zone.enemy_count * _average(zone.enemies, "gold") + zone.chest_gold + boss.gold
 		_check("%s: ruh ve altın geliri hedefin ±%%15'i içinde" % tag,
@@ -940,6 +956,12 @@ func _test_zones() -> void:
 		if after.boss.max_health <= before.boss.max_health \
 				or after.boss.attack.damage <= before.boss.attack.damage:
 			boss_ok = false
+		if not before.ranged_enemies.is_empty() and not after.ranged_enemies.is_empty():
+			var a := before.ranged_enemies[0]
+			var b := after.ranged_enemies[0]
+			if b.max_health <= a.max_health or _hit_damage(b) <= _hit_damage(a):
+				growth_failures.append("%d→%d menzilli: %s ≤ %s" % [
+					before.order, after.order, b.display_name, a.display_name])
 	_check("her bölgenin en zayıf düşmanı, öncekinin en güçlüsünden güçlü ve değerli",
 		growth_failures.is_empty(), ", ".join(growth_failures))
 	_check("boss'lar bölge bölge güçleniyor", boss_ok)

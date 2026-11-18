@@ -33,7 +33,18 @@ ENEMIES = [
      (0.90, 0.45, 0.20), 0.9, False, 70, 17, (240, -150), (28, -22), (42, 30), 260),
     ("z3_kul_lordu", "Kül Lordu", 2800, 50, 46, 0.70, 0.18, 0.70, 85, 360, 96, 0.0,
      (0.45, 0.20, 0.15), 2.2, True, 1500, 300, (380, -260), (64, -48), (96, 70), 160),
+    # Menzilli türler (her bölgeye bir). Menzil = preferred_max; hitbox ve
+    # öne kayma kullanılmıyor (mermi atıyorlar). Ödülleri bölgenin
+    # sıradanlarının ortalaması (rescale_rewards).
+    ("z1_kemik_okcu", "Kemik Okçu", 120, 0, 9, 0.65, 0.05, 1.0, 80, 520, 460, 1.2,
+     (0.75, 0.72, 0.62), 0.9, False, 12, 5, (160, -100), (20, -20), (10, 10), 0),
+    ("z2_zipkinci", "Zıpkıncı", 230, 20, 18, 0.80, 0.05, 1.3, 70, 540, 480, 0.8,
+     (0.35, 0.50, 0.55), 1.0, False, 35, 13, (220, -120), (20, -20), (10, 10), 0),
+    ("z3_kul_buyucusu", "Kül Büyücüsü", 330, 10, 20, 0.70, 0.05, 1.2, 75, 560, 480, 0.9,
+     (0.60, 0.25, 0.30), 1.0, False, 80, 18, (200, -120), (20, -20), (10, 10), 0),
 ]
+# Bölge sırası -> menzilli tür.
+RANGED = {1: "z1_kemik_okcu", 2: "z2_zipkinci", 3: "z3_kul_buyucusu"}
 
 # sıra, ad, giriş (hasar, delme, can), çıkış (hasar, delme, can),
 # sıradan türler, boss, düşman sayısı, sandık altını, ruh hedefi, altın hedefi
@@ -66,6 +77,11 @@ EXTRAS = {
     "z3_alev_cini": dict(burn=0.35, burn_resist=1.0),
     "z3_kul_lordu": dict(burn=0.25, burn_resist=0.75, item="kul_lordunun_zirhi",
                          drops=["kor_zirhi", "ruh_feneri", "ates_bombasi"]),
+    # Menzilliler: mermi hızı, tutulan mesafe, mermi rengi, merminin yanması.
+    "z1_kemik_okcu": dict(ranged=True, pspeed=560, pmin=260, pmax=460, pcolor=(0.90, 0.88, 0.75)),
+    "z2_zipkinci": dict(ranged=True, pspeed=380, pmin=280, pmax=480, pcolor=(0.55, 0.75, 0.80)),
+    "z3_kul_buyucusu": dict(ranged=True, pspeed=420, pmin=280, pmax=480, pcolor=(1.0, 0.50, 0.15),
+                            pburn=0.4, burn_resist=0.5),
 }
 NORMALS = {
     "z1": ["z1_kemik_asker", "z1_magara_sicani"],
@@ -101,6 +117,8 @@ def rescale_rewards():
             for n, v in zip(normals, values):
                 rows[n][col] = v
             previous_max[col] = max(values)
+            # Menzilli tür sıradanların ortalamasını veriyor.
+            rows[RANGED[order]][col] = max(1, round(sum(values) / len(values)))
         new_zones.append(zone[:6] + (count,) + zone[7:])
     ZONES = new_zones
     for i, r in enumerate(ENEMIES):
@@ -170,6 +188,12 @@ first_kill_item = &"{extra.get("item", "")}"
 drops = Array[StringName]([{", ".join(f'&"{d}"' for d in extra.get("drops", []))}])
 repeat_souls = {repeat[0]}
 repeat_gold = {repeat[1]}
+ranged = {"true" if extra.get("ranged") else "false"}
+projectile_speed = {f(extra.get("pspeed", 480))}
+preferred_min = {f(extra.get("pmin", 260))}
+preferred_max = {f(extra.get("pmax", 480))}
+projectile_color = Color({extra.get("pcolor", (0.9, 0.85, 0.7))[0]}, {extra.get("pcolor", (0.9, 0.85, 0.7))[1]}, {extra.get("pcolor", (0.9, 0.85, 0.7))[2]}, 1)
+projectile_burn = {f(extra.get("pburn", 0.0))}
 """
     with open(os.path.join(ENEMY_DIR, eid + ".tres"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
@@ -177,11 +201,13 @@ repeat_gold = {repeat[1]}
 
 def write_zone(row):
     (order, name, entry, exit_, normals, boss, count, chest, souls, gold) = row
-    ids = normals + [boss]
+    ranged = RANGED[order]
+    ids = normals + [ranged, boss]
     ext = "\n".join(
         f'[ext_resource type="Resource" path="res://data/enemies/{eid}.tres" id="{i + 2}_{eid}"]'
         for i, eid in enumerate(ids))
     enemy_refs = ", ".join(f'ExtResource("{i + 2}_{eid}")' for i, eid in enumerate(normals))
+    ranged_ref = f'ExtResource("{len(normals) + 2}_{ranged}")'
     boss_ref = f'ExtResource("{len(ids) + 1}_{boss}")'
     text = f"""[gd_resource type="Resource" script_class="ZoneProfile" load_steps={len(ids) + 2} format=3]
 
@@ -199,6 +225,7 @@ exit_damage = {f(exit_[0])}
 exit_armor_pen = {f(exit_[1])}
 exit_health = {exit_[2]}
 enemies = Array[EnemyData]([{enemy_refs}])
+ranged_enemies = Array[EnemyData]([{ranged_ref}])
 boss = {boss_ref}
 enemy_count = {count}
 chest_gold = {chest}

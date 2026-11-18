@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="2_hurtbox"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_attack.gd" id="9_attack"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_dead.gd" id="11_dead"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_patrol.gd" id="12_patrol"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_keep.gd" id="13_keep"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_shoot.gd" id="14_shoot"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(28, 50)
@@ -108,6 +110,12 @@ script = ExtResource("9_attack")
 
 [node name="Patrol" type="Node" parent="StateMachine"]
 script = ExtResource("12_patrol")
+
+[node name="Keep" type="Node" parent="StateMachine"]
+script = ExtResource("13_keep")
+
+[node name="Shoot" type="Node" parent="StateMachine"]
+script = ExtResource("14_shoot")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("11_dead")

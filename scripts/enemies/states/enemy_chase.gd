@@ -17,6 +17,11 @@ func physics_update(delta: float) -> void:
 		transition_requested.emit(&"Idle", {})
 		return
 
+	# Menzilli düşman kovalamaz: mesafe korur ve atar.
+	if enemy.data.ranged:
+		transition_requested.emit(&"Keep", {})
+		return
+
 	enemy.face_player()
 	if enemy.in_attack_range():
 		transition_requested.emit(&"Attack", {})

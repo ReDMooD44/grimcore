@@ -29,6 +29,7 @@ const PLAYER_GROUP := &"player"
 ## Oyuncuyu fark etmek için dikeyde en fazla bu kadar uzakta olmalı.
 ## Yoksa üstteki platformda duran oyuncunun altında boşuna bekler.
 const VERTICAL_SIGHT := 110.0
+const PROJECTILE_SCENE := preload("res://scenes/combat/enemy_projectile.tscn")
 
 ## Türün sayıları.
 @export var data: EnemyData
@@ -169,6 +170,33 @@ func strike() -> void:
 		return
 	hitbox.activate(data.attack, facing)
 	velocity.x = facing * data.attack.lunge_speed
+
+
+## Göz hizasından oyuncunun gövdesine dünya katmanında engel yok mu?
+## Menzilli düşman duvarın arkasındakine atmasın.
+func has_line_of_sight() -> bool:
+	var target := player()
+	if target == null:
+		return false
+	var query := PhysicsRayQueryParameters2D.create(_eye(), target.global_position + Vector2(0.0, -20.0), 1)
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Menzilli atış: göz hizasından oyuncuya doğru bir mermi.
+func shoot_projectile() -> void:
+	var target := player()
+	if target == null:
+		return
+	var projectile := PROJECTILE_SCENE.instantiate() as EnemyProjectile
+	var start := _eye() + Vector2(facing * 18.0, 0.0)
+	projectile.launch(target.global_position + Vector2(0.0, -20.0) - start, data)
+	projectile.position = start
+	get_parent().add_child(projectile)
+
+
+func _eye() -> Vector2:
+	return global_position + Vector2(0.0, -22.0 * data.body_scale)
 
 
 # ---------------------------------------------------------------------------

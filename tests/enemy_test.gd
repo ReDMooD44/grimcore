@@ -43,8 +43,136 @@ func _ready() -> void:
 	await _test_patrol()
 	await _test_patrol_on_platform()
 	await _test_patrol_chase_and_return()
+	await _test_ranged_keeps_distance()
+	await _test_ranged_warns_then_shoots()
+	await _test_ranged_shield()
+	await _test_ranged_wall_blocks_sight()
+	await _test_ranged_fireball_burns()
 
 	finish()
+
+
+# ---------------------------------------------------------------------------
+# Menzilli
+# ---------------------------------------------------------------------------
+
+const ARCHER := "res://data/enemies/z1_kemik_okcu.tres"
+const MAGE := "res://data/enemies/z3_kul_buyucusu.tres"
+
+
+func _enemy_projectiles() -> Array[EnemyProjectile]:
+	var found: Array[EnemyProjectile] = []
+	for child in _world.get_children():
+		if child is EnemyProjectile and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+func _clear_enemy_projectiles() -> void:
+	for p in _enemy_projectiles():
+		p.queue_free()
+
+
+func _test_ranged_keeps_distance() -> void:
+	section("Menzilli")
+	await _reset(-150.0)
+	var archer := _spawn(ARCHER, 0.0, "test/archer_keep")
+	await _step(120)
+	var distance := absf(archer.global_position.x - _player.global_position.x)
+	_check("menzilli düşman mesafe koruyor (yaklaşınca geri çekiliyor)", distance >= 240.0,
+		"mesafe=%.0f" % distance)
+	archer.queue_free()
+	_clear_enemy_projectiles()
+	await _step(2)
+
+
+func _test_ranged_warns_then_shoots() -> void:
+	await _reset(-350.0)
+	var data := load(ARCHER) as EnemyData
+	var archer := _spawn(ARCHER, 0.0, "test/archer_shoot")
+	var warned_at := -1
+	var shot_at := -1
+	var hp := GameState.health()
+	var hit := false
+	for frame in 300:
+		await _step(1)
+		if warned_at < 0 and archer.telegraph.visible:
+			warned_at = frame
+		if shot_at < 0 and not _enemy_projectiles().is_empty():
+			shot_at = frame
+		if GameState.health() < hp:
+			hit = true
+			break
+	_check("menzilli düşman uyarıdan sonra atıyor",
+		warned_at >= 0 and shot_at > warned_at and (shot_at - warned_at) / 60.0 >= data.windup - 0.05,
+		"uyarı=%d, atış=%d. kare (en az %.2f sn)" % [warned_at, shot_at, data.windup])
+	_check("mermi oyuncuya hasarı kadar vuruyor", hit and hp - GameState.health() == data.attack.damage,
+		"düşen=%d, hasar=%d" % [hp - GameState.health(), data.attack.damage])
+	archer.queue_free()
+	_clear_enemy_projectiles()
+	await _step(2)
+
+
+func _test_ranged_shield() -> void:
+	await _reset(-350.0)
+	_equip_ranged(&"tahta_kalkan")
+	var shield := GameState.ITEM_CATALOG.find(&"tahta_kalkan").shield
+	_player.set_facing(1)
+	Input.action_press(&"shoot")
+	await _step(20)
+	var data := load(ARCHER) as EnemyData
+	var archer := _spawn(ARCHER, 0.0, "test/archer_shield")
+	var flags := [false]
+	var on_block := func(_p: bool) -> void: flags[0] = true
+	_player.blocked.connect(on_block)
+	var hp := GameState.health()
+	await _wait_until(func() -> bool: return flags[0] or GameState.health() < hp, 300)
+	Input.action_release(&"shoot")
+	_player.blocked.disconnect(on_block)
+	var expected := roundi(data.attack.damage * (1.0 - shield.block_reduction))
+	_check("kalkan menzilli mermiyi önden karşılıyor",
+		flags[0] and hp - GameState.health() == expected,
+		"bloklandı=%s, düşen=%d, beklenen=%d" % [flags[0], hp - GameState.health(), expected])
+	archer.queue_free()
+	_clear_enemy_projectiles()
+	GameState.unequip(Ledger.SLOT_OFFHAND)
+	await _step(2)
+
+
+func _test_ranged_wall_blocks_sight() -> void:
+	await _reset(-350.0)
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(30.0, 300.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, -150.0)
+	wall.add_child(shape)
+	wall.position = Vector2(-170.0, 0.0)
+	_world.add_child(wall)
+	var archer := _spawn(ARCHER, 0.0, "test/archer_wall")
+	var shots := 0
+	for i in 240:
+		await _step(1)
+		shots = maxi(shots, _enemy_projectiles().size())
+	_check("araya duvar girince menzilli düşman atmıyor", shots == 0, "mermi=%d" % shots)
+	archer.queue_free()
+	wall.queue_free()
+	await _step(2)
+
+
+func _test_ranged_fireball_burns() -> void:
+	await _reset(-350.0)
+	_player.status.clear()
+	var mage := _spawn(MAGE, 0.0, "test/mage")
+	var hp := GameState.health()
+	await _wait_until(func() -> bool: return GameState.health() < hp, 300)
+	await _step(2)
+	_check("Kül Büyücüsü'nün ateş topu yakıyor", _player.status.is_active(StatusEffects.Kind.BURN))
+	mage.queue_free()
+	_clear_enemy_projectiles()
+	_player.status.clear()
+	await _step(2)
 
 
 # ---------------------------------------------------------------------------

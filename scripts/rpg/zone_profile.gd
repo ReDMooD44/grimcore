@@ -30,6 +30,10 @@ extends Resource
 @export_group("Düşmanlar")
 ## Sıradan, dinlenince geri gelen türler.
 @export var enemies: Array[EnemyData] = []
+## Menzilli türler. Ayrı liste: yakın dövüşçülerin savrulma ve uyarı
+## varsayımları onları kapsamıyor. Gelir hesabında sıradanlarla birlikte
+## sayılıyorlar (ödülleri sıradanların ortalamasında).
+@export var ranged_enemies: Array[EnemyData] = []
 ## Bölge sonu. Oyuncu ona bölge sonundaki gücüyle varıyor.
 @export var boss: EnemyData
 

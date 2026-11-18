@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="ZoneProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="ZoneProfile" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/rpg/zone_profile.gd" id="1_zone"]
 [ext_resource type="Resource" path="res://data/enemies/z3_kul_muhafizi.tres" id="2_z3_kul_muhafizi"]
 [ext_resource type="Resource" path="res://data/enemies/z3_alev_cini.tres" id="3_z3_alev_cini"]
-[ext_resource type="Resource" path="res://data/enemies/z3_kul_lordu.tres" id="4_z3_kul_lordu"]
+[ext_resource type="Resource" path="res://data/enemies/z3_kul_buyucusu.tres" id="4_z3_kul_buyucusu"]
+[ext_resource type="Resource" path="res://data/enemies/z3_kul_lordu.tres" id="5_z3_kul_lordu"]
 
 [resource]
 script = ExtResource("1_zone")
@@ -16,7 +17,8 @@ exit_damage = 2.45
 exit_armor_pen = 0.25
 exit_health = 300
 enemies = Array[EnemyData]([ExtResource("2_z3_kul_muhafizi"), ExtResource("3_z3_alev_cini")])
-boss = ExtResource("4_z3_kul_lordu")
+ranged_enemies = Array[EnemyData]([ExtResource("4_z3_kul_buyucusu")])
+boss = ExtResource("5_z3_kul_lordu")
 enemy_count = 118
 chest_gold = 200
 souls_target = 3700
