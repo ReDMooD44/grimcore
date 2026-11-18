@@ -21,16 +21,6 @@ TOUCH = "res://scripts/ui/touch_controls.gd"
 RESPAWN = "res://scripts/levels/respawn_zone.gd"
 SECTION_CLOCK = "res://scripts/levels/section_clock.gd"
 
-HINTS = """A / D  ·  ← →      hareket
-SPACE / K            zıpla  (havada tekrar: çift zıplama)
-SHIFT / L             dash
-J / X                      saldır  (bas ya da basılı tut: 3'lü kombo)
-C / U                      yan el: menzilli atış ya da kalkan (basılı tut)
-Q / H                      iksir iç
-E / ↑                      dinlen, sandık aç
-I / Tab                   envanter  (tapınakta: dükkân ve yükseltme)"""
-
-
 def color(rgb, alpha=1):
     return "Color(%s, %s, %s, %s)" % (rgb[0], rgb[1], rgb[2], alpha)
 

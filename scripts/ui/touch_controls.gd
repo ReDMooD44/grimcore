@@ -21,8 +21,8 @@ const SETTING := &"grimcore/force_touch_controls"
 
 ## eylem, yazı, yarıçap, köşe, köşeden uzaklık
 const LAYOUT := [
-	[&"move_left", "◀", 70, &"bl", Vector2(100, 110)],
-	[&"move_right", "▶", 70, &"bl", Vector2(260, 110)],
+	[&"move_left", "", 70, &"bl", Vector2(100, 110)],
+	[&"move_right", "", 70, &"bl", Vector2(260, 110)],
 	[&"attack", "Saldır", 80, &"br", Vector2(120, 120)],
 	[&"jump", "Zıpla", 62, &"br", Vector2(290, 90)],
 	[&"dash", "Dash", 58, &"br", Vector2(130, 300)],
@@ -45,6 +45,7 @@ func _ready() -> void:
 		var visual := TouchVisual.new()
 		visual.radius = entry[2]
 		visual.text = entry[1]
+		visual.shape = {&"move_left": &"left", &"move_right": &"right"}.get(entry[0], &"")
 		add_child(visual)
 		_buttons[entry[0]] = visual
 		_radius[entry[0]] = float(entry[2])
@@ -171,6 +172,8 @@ func _process(_delta: float) -> void:
 class TouchVisual extends Node2D:
 	var radius: float = 60.0
 	var text: String = ""
+	## &"left" / &"right": yazı yerine çizilmiş üçgen (yazı tipinde ok yok).
+	var shape: StringName = &""
 	var _down: bool = false
 
 	func set_down(down: bool) -> void:
@@ -180,6 +183,13 @@ class TouchVisual extends Node2D:
 	func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius, Color(1, 1, 1, 0.28 if _down else 0.14))
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.55), 3.0)
+		if shape != &"":
+			var r := radius * 0.4
+			var dir := -1.0 if shape == &"left" else 1.0
+			draw_colored_polygon(PackedVector2Array([Vector2(dir * r, 0.0),
+				Vector2(-dir * r * 0.6, -r * 0.85), Vector2(-dir * r * 0.6, r * 0.85)]),
+				Color(1, 1, 1, 0.85))
+			return
 		var font := ThemeDB.fallback_font
 		var font_size := int(clampf(radius * 0.36, 16, 28))
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

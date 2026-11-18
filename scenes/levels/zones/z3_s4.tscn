@@ -144,7 +144,7 @@ position = Vector2(110, 0)
 portal_id = &"z3_s4_west"
 target_scene = "res://scenes/levels/zones/z3_s3.tscn"
 target_portal = &"z3_s3_east"
-label = "← 3-3"
+label = "‹ 3-3"
 requires_chapter = 0
 
 [node name="Floor2" type="StaticBody2D" parent="World"]
@@ -1447,7 +1447,7 @@ position = Vector2(32470, 0)
 portal_id = &"z3_s4_east"
 target_scene = "res://scenes/levels/test_arena.tscn"
 target_portal = &"camp_east"
-label = "Kamp →"
+label = "Kamp ›"
 requires_chapter = 3
 
 [node name="KillZone" type="Area2D" parent="World"]

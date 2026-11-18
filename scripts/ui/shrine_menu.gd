@@ -73,7 +73,7 @@ func _on_open() -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	_souls.text = "◈ %d ruh" % GameState.souls()
+	_souls.text = "%d ruh" % GameState.souls()
 	for row in _rows:
 		row.refresh()
 

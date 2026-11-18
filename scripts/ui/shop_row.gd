@@ -49,11 +49,11 @@ func refresh() -> void:
 	_owned.text = "sende %d%s" % [owned, " · %d takılı" % worn if worn > 0 else ""] if owned > 0 else ""
 	if mode == &"sell":
 		var price := GameState.sell_price(item_id)
-		_price.text = "%d ●" % price
-		_button.text = "Sat %d ●" % price
+		_price.text = "%d altın" % price
+		_button.text = "Sat %d" % price
 		_button.disabled = not GameState.can_sell(item_id)
 	else:
-		_price.text = "%d ●" % item.price
+		_price.text = "%d altın" % item.price
 		_button.text = "Al"
 		_button.disabled = GameState.gold() < item.price or not GameState.is_at_shop()
 

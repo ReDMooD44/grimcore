@@ -2,7 +2,7 @@ class_name UpgradeRow
 extends HBoxContainer
 
 ## Tapınak menüsünde bir yükseltme satırı (scenes/ui/upgrade_row.tscn):
-## ad, seviye, şimdiki → sonraki değer ve "Yükselt N ◈" düğmesi.
+## ad, seviye, şimdiki → sonraki değer ve "Yükselt N ruh" düğmesi.
 ##
 ## Düğmenin durumu her seferinde GameState'ten hesaplanıyor; satır kendi
 ## durumunu tutmuyor. Menü souls_changed / stats_changed gelince refresh()
@@ -43,8 +43,8 @@ func refresh() -> void:
 	_level.text = "Sv %d/%d" % [level, def.max_level()]
 	var now := StatId.format_value(stat, def.value_at(level))
 	if cost >= 0:
-		_value.text = "%s → %s" % [now, StatId.format_value(stat, def.value_at(level + 1))]
-		_button.text = "Yükselt %d ◈" % cost
+		_value.text = "%s › %s" % [now, StatId.format_value(stat, def.value_at(level + 1))]
+		_button.text = "Yükselt %d ruh" % cost
 	else:
 		_value.text = now
 		_button.text = "En üst"

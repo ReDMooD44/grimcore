@@ -152,7 +152,7 @@ func _build_rows() -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	_gold.text = "● %d altın" % GameState.gold()
+	_gold.text = "%d altın" % GameState.gold()
 	for row in _rows:
 		row.refresh()
 	_refresh_details()
@@ -174,7 +174,7 @@ func _refresh_details() -> void:
 	if _tab == &"buy":
 		lines.append("Fiyat: %d altın" % item.price)
 		lines.append("Kuşanılınca: %s yuvası %s" % [item.slot_name(),
-			"boş → takılır" if GameState.has_free_slot_for(_selected) else "dolu → çantaya"])
+			"boş › takılır" if GameState.has_free_slot_for(_selected) else "dolu › çantaya"])
 	else:
 		lines.append("Satış: %d altın" % GameState.sell_price(_selected))
 	_details.text = "\n".join(lines)

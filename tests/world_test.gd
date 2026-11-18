@@ -61,6 +61,7 @@ func _ready() -> void:
 	await _test_ui_events()
 	await _test_shop_counter()
 	_test_scene_wiring()
+	await _test_font_glyphs()
 	await _test_hud()
 	await _test_touch_controls()
 
@@ -127,6 +128,99 @@ func _x_in(node: Node, root: Node) -> float:
 			x += (current as Node2D).position.x
 		current = current.get_parent()
 	return x
+
+
+## Arayüzde ve dünyadaki yazılarda yazı tipinde olmayan karakter yok
+## (web'de ve telefonda boş kutu olarak çıkıyorlar).
+func _test_font_glyphs() -> void:
+	section("Yazı tipi")
+	GameState.new_game()
+	var bad := PackedStringArray()
+	var texts: Array[String] = []
+	var shop: ShopMenu = load("res://scenes/ui/shop_menu.tscn").instantiate()
+	var shrine: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
+	var inventory := InventoryMenu.new()
+	var pause := CanvasLayer.new()
+	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	var hud: Control = load("res://scenes/ui/hud.tscn").instantiate()
+	for node in [shop, shrine, inventory, pause, touch, hud]:
+		add_child(node)
+	await _step(2)
+	GameState.enter_shop(&"glyph")
+	GameState.enter_shrine(&"glyph")
+	var stock: Array[StringName] = []
+	for item in GameState.ITEM_CATALOG.items:
+		stock.append(item.id)
+		GameState.collect("test/glyph_%s" % item.id, 0, 0, item.id)
+	UiEvents.shop_requested.emit(&"glyph", stock)
+	await _step(2)
+	for item in GameState.ITEM_CATALOG.items:
+		shop.select(item.id)
+		texts.append(shop.details_text())
+		texts.append(item.summary())
+	_collect_texts(shop, texts)
+	shop.show_tab(&"sell")
+	await _step(2)
+	_collect_texts(shop, texts)
+	shop.close()
+	UiEvents.shrine_menu_requested.emit(&"glyph", SELF_SCENE)
+	await _step(2)
+	_collect_texts(shrine, texts)
+	shrine.close()
+	inventory.open()
+	_collect_texts(inventory, texts)
+	texts.append_array(inventory.stat_lines())
+	inventory.close()
+	texts.append(pause.KEYS_TEXT)
+	_collect_texts(pause, texts)
+	_collect_texts(hud, texts)
+	for visual in touch.get_children():
+		if &"text" in visual:
+			texts.append(visual.text)
+	for path in ["res://scenes/levels/test_arena.tscn", "res://scenes/levels/zones/z1_s1.tscn",
+			"res://scenes/levels/zones/z1_s4.tscn", "res://scenes/levels/zones/z3_s4.tscn"]:
+		var root: Node = load(path).instantiate()
+		_collect_texts(root, texts)
+		root.free()
+	for scene in ["res://scenes/world/chest.tscn", "res://scenes/world/shrine.tscn",
+			"res://scenes/world/shop_counter.tscn"]:
+		var spot: Interactable = load(scene).instantiate()
+		texts.append(spot.prompt_text())
+		spot.free()
+	for text in texts:
+		var missing := _missing_glyphs(text)
+		if not missing.is_empty():
+			bad.append("'%s' <- %s" % [text.substr(0, 40).replace("
+", " "), missing])
+	_check("arayüz ve dünya yazılarında yazı tipinde olmayan karakter yok",
+		bad.is_empty(), " | ".join(bad))
+	GameState.exit_shop(&"glyph")
+	GameState.exit_shrine(&"glyph")
+	get_tree().paused = false
+	for node in [shop, shrine, inventory, pause, touch, hud]:
+		node.queue_free()
+	await _step(2)
+
+
+func _collect_texts(node: Node, out: Array[String]) -> void:
+	if node is Label or node is Button:
+		out.append(node.text)
+	elif node is Portal:
+		out.append(node.label)
+	for child in node.get_children():
+		_collect_texts(child, out)
+
+
+func _missing_glyphs(text: String) -> String:
+	var font := ThemeDB.fallback_font
+	var missing := ""
+	for i in text.length():
+		var code := text.unicode_at(i)
+		if code > 32 and not font.has_char(code) and not missing.contains(text[i]):
+			missing += text[i]
+	return missing
 
 
 func _test_shop_counter() -> void:

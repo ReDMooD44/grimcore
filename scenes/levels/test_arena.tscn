@@ -111,7 +111,7 @@ position = Vector2(1210, 0)
 portal_id = &"camp_east"
 target_scene = "res://scenes/levels/zones/z1_s1.tscn"
 target_portal = &"z1_s1_west"
-label = "1. Unutulmuş Mahzen →"
+label = "1. Unutulmuş Mahzen ›"
 
 [node name="Sign" type="Label" parent="World"]
 offset_left = 960.0
@@ -120,7 +120,7 @@ offset_right = 1440.0
 offset_bottom = -260.0
 theme_override_colors/font_color = Color(0.85, 0.8, 0.65, 0.85)
 theme_override_font_sizes/font_size = 26
-text = "Bölgeler →"
+text = "Bölgeler ›"
 
 [node name="Player" parent="." instance=ExtResource("6_player")]
 position = Vector2(-120, -10)

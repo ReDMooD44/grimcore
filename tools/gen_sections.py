@@ -714,7 +714,7 @@ def build(zone, index):
     x, y = 0, 0
     w_scene, w_portal, w_label = west_link(zone, index)
     ctx.begin_piece("portal_alani")
-    w, y = portal_alani(ctx, x, y, "west", w_scene, w_portal, "← %s" % w_label)
+    w, y = portal_alani(ctx, x, y, "west", w_scene, w_portal, "‹ %s" % w_label)
     x += w
     ctx.floor(x, x + SAFE_PX, y)
     x += SAFE_PX
@@ -755,7 +755,7 @@ def build(zone, index):
     x += SAFE_PX
     e_scene, e_portal, e_label, chapter = east_link(zone, index)
     ctx.begin_piece("portal_alani")
-    w, y = portal_alani(ctx, x, y, "east", e_scene, e_portal, "%s →" % e_label, chapter)
+    w, y = portal_alani(ctx, x, y, "east", e_scene, e_portal, "%s ›" % e_label, chapter)
     x += w
     ctx.info["walk_px"] = x
 

@@ -293,7 +293,7 @@ func _refresh_gear() -> void:
 
 
 func _hint_text() -> String:
-	return "↑↓ seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   I/Esc kapat"
+	return "yukarı/aşağı seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   I/Esc kapat"
 
 
 func _gear_name(slot: StringName) -> String:

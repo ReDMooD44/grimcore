@@ -7,13 +7,13 @@ extends CanvasLayer
 ## sırasında açılmaz.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
-const KEYS_TEXT := """A / D  ·  ← →      hareket
+const KEYS_TEXT := """A / D  ·  sol/sağ ok     hareket
 SPACE / K            zıpla  (havada tekrar: çift zıplama)
 SHIFT / L             dash  (bas: kısa, basılı tut: uzun)
 J / X                      saldır  (bas ya da basılı tut: 3'lü kombo)
 C / U                      yan el: menzilli atış ya da kalkan (basılı tut)
 Q / H                      iksir iç
-E / ↑                      tapınak (dinlen, yükselt), dükkân, sandık aç
+E / yukarı ok         tapınak (dinlen, yükselt), dükkân, sandık aç
 I / Tab                   envanter  (kuşan, çıkar)
 Esc                        pause"""
 

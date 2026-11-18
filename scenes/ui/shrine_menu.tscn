@@ -59,7 +59,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.75, 1, 1)
 theme_override_font_sizes/font_size = 22
-text = "◈ 0 ruh"
+text = "0 ruh"
 
 [node name="RestLine" type="HBoxContainer" parent="Center/Panel/Margin/Column"]
 layout_mode = 2

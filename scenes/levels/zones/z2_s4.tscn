@@ -159,7 +159,7 @@ position = Vector2(110, 0)
 portal_id = &"z2_s4_west"
 target_scene = "res://scenes/levels/zones/z2_s3.tscn"
 target_portal = &"z2_s3_east"
-label = "← 2-3"
+label = "‹ 2-3"
 requires_chapter = 0
 
 [node name="Floor2" type="StaticBody2D" parent="World"]
@@ -1799,7 +1799,7 @@ position = Vector2(42360, 0)
 portal_id = &"z2_s4_east"
 target_scene = "res://scenes/levels/zones/z3_s1.tscn"
 target_portal = &"z3_s1_west"
-label = "Kül Tapınağı →"
+label = "Kül Tapınağı ›"
 requires_chapter = 2
 
 [node name="KillZone" type="Area2D" parent="World"]

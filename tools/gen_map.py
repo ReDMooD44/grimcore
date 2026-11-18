@@ -56,8 +56,8 @@ def main():
     s.node("PortalZ1", instance=kit.PORTAL, props={
         "position": (PORTAL_X, 0), "portal_id": kit.sname("camp_east"),
         "target_scene": "res://scenes/levels/zones/z1_s1.tscn",
-        "target_portal": kit.sname("z1_s1_west"), "label": "1. Unutulmuş Mahzen →"})
-    s.label(960, -300, "Bölgeler →")
+        "target_portal": kit.sname("z1_s1_west"), "label": "1. Unutulmuş Mahzen ›"})
+    s.label(960, -300, "Bölgeler ›")
 
     s.player(-120, -10)
     s.node("Dummy", parent=".", instance="res://scenes/enemies/dummy.tscn", props={"position": (200, 0)})
