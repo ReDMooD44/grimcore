@@ -133,6 +133,10 @@ Oyun yeniden açılıp boss yeniden kesilince yalnızca küçük tekrar ödülü
 ortalama ruhunun 3, altınının 5 katı. Kapat-aç-kes döngüsü artık bir gelir
 kaynağı değil.
 
+Boss'un ayrıca üç eşyalık bir ganimeti (`drops`) var. Her kesilişte, ilki de
+dahil, oyuncunun henüz sahip olmadığı bir ganimet eşyası rastgele düşüyor
+(`GameState.roll_boss_drop`); hepsi toplanınca düşmüyor.
+
 Düşman `_ready`'sinde kendi kaydına bakıyor; ölmüşse durum makinesini hiç
 başlatmadan siliniyor. Ödülü `DefeatReward` düğümü `GameState.reward_defeat`
 üzerinden veriyor; ilk kesiliş mi tekrar mı, oraya GameState karar veriyor.

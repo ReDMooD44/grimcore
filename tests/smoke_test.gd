@@ -214,6 +214,7 @@ func _test_combo() -> void:
 
 	var hp_start := _dummy.health
 	var dummy_x := _dummy.global_position.x
+	var player_x := _player.global_position.x
 	# Her hasar olayını ayrı ayrı sayıyoruz: çift hasar buradan yakalanır.
 	# Vuruş anındaki konumu da not ediyoruz; aradaki farklar her vuruşun
 	# kuklayı ne kadar ittiğini veriyor.
@@ -271,10 +272,12 @@ func _test_combo() -> void:
 	_check("kukla geriye savruldu",
 		_dummy.global_position.x - dummy_x > 5.0,
 		"x kayması=%.1f piksel" % (_dummy.global_position.x - dummy_x))
+	_check("duran karakter vururken öne atılmıyor",
+		absf(_player.global_position.x - player_x) < 1.0,
+		"oyuncu x kayması=%.1f piksel" % (_player.global_position.x - player_x))
 
 	# Eskiden ilk iki vuruşun savrulması o kadar zayıftı ki kukla yerinde
-	# duruyor, sadece finiş onu itiyordu; karakter de vuruş kaymasıyla
-	# içinden geçiyordu.
+	# duruyor, sadece finiş onu itiyordu.
 	_dummy.health_changed.disconnect(on_hit)
 	var gaps := PackedStringArray()
 	var every_hit_pushes := push_x.size() >= 2
@@ -305,11 +308,15 @@ func _test_attack_hold() -> void:
 	# ölçmez. Onun yerine basılı tutarken üç saniye boyunca hangi
 	# animasyonları gördüğümüzü topluyoruz.
 	var seen := {}
+	var order := PackedStringArray()
 	Input.action_press(&"attack")
 	for _i in 180:
 		await _step(1)
 		if _state() == &"Attack":
-			seen[String(_player.current_attack.animation)] = true
+			var anim := String(_player.current_attack.animation)
+			seen[anim] = true
+			if order.is_empty() or order[order.size() - 1] != anim:
+				order.append(anim)
 	Input.action_release(&"attack")
 	_dummy.health_changed.disconnect(on_hit)
 
@@ -318,10 +325,14 @@ func _test_attack_hold() -> void:
 	_check("tuş basılı tutulunca üç vuruşun hepsi oynuyor",
 		seen.has("attack_1") and seen.has("attack_2") and seen.has("attack_3"),
 		"görülen: %s" % ", ".join(names))
-	# Kombo üç vuruş; dörtten fazla hasar olayı, zincirin bitip baştan
-	# başladığı anlamına geliyor.
-	_check("kombo bitince basılı tuş onu baştan başlatıyor", hits[0] > 3,
-		"hasar olayı=%d" % hits[0])
+	# Kombo üç vuruş; attack_3'ten sonra yeniden attack_1 görmek zincirin
+	# bitip baştan başladığı anlamına geliyor. İsabet sayısına bakmıyoruz:
+	# karakter öne atılmadığı için savrulan kukla ikinci turda menzilden
+	# çıkabiliyor.
+	var third := order.find("attack_3")
+	_check("kombo bitince basılı tuş onu baştan başlatıyor",
+		third >= 0 and order.find("attack_1", third) > third,
+		"sıra: %s, hasar olayı=%d" % [" → ".join(order), hits[0]])
 
 	await _wait_until(func() -> bool: return _state() != &"Attack", 120)
 

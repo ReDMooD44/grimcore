@@ -20,4 +20,4 @@ boss = ExtResource("4_z3_kul_lordu")
 enemy_count = 30
 chest_gold = 200
 souls_target = 3700
-gold_target = 1800
+gold_target = 1000

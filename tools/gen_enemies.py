@@ -14,49 +14,54 @@ os.makedirs(ZONE_DIR, exist_ok=True)
 ENEMIES = [
     # 1. bölge: Unutulmuş Mahzen
     ("z1_kemik_asker", "Kemik Asker", 200, 0, 14, 0.55, 0.12, 0.55, 85, 260, 58, 1.0,
-     (0.82, 0.80, 0.70), 1.0, False, 15, 10, (240, -160), (30, -24), (46, 34), 160),
+     (0.82, 0.80, 0.70), 1.0, False, 15, 6, (240, -160), (30, -24), (46, 34), 160),
     ("z1_magara_sicani", "Mağara Sıçanı", 130, 0, 10, 0.35, 0.10, 0.40, 150, 300, 46, 1.3,
-     (0.55, 0.45, 0.40), 0.7, False, 10, 7, (180, -120), (24, -14), (36, 24), 220),
+     (0.55, 0.45, 0.40), 0.7, False, 10, 4, (180, -120), (24, -14), (36, 24), 220),
     ("z1_mahzen_bekcisi", "Mahzen Bekçisi", 1500, 10, 24, 0.80, 0.16, 0.80, 70, 320, 80, 0.0,
-     (0.50, 0.55, 0.65), 1.8, True, 400, 500, (320, -220), (54, -40), (80, 60), 120),
+     (0.50, 0.55, 0.65), 1.8, True, 400, 250, (320, -220), (54, -40), (80, 60), 120),
     # 2. bölge: Batık Kale
     ("z2_pasli_sovalye", "Paslı Şövalye", 300, 60, 30, 0.70, 0.14, 0.60, 70, 260, 64, 0.6,
-     (0.55, 0.38, 0.30), 1.15, False, 40, 25, (280, -160), (34, -26), (52, 38), 140),
+     (0.55, 0.38, 0.30), 1.15, False, 40, 15, (280, -160), (34, -26), (52, 38), 140),
     ("z2_batik_ruh", "Batık Ruh", 240, 0, 24, 0.40, 0.10, 0.45, 140, 300, 52, 1.1,
-     (0.40, 0.60, 0.65), 0.95, False, 30, 20, (220, -140), (28, -22), (42, 30), 240),
+     (0.40, 0.60, 0.65), 0.95, False, 30, 12, (220, -140), (28, -22), (42, 30), 240),
     ("z2_bogulmus_kral", "Boğulmuş Kral", 2600, 40, 45, 0.75, 0.16, 0.75, 80, 340, 90, 0.0,
-     (0.30, 0.50, 0.55), 2.0, True, 1000, 1000, (360, -240), (60, -44), (90, 64), 140),
+     (0.30, 0.50, 0.55), 2.0, True, 1000, 500, (360, -240), (60, -44), (90, 64), 140),
     # 3. bölge: Kül Tapınağı
     ("z3_kul_muhafizi", "Kül Muhafızı", 450, 80, 42, 0.75, 0.14, 0.60, 75, 260, 66, 0.5,
-     (0.35, 0.33, 0.33), 1.25, False, 90, 33, (300, -170), (36, -28), (54, 40), 140),
+     (0.35, 0.33, 0.33), 1.25, False, 90, 20, (300, -170), (36, -28), (54, 40), 140),
     ("z3_alev_cini", "Alev Cini", 400, 20, 31, 0.38, 0.10, 0.40, 160, 320, 52, 1.0,
-     (0.90, 0.45, 0.20), 0.9, False, 70, 28, (240, -150), (28, -22), (42, 30), 260),
+     (0.90, 0.45, 0.20), 0.9, False, 70, 17, (240, -150), (28, -22), (42, 30), 260),
     ("z3_kul_lordu", "Kül Lordu", 2800, 50, 46, 0.70, 0.18, 0.70, 85, 360, 96, 0.0,
-     (0.45, 0.20, 0.15), 2.2, True, 1500, 700, (380, -260), (64, -48), (96, 70), 160),
+     (0.45, 0.20, 0.15), 2.2, True, 1500, 300, (380, -260), (64, -48), (96, 70), 160),
 ]
 
 # sıra, ad, giriş (hasar, delme, can), çıkış (hasar, delme, can),
 # sıradan türler, boss, düşman sayısı, sandık altını, ruh hedefi, altın hedefi
 ZONES = [
     (1, "Unutulmuş Mahzen", (1.25, 0.0, 100), (1.65, 0.0, 200),
-     ["z1_kemik_asker", "z1_magara_sicani"], "z1_mahzen_bekcisi", 30, 200, 800, 1000),
+     ["z1_kemik_asker", "z1_magara_sicani"], "z1_mahzen_bekcisi", 30, 200, 800, 600),
     (2, "Batık Kale", (1.65, 0.0, 200), (2.31, 0.25, 260),
-     ["z2_pasli_sovalye", "z2_batik_ruh"], "z2_bogulmus_kral", 30, 300, 2000, 2000),
+     ["z2_pasli_sovalye", "z2_batik_ruh"], "z2_bogulmus_kral", 30, 300, 2000, 1200),
     (3, "Kül Tapınağı", (2.31, 0.25, 260), (2.45, 0.25, 300),
-     ["z3_kul_muhafizi", "z3_alev_cini"], "z3_kul_lordu", 30, 200, 3700, 1800),
+     ["z3_kul_muhafizi", "z3_alev_cini"], "z3_kul_lordu", 30, 200, 3700, 1000),
 ]
 
-# Yanma / zehir saldırıları, dirençler, boss'ların ilk kesiliş eşyası.
+# Yanma / zehir saldırıları, dirençler, boss'ların ilk kesiliş eşyası ve
+# ganimet listesi (her kesilişte listeden sahip olunmayan bir eşya düşer;
+# bu eşyalar dükkânda satılmıyor).
 # Tekrar ödülü: bölgenin sıradan düşmanlarının ortalama ruhunun 3, altınının
 # 5 katı (normal düşman 5 ruh 10 altın verirse boss 15 ruh 50 altın).
 EXTRAS = {
     "z1_magara_sicani": dict(poison=0.5),
-    "z1_mahzen_bekcisi": dict(item="bekcinin_kalkani"),
+    "z1_mahzen_bekcisi": dict(item="bekcinin_kalkani",
+                              drops=["zincir_zirh", "ates_tasi_kolye", "demir_kalkan"]),
     "z2_batik_ruh": dict(poison=0.3, poison_resist=1.0),
-    "z2_bogulmus_kral": dict(poison_resist=0.5, item="bogulmus_tac"),
+    "z2_bogulmus_kral": dict(poison_resist=0.5, item="bogulmus_tac",
+                             drops=["zehirli_hancer", "bataklik_pelerini", "agir_arbalet"]),
     "z3_kul_muhafizi": dict(burn_resist=0.5),
     "z3_alev_cini": dict(burn=0.35, burn_resist=1.0),
-    "z3_kul_lordu": dict(burn=0.25, burn_resist=0.75, item="kul_lordunun_zirhi"),
+    "z3_kul_lordu": dict(burn=0.25, burn_resist=0.75, item="kul_lordunun_zirhi",
+                         drops=["kor_zirhi", "ruh_feneri", "ates_bombasi"]),
 }
 NORMALS = {
     "z1": ["z1_kemik_asker", "z1_magara_sicani"],
@@ -122,6 +127,7 @@ completes_chapter = {int(eid[1]) if boss else 0}
 souls = {souls}
 gold = {gold}
 first_kill_item = &"{extra.get("item", "")}"
+drops = Array[StringName]([{", ".join(f'&"{d}"' for d in extra.get("drops", []))}])
 repeat_souls = {repeat[0]}
 repeat_gold = {repeat[1]}
 """

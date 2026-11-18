@@ -57,7 +57,7 @@ Method track'ler `Player` üzerindeki kancaları çağırıyor:
 
 | Çağrı | İş |
 |---|---|
-| `anim_lunge()` | vuruşla birlikte öne kayma |
+| `anim_lunge()` | vuruş anında yatay hızı `lunge_speed`'e ayarlar (oyuncuda 0: öne atılmıyor, koşu kayması kesiliyor; düşmanlarda öne kayma) |
 | `anim_hitbox_on()` / `anim_hitbox_off()` | kılıcın hasar penceresi |
 | `anim_combo_window(bool)` | sonraki vuruşa bağlanma penceresi |
 

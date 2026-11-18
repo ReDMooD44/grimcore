@@ -238,20 +238,41 @@ func reward_defeat(data: EnemyData, spawn_id: String = "") -> bool:
 	if data.is_boss and not spawn_id.is_empty():
 		var first := collect(FIRST_KILL_PREFIX + spawn_id, with_soul_gain(data.souls), data.gold,
 			data.first_kill_item)
+		var loot := roll_boss_drop(data)
 		if first:
-			var drop := ITEM_CATALOG.find(data.first_kill_item)
-			_log("%s yenildi! İlk zafer: %d ruh, %d altın%s" % [data.display_name,
-				with_soul_gain(data.souls), data.gold,
-				", %s" % drop.display_name if drop != null else ""])
+			_log("%s yenildi! İlk zafer: %d ruh, %d altın%s%s" % [data.display_name,
+				with_soul_gain(data.souls), data.gold, _item_suffix(data.first_kill_item),
+				_item_suffix(loot)])
 			return true
 		add_souls(with_soul_gain(data.repeat_souls))
 		add_gold(data.repeat_gold)
-		_log("%s yeniden yenildi: %d ruh, %d altın" % [data.display_name,
-			with_soul_gain(data.repeat_souls), data.repeat_gold])
+		_log("%s yeniden yenildi: %d ruh, %d altın%s" % [data.display_name,
+			with_soul_gain(data.repeat_souls), data.repeat_gold, _item_suffix(loot)])
 		return false
 	add_souls(with_soul_gain(data.souls))
 	add_gold(data.gold)
 	return false
+
+
+## Boss'un ganimet listesinden henüz sahip olunmayan bir eşyayı rastgele
+## düşürür ve hemen Defter'e yazar. Hepsine sahipse hiçbir şey düşmez ve
+## boş döner. Satılan eşya yeniden düşebilir.
+func roll_boss_drop(data: EnemyData) -> StringName:
+	var missing: Array[StringName] = []
+	for item_id in data.drops:
+		if item_count(item_id) == 0 and ITEM_CATALOG.find(item_id) != null:
+			missing.append(item_id)
+	if missing.is_empty():
+		return &""
+	var item_id := missing[randi() % missing.size()]
+	_add_item(item_id)
+	_mark_dirty()
+	return item_id
+
+
+func _item_suffix(item_id: StringName) -> String:
+	var item := ITEM_CATALOG.find(item_id) if item_id != &"" else null
+	return ", %s" % item.display_name if item != null else ""
 
 
 func with_soul_gain(amount: int) -> int:

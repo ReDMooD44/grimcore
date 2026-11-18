@@ -5,7 +5,7 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 
 - Akıcı koşma, zıplama, **çift zıplama**, **dash**
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
-  açılıp kapanıyor, vuruşla birlikte karakter öne kayıyor.
+  açılıp kapanıyor. Karakter vururken öne atılmıyor, yerinde kalıyor.
 - **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik, iksir)
   ve **dükkân**
 - **32 eşya, beş nadirlik** (sıradan, nadir, özel, epik, efsanevi; menüde
@@ -27,7 +27,8 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   saldırılarını kesmiyor. Üç bölge için 6 tür ve 3 boss verisi; sıradan
   düşman dinlenince geri gelir; boss ölünce bölümü bitirir, dinlenince
   dönmez, oyun yeniden açılınca döner. **İlk kesiliş** büyük ödül ve bir
-  eşya veriyor, sonrakiler küçük bir tekrar ödülü. Vurulan oyuncu savrulur ve
+  eşya veriyor, sonrakiler küçük bir tekrar ödülü. Her kesilişte boss'un
+  **ganimetinden** henüz sahip olunmayan bir eşya da düşüyor. Vurulan oyuncu savrulur ve
   kısa süre dokunulmaz olur.
 - **Büyük harita**: kampın sağında üç bölge, 4 tapınak, çukurlar,
   platformlar, 6 sandık, 24 sıradan düşman ve 3 boss.
@@ -114,23 +115,24 @@ test.cmd
 için bir zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart
 koşuyor: derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor.
 
-- **`tests/smoke_test.tscn`** (58 kontrol): hareket, kombo, isabet, savrulma,
+- **`tests/smoke_test.tscn`** (59 kontrol): hareket, kombo, isabet, savrulma, vururken öne atılmamak,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
   hızını sıfırlamaması, dikende ölüp %30 ruh kaybetmek, iksir içmek,
   gerçek tapınakta `E` ile dinlenip can ve iksirin dolması.
-- **`tests/enemy_test.tscn`** (46 kontrol): fark etme, kovalama, uyarı
+- **`tests/enemy_test.tscn`** (49 kontrol): fark etme, kovalama, uyarı
   süresinin gerçekten beklenmesi, vuruşun hasarı, oyuncunun savrulması ve
   dokunulmazlığı, **vuruşun düşmanın saldırısını kesmemesi**, boss'un
   savrulmaması, ölüm ödülü, geçici düşmanın dinlenince / boss'un hiç geri
   gelmemesi, boss'un dinlenince dönmeyip açılışta dönmesi, ölümünün iksir
   doldurmaması, uçurum kenarında
   durmak; **ok, bıçak yelpazesi ve delen arbalet cıvatası**; **boss'un ilk
-  ve tekrar ödülü**; düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
+  ve tekrar ödülü, ganimeti** (her kesilişte sahip olunmayan bir eşya, hepsi
+  alınınca düşmüyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (150 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (153 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **harita** (çukurlar ve basamaklar geçilebilir),
   yan elde kalkan ya da menzilli, zırh yuvası, eski kaydın yüklenmesi, ilk
@@ -158,7 +160,7 @@ Kodu açmadan değiştirebileceğin şeyler:
 | Ne | Nerede |
 |---|---|
 | Hız, zıplama, yerçekimi, dash, girdi kuyruğu süreleri | `scenes/player/player.tscn` → `Player`, Inspector |
-| Vuruş başına hasar, savrulma, öne kayma, hitbox boyu | `resources/attacks/attack_1..3.tres` |
+| Vuruş başına hasar, savrulma, hitbox boyu (oyuncuda öne kayma 0) | `resources/attacks/attack_1..3.tres` |
 | **Hitbox ne zaman açılıp kapanıyor**, kombo penceresi | `resources/animations/player_anims.tres` → AnimationPlayer'da anahtarı kaydır |
 | Statların tabanı, tavanı, yükseltme maliyeti | `data/stat_table.tres` |
 | Eşyalar ve fiyatları | `data/items/*.tres`; yeni eşyayı `item_catalog.tres`'e de ekle |
@@ -199,7 +201,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Üç test paketinin
-254 kontrolü geçiyor.
+261 kontrolü geçiyor.
 
 Henüz olmayanlar: **oda geçişleri** (üç bölge tek, uzun bir sahnede),
 boss'a özel saldırı desenleri, menzilli düşmanlar, kalkan için ayrı bir

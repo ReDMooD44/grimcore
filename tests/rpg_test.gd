@@ -818,6 +818,7 @@ func _test_zones() -> void:
 	var zones: Array[ZoneProfile] = []
 	for path in ZONES:
 		zones.append(load(path) as ZoneProfile)
+	var shop_items := _all_shop_items()
 
 	for zone in zones:
 		var tag := "%d. bölge (%s)" % [zone.order, zone.display_name]
@@ -864,6 +865,13 @@ func _test_zones() -> void:
 			"tekrar %d ruh / %d altın, ilk %d / %d" % [boss.repeat_souls, boss.repeat_gold, boss.souls, boss.gold])
 		_check("%s: boss'un ilk kesilişte düşürdüğü eşya katalogda" % tag,
 			GameState.ITEM_CATALOG.find(boss.first_kill_item) != null, String(boss.first_kill_item))
+		var loot_ok := boss.drops.size() >= 3
+		for item_id in boss.drops:
+			var item := GameState.ITEM_CATALOG.find(item_id)
+			loot_ok = loot_ok and item != null and not shop_items.has(item_id) \
+				and item.rarity != ItemData.Rarity.LEGENDARY and item_id != boss.first_kill_item
+		_check("%s: boss'un en az 3 eşyalık ganimeti var, dükkânda satılmıyor" % tag,
+			loot_ok, ", ".join(boss.drops))
 		var souls := zone.enemy_count * _average(zone.enemies, "souls") + boss.souls
 		var gold := zone.enemy_count * _average(zone.enemies, "gold") + zone.chest_gold + boss.gold
 		_check("%s: ruh ve altın geliri hedefin ±%%15'i içinde" % tag,
@@ -910,9 +918,9 @@ func _test_zones() -> void:
 	var shop_total := 0
 	for item_id in _all_shop_items():
 		shop_total += GameState.ITEM_CATALOG.find(item_id).price
-	# Eşya çeşidi arttıkça dükkânlar bir oyunda kazanılandan çok daha fazlasını
-	# satıyor: her şey alınamaz, yapı seçmek gerekiyor. Sandık ve boss
-	# eşyalarını satmak da gelir.
+	# Dükkânlar bir oyunda kazanılandan fazlasını satıyor: her şey alınamaz,
+	# yapı seçmek gerekiyor. Altın az; eşyaların bir kısmı dükkân yerine
+	# boss ganimetinden geliyor. Sandık ve boss eşyalarını satmak da gelir.
 	_check("üç bölgenin altı bütün dükkânların %35–60'ına yetiyor (yapı seçmek gerekiyor)",
 		gold_total >= shop_total * 0.35 and gold_total <= shop_total * 0.60,
 		"%d altın / dükkânlar %d" % [gold_total, shop_total])
@@ -988,8 +996,13 @@ func _item_sources() -> Dictionary:
 				sources[item_id] = "dükkân"
 		elif node is Chest and (node as Chest).item_id != &"":
 			sources[(node as Chest).item_id] = "sandık"
-		elif node is Enemy and (node as Enemy).data != null and (node as Enemy).data.first_kill_item != &"":
-			sources[(node as Enemy).data.first_kill_item] = "boss"
+		elif node is Enemy and (node as Enemy).data != null and (node as Enemy).data.is_boss:
+			var data := (node as Enemy).data
+			if data.first_kill_item != &"":
+				sources[data.first_kill_item] = "boss"
+			for item_id in data.drops:
+				if not sources.has(item_id):
+					sources[item_id] = "boss ganimeti"
 	arena.free()
 	sources[GameState.STARTER_WEAPON] = "başlangıç"
 	return sources

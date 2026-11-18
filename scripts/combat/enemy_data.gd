@@ -65,6 +65,10 @@ extends Resource
 @export var gold: int = 0
 ## Yalnızca boss: ilk kesilişte düşen eşya (id). Bir kez verilir.
 @export var first_kill_item: StringName = &""
+## Yalnızca boss: ganimet listesi. Her kesilişte (ilk de dahil) bu listeden
+## henüz sahip olunmayan bir eşya düşer; hepsi alınınca düşmez. Bu eşyalar
+## dükkânda satılmıyor: altın yerine boss'u kesmek getiriyor.
+@export var drops: Array[StringName] = []
 ## Yalnızca boss: oyun yeniden açılıp tekrar kesildiğinde verilen ruh ve
 ## altın. İlk ödülün küçük bir kısmı; bölgenin sıradan düşmanının ruhunun
 ## ~3, altınının ~5 katı. Kapat-aç-kes döngüsü bir gelir kaynağı olmasın.

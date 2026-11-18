@@ -20,4 +20,4 @@ boss = ExtResource("4_z1_mahzen_bekcisi")
 enemy_count = 30
 chest_gold = 200
 souls_target = 800
-gold_target = 1000
+gold_target = 600

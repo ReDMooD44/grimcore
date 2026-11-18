@@ -42,10 +42,9 @@ PLATFORMS = [
 SHRINES = [
     ("ShrineMahzen", 2200, -60, "mahzen_derinlik", []),
     ("ShrineBatikKale", 5000, 0, "batik_kale",
-     ["zincir_zirh", "demir_kalkan", "bataklik_pelerini", "zehirli_hancer", "zehirli_yay",
-      "kor_kilici", "ates_tasi_kolye", "kule_kalkani"]),
+     ["zehirli_yay", "kor_kilici", "kule_kalkani", "vampir_yuzugu"]),
     ("ShrineKulTapinagi", 8900, 0, "kul_tapinagi",
-     ["kor_zirhi", "ruh_feneri", "ates_bombasi", "kemikkiran", "kule_kalkani"]),
+     ["kemikkiran", "kule_kalkani", "keskinlik_tilsimi", "ruzgar_yuzugu"]),
 ]
 # (ad, x, y, persist_id, ruh, altın, eşya)
 CHESTS = [
@@ -180,7 +179,7 @@ debug_color = Color(0.886275, 0.321569, 0.329412, 0.14902)
     nodes.append('''[node name="Shrine" parent="World" instance=ExtResource("4_shrine")]
 position = Vector2(-120, 0)
 shrine_id = &"arena_start"
-shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"kemikkiran", &"av_yayi", &"firlatma_bicaklari", &"agir_arbalet", &"tahta_kalkan", &"deri_yelek", &"kor_yuzugu"])
+shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"av_yayi", &"firlatma_bicaklari", &"tahta_kalkan", &"deri_yelek", &"kor_yuzugu"])
 ''')
     nodes.append('''[node name="ChestFloor" parent="World" instance=ExtResource("5_chest")]
 position = Vector2(40, 0)

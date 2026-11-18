@@ -49,9 +49,9 @@ vuruş, daha az alınan hasar), can ise yalnızca hata payı veriyor.
 | | Renk | Özellik | Ortalama fiyat | Nereden |
 |---|---|---|---|---|
 | Sıradan | gri | 1 | ~180 | kamp dükkânı, sandıklar |
-| Nadir | yeşil | 1–2 | ~390 | kamp ve Batık Kale dükkânı |
-| Özel | mavi | 2–3 | ~550 | Batık Kale dükkânı |
-| Epik | mor | 2–3 | ~880 | kamp ve Kül Tapınağı dükkânı, 1. boss |
+| Nadir | yeşil | 1–2 | ~390 | kamp ve Batık Kale dükkânı, 1. boss ganimeti |
+| Özel | mavi | 2–3 | ~550 | Batık Kale dükkânı, 2. boss ganimeti |
+| Epik | mor | 2–3 | ~880 | Kül Tapınağı dükkânı, 1. boss, 3. boss ganimeti |
 | Efsanevi | turuncu | 3+ | ~1600 | **satılmaz**: sandık ve boss |
 
 "Özellik" eşyanın taşıdığı satır sayısı: her değiştirici, atış ya da blok
@@ -85,9 +85,9 @@ oyunda bir yerden elde edilebildiğini kontrol ediyor.
 |---|---|---|---|---|
 | Demir Kılıç | sıradan | hasar +0.25 | 120 | ilk açılışta elde |
 | Gümüş Pala | nadir | hasar +0.30, saldırı hızı +%10 | 450 | kamp |
-| Zehirli Hançer | özel | saldırı hızı +%15, zehirleme %30 | 580 | Batık Kale |
+| Zehirli Hançer | özel | saldırı hızı +%15, zehirleme %30 | 580 | Boğulmuş Kral ganimeti |
 | Kor Kılıcı | özel | hasar +0.20, yakma %25 | 620 | Batık Kale |
-| Kemikkıran | epik | hasar +0.75, zırh delme +%25, saldırı hızı −%10 | 950 | kamp, Kül Tapınağı |
+| Kemikkıran | epik | hasar +0.75, zırh delme +%25, saldırı hızı −%10 | 950 | Kül Tapınağı |
 | Ejder Dişi | efsanevi | hasar +0.50, kritik +%8, yakma %30 | — | 3. bölgede yüksek sandık |
 
 Güç ölçüsü (1 + hasar) × (1 + saldırı hızı) × (1 + yakma + zehir) ile Kor
@@ -100,9 +100,9 @@ iyisi.
 | Eşya | Nadirlik | Etki | Fiyat | Nereden |
 |---|---|---|---|---|
 | Deri Yelek | sıradan | zırh 15 | 180 | kamp |
-| Zincir Zırh | nadir | zırh 30, can +20 | 420 | Batık Kale |
-| Bataklık Pelerini | özel | zırh 15, zehir direnci %40 | 520 | Batık Kale |
-| Kor Zırhı | epik | zırh 40, can +30, yanma direnci %40 | 900 | Kül Tapınağı |
+| Zincir Zırh | nadir | zırh 30, can +20 | 420 | Mahzen Bekçisi ganimeti |
+| Bataklık Pelerini | özel | zırh 15, zehir direnci %40 | 520 | Boğulmuş Kral ganimeti |
+| Kor Zırhı | epik | zırh 40, can +30, yanma direnci %40 | 900 | Kül Lordu ganimeti |
 | Kül Lordu'nun Zırhı | efsanevi | zırh 60, can +60, yanma %50, zehir %30 | — | Kül Lordu |
 
 15 zırh hasarın ~%13'ünü, 40 zırh ~%29'unu, 60 zırh %37.5'ini kesiyor.
@@ -115,12 +115,12 @@ iyisi.
 | Delici Tılsım | sıradan | zırh delme +%30 | 180 | 2. bölgede sandık |
 | Çevik Bilezik | sıradan | saldırı hızı +%25 | 200 | kampta sandık |
 | Panzehir Muskası | sıradan | zehir direnci %35 | 150 | 1. bölgede sandık |
-| Vampir Yüzüğü | nadir | can çalma +%8 | 340 | kamp |
-| Rüzgar Yüzüğü | nadir | saldırı hızı +%20 | 420 | kamp |
+| Vampir Yüzüğü | nadir | can çalma +%8 | 340 | kamp, Batık Kale |
+| Rüzgar Yüzüğü | nadir | saldırı hızı +%20 | 420 | kamp, Kül Tapınağı |
 | Kor Yüzüğü | nadir | yakma %15 | 360 | kamp |
-| Ateş Taşı Kolye | nadir | yanma direnci %35, zırh 10 | 300 | Batık Kale |
-| Keskinlik Tılsımı | özel | kritik +%12, kritik çarpanı +0.5 | 400 | kamp |
-| Ruh Feneri | epik | ruh kazancı +%25, can +20 | 800 | Kül Tapınağı |
+| Ateş Taşı Kolye | nadir | yanma direnci %35, zırh 10 | 300 | Mahzen Bekçisi ganimeti |
+| Keskinlik Tılsımı | özel | kritik +%12, kritik çarpanı +0.5 | 400 | kamp, Kül Tapınağı |
+| Ruh Feneri | epik | ruh kazancı +%25, can +20 | 800 | Kül Lordu ganimeti |
 | Boğulmuş Taç | efsanevi | can +40, can çalma +%6, zehir direnci %35 | — | Boğulmuş Kral |
 
 Hiçbiri, iki tane takılsa bile, kendi tavanını aşmıyor (testte).
@@ -134,7 +134,7 @@ birden olmaz: uzaktan dürtmek mi, karşılayıp vurmak mı, seçmek gerekiyor.
 | Kalkan | Nadirlik | Önden blok | Tam blok penceresi | Kalkıkken hız | Ek | Fiyat |
 |---|---|---|---|---|---|---|
 | Tahta Kalkan | sıradan | %50 | 0.10 sn | %40 | | 160 |
-| Demir Kalkan | nadir | %70 | 0.12 sn | %35 | zırh 10 | 380 |
+| Demir Kalkan | nadir | %70 | 0.12 sn | %35 | zırh 10 | 380, Mahzen Bekçisi ganimeti |
 | Kule Kalkanı | özel | %90 | 0.10 sn | %20 | zırh 20 | 640 |
 | Bekçinin Kalkanı | epik | %80 | **0.20 sn** | %40 | zırh 15, can +20 | Mahzen Bekçisi |
 
@@ -217,8 +217,8 @@ işliyor.
 | Av Yayı | sıradan | 14 | 0.55 sn | 560 | en hızlı | %30 | 300 |
 | Fırlatma Bıçakları | nadir | 3 × 8 | 0.70 sn | 300 | yelpaze, yakında hepsi saplanır | %40 | 420 |
 | Zehirli Yay | özel | 11 + %40 zehir | 0.55 sn | 540 | zehir | %32 | 480 |
-| Ağır Arbalet | özel | 32 | 1.10 sn | 720 | ilk düşmanı delip arkadakini vurur, zırh delme +%15 | %34 | 620 |
-| Ateş Bombası | epik | 24 + %50 yanma | 1.00 sn | 380 | yanma | %42 | 750 |
+| Ağır Arbalet | özel | 32 | 1.10 sn | 720 | ilk düşmanı delip arkadakini vurur, zırh delme +%15 | %34 | 620, Boğulmuş Kral ganimeti |
+| Ateş Bombası | epik | 24 + %50 yanma | 1.00 sn | 380 | yanma | %42 | 750, Kül Lordu ganimeti |
 | Fırtına Yayı | efsanevi | 3 × 7 | 0.60 sn | 600 | üç delen ok, kritik +%6, can çalma +%4 | %41 | 2. bölgede sandık |
 
 **Bilerek kılıçtan zayıf:** saniyedeki hasarları, yanma ve zehir dahil, 3'lü
@@ -264,15 +264,15 @@ okumuyor; `rpg_test` her düşman türünü kendi bölgesinin hedeflerine karş�
 
 | | Can | Zırh | Vuruş | Uyarı | Ruh | Altın | Girişte kombo | Oyuncu ölür |
 |---|---|---|---|---|---|---|---|---|
-| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 15 | 10 | 2.0 → 1.5 | 7 darbe |
-| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 10 | 7 | 1.3 → 1.0 | 7 darbe |
-| **Mahzen Bekçisi** | 1500 | 10 | 24 | 0.80 sn | 400 | 500 | 12.5 (sonda) | 8 darbe |
-| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 40 | 25 | 3.6 → 2.4 | 7 darbe |
-| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 30 | 20 | 1.8 → 1.3 | 6 darbe |
-| **Boğulmuş Kral** | 2600 | 40 | 45 | 0.75 sn | 1000 | 1000 | 18.3 (sonda) | 6 darbe |
-| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 90 | 33 | 3.9 → 3.7 | 6 darbe |
-| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 70 | 28 | 2.5 → 2.3 | 6 darbe |
-| **Kül Lordu** | 2800 | 50 | 46 + %25 yanma | 0.70 sn | 1500 | 700 | 19.6 (sonda) | 5 darbe |
+| Kemik Asker | 200 | 0 | 14 | 0.55 sn | 15 | 6 | 2.0 → 1.5 | 7 darbe |
+| Mağara Sıçanı | 130 | 0 | 10 + %50 zehir | 0.35 sn | 10 | 4 | 1.3 → 1.0 | 7 darbe |
+| **Mahzen Bekçisi** | 1500 | 10 | 24 | 0.80 sn | 400 | 250 | 12.5 (sonda) | 8 darbe |
+| Paslı Şövalye | 300 | 60 | 30 | 0.70 sn | 40 | 15 | 3.6 → 2.4 | 7 darbe |
+| Batık Ruh | 240 | 0 | 24 + %30 zehir | 0.40 sn | 30 | 12 | 1.8 → 1.3 | 6 darbe |
+| **Boğulmuş Kral** | 2600 | 40 | 45 | 0.75 sn | 1000 | 500 | 18.3 (sonda) | 6 darbe |
+| Kül Muhafızı | 450 | 80 | 42 | 0.75 sn | 90 | 20 | 3.9 → 3.7 | 6 darbe |
+| Alev Cini | 400 | 20 | 31 + %35 yanma | 0.38 sn | 70 | 17 | 2.5 → 2.3 | 6 darbe |
+| **Kül Lordu** | 2800 | 50 | 46 + %25 yanma | 0.70 sn | 1500 | 300 | 19.6 (sonda) | 5 darbe |
 
 "Oyuncu ölür" yanma ve zehri de sayıyor. Boss'ların ruh ve altını **ilk
 kesilişin** ödülü; tekrar ödülü aşağıda.
@@ -297,30 +297,36 @@ eşyayı veriyor, ve bu Defter'e yazılıyor (`boss/<spawn_id>` bayrağı). Sonr
 kesilişler yalnızca **küçük bir tekrar ödülü** veriyor: bölgenin sıradan
 düşmanlarının ortalama ruhunun **3**, altınının **5** katı.
 
-| Boss | İlk kesiliş | Eşya | Tekrar |
-|---|---|---|---|
-| Mahzen Bekçisi | 400 ruh, 500 altın | Bekçinin Kalkanı (epik) | 38 ruh, 42 altın |
-| Boğulmuş Kral | 1000 ruh, 1000 altın | Boğulmuş Taç (efsanevi) | 105 ruh, 112 altın |
-| Kül Lordu | 1500 ruh, 700 altın | Kül Lordu'nun Zırhı (efsanevi) | 240 ruh, 152 altın |
+Altın yerine **eşya**: her boss'un üç eşyalık bir **ganimeti** var. Her
+kesilişte, ilki de dahil, ganimetten henüz sahip olunmayan bir eşya rastgele
+düşüyor. Üç kesilişte ganimetin hepsi toplanıyor; sonra yalnızca tekrar
+ödülü kalıyor. Ganimetteki eşyalar dükkânda satılmıyor.
 
-Kapat-aç-kes döngüsü artık bir gelir kaynağı değil: boss'u yeniden kesmek,
-aynı sürede sıradan düşman kesmekten fazla vermiyor.
+| Boss | İlk kesiliş | İlk eşya | Ganimet | Tekrar |
+|---|---|---|---|---|
+| Mahzen Bekçisi | 400 ruh, 250 altın | Bekçinin Kalkanı (epik) | Zincir Zırh, Ateş Taşı Kolye, Demir Kalkan | 38 ruh, 25 altın |
+| Boğulmuş Kral | 1000 ruh, 500 altın | Boğulmuş Taç (efsanevi) | Zehirli Hançer, Bataklık Pelerini, Ağır Arbalet | 105 ruh, 68 altın |
+| Kül Lordu | 1500 ruh, 300 altın | Kül Lordu'nun Zırhı (efsanevi) | Kor Zırhı, Ruh Feneri, Ateş Bombası | 240 ruh, 92 altın |
+
+Ganimet her boss'un bölgesine uyuyor: Bekçi'den 2. bölgenin zırhı ve kalkanı,
+zehirli Kral'dan zehir eşyaları, Kül Lordu'ndan ateş eşyaları. Kapat-aç-kes
+döngüsü bir altın kaynağı değil, ama ganimeti toplamak için bir sebep.
 
 ### Gelir
 
 | | Ruh hedefi | Altın hedefi | Nereden |
 |---|---|---|---|
-| 1. bölge | 800 | 1000 | ~30 düşman + boss + 210 altınlık sandık |
-| 2. bölge | 2000 | 2000 | ~30 düşman + boss + 300 altınlık sandık |
-| 3. bölge | 3700 | 1800 | ~30 düşman + boss + 200 altınlık sandık |
-| **Toplam** | **6500** | **4800** | |
+| 1. bölge | 800 | 600 | ~30 düşman + boss + 200 altınlık sandık |
+| 2. bölge | 2000 | 1200 | ~30 düşman + boss + 300 altınlık sandık |
+| 3. bölge | 3700 | 1000 | ~30 düşman + boss + 200 altınlık sandık |
+| **Toplam** | **6500** | **2800** | |
 
 Toplam ruh, tapınağın tamamının (8040, iksir yükseltmeleri dahil) %81'i.
-Eşya çeşidi üç katına çıkınca altın da arttı (2800 → 4800), ama dükkânların
-toplamı (~11 000) çok daha hızlı büyüdü: bir oyunda dükkânların **%44**'ü
-alınabiliyor. Her şey alınmıyor, bir yapı seçiliyor (kor mu zehir mi, kalkan
-mı yay mı). Sandık ve boss eşyalarını, fazlaları yarı fiyatına satmak bu
-açığı biraz kapatıyor. `rpg_test` ruh oranını %70–100, altın oranını %35–60
+Eşya çeşidi üç katına çıktı ama altın artmadı (2800). Onun yerine dokuz
+eşya (~5300 altınlık) dükkândan çıkıp boss ganimetine geçti. Dükkânların
+toplamı ~5700; bir oyunda **%49**'u alınabiliyor. Her şey alınmıyor, bir yapı
+seçiliyor (kor mu zehir mi, kalkan mı yay mı). Sandık ve boss eşyalarını,
+fazlaları yarı fiyatına satmak açığı biraz kapatıyor. `rpg_test` ruh oranını %70–100, altın oranını %35–60
 arasında tutuyor.
 
 **Kamptaki kuklalar bu ekonominin dışında.** Ölmüyorlar ve her kırılışta

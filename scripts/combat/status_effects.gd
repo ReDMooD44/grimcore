@@ -82,6 +82,9 @@ func _physics_process(delta: float) -> void:
 		_pool[kind] = float(_pool[kind]) - share
 		if whole > 0:
 			ticked.emit(kind, whole)
+		# Sahibi tikte öldüyse clear() çağırmış olabilir: bu tür artık yok.
+		if not _pool.has(kind):
+			continue
 		if _time[kind] <= 0.0 or _pool[kind] <= 0.01:
 			_pool.erase(kind)
 			_time.erase(kind)

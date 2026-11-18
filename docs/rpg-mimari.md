@@ -27,7 +27,7 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
    tapınakta doğulur. Açılış dinlenmekle aynı sonucu verir (can, iksir,
    geçici düşmanlar), üstüne **yenilen boss'lar da geri doğar**. Ama büyük
    ödülleri ve eşyaları yalnızca ilk kesilişte; sonrası küçük bir tekrar
-   ödülü. İlk kesiliş Defter'e bir bayrakla yazılıyor.
+   ödülü ve ganimetten henüz sahip olunmayan bir eşya. İlk kesiliş Defter'e bir bayrakla yazılıyor.
 6. **Saldırı hızı bütün vuruşu hızlandırır.** Daralan kombo penceresini
    kaçırmamak için 0.2 saniyelik girdi kuyruğu var.
 
