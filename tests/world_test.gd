@@ -60,6 +60,7 @@ func _ready() -> void:
 	await _test_menu_panel()
 	await _test_ui_events()
 	await _test_shop_counter()
+	_test_scene_wiring()
 	await _test_hud()
 	await _test_touch_controls()
 
@@ -69,6 +70,64 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 # Arayüz: olay kanalı
 # ---------------------------------------------------------------------------
+
+## Kamp ve 12 kısım: arayüz sahneleri yerinde, her tapınağın tezgâhı
+## tuzak, portal ve sandıkla çakışmıyor.
+func _test_scene_wiring() -> void:
+	section("Sahnelerde arayüz")
+	var paths: Array[String] = ["res://scenes/levels/test_arena.tscn"]
+	for zone in 3:
+		for idx in 4:
+			paths.append("res://scenes/levels/zones/z%d_s%d.tscn" % [zone + 1, idx + 1])
+	var missing := PackedStringArray()
+	var clashes := PackedStringArray()
+	var counters := 0
+	for path in paths:
+		var root: Node = load(path).instantiate()
+		for node_path in ["UI/Hud", "ShrineMenu", "ShopMenu", "InventoryMenu", "PauseMenu", "TouchControls"]:
+			if root.get_node_or_null(NodePath(node_path)) == null:
+				missing.append("%s:%s" % [path.get_file(), node_path])
+		var blockers: Array[Node2D] = []
+		var shrines: Array[Shrine] = []
+		_collect_wiring(root, blockers, shrines)
+		for shrine in shrines:
+			var counter := shrine.get_node_or_null(^"ShopCounter") as Node2D
+			if counter == null:
+				missing.append("%s:%s/ShopCounter" % [path.get_file(), shrine.name])
+				continue
+			counters += 1
+			var cx := _x_in(counter, root)
+			for blocker in blockers:
+				if absf(_x_in(blocker, root) - cx) < 35.0 + 40.0:
+					clashes.append("%s:%s~%s" % [path.get_file(), shrine.name, blocker.name])
+		root.free()
+	_check("kamp ve 12 kısmın her birinde HUD, Tapınak, Dükkân, Envanter, Pause, dokunmatik var",
+		missing.is_empty(), ", ".join(missing))
+	_check("13 tapınağın 13 tezgâhı var, hiçbiri tuzak, portal ya da sandıkla çakışmıyor",
+		counters == 13 and clashes.is_empty(), "tezgâh=%d, çakışma=%s" % [counters, ", ".join(clashes)])
+
+
+func _collect_wiring(node: Node, blockers: Array[Node2D], shrines: Array[Shrine]) -> void:
+	if node is Shrine:
+		shrines.append(node)
+	elif node is Node2D and (node.scene_file_path.begins_with("res://scenes/traps/")
+			or node.scene_file_path == "res://scenes/world/portal.tscn"
+			or node.scene_file_path == "res://scenes/world/chest.tscn"):
+		blockers.append(node)
+	for child in node.get_children():
+		_collect_wiring(child, blockers, shrines)
+
+
+## Ağaca eklenmemiş sahnede düğümün kök düğüme göre x'i.
+func _x_in(node: Node, root: Node) -> float:
+	var x := 0.0
+	var current := node
+	while current != null and current != root:
+		if current is Node2D:
+			x += (current as Node2D).position.x
+		current = current.get_parent()
+	return x
+
 
 func _test_shop_counter() -> void:
 	section("Tüccar tezgâhı")

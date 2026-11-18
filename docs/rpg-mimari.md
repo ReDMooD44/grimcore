@@ -12,7 +12,7 @@ gerekçelerini anlatıyor; ne olduğunu kod söylüyor.
    **Tapınakta dinlenmek** canı ve iksirleri doldurur, kontrol noktasını yazar.
    Boss öldürmek iksir doldurmaz. Çukura düşmek canın %10'una mal olur ve
    son sağlam zemine döndürür.
-2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınak dükkânında
+2. **İki para birimi.** Ruh tapınakta stat yükseltir, altın tapınağın yanındaki tezgâhta
    eşya alır.
 3. **Eşyalar değiştirici taşır.** 1 silah + 1 zırh + 2 aksesuar + 1 yan el
    (menzilli silah **ya da** kalkan). Beş nadirlik var (sıradan, nadir, özel,

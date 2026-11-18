@@ -168,15 +168,37 @@ gelen ateşi ve oku karşılıyor.
 
 ## Menüler ve HUD
 
+- Arayüz oyunla yalnızca sinyallerle konuşuyor. `UiEvents` autoload'u
+  (`scripts/ui/ui_events.gd`) durumsuz bir olay kanalı:
+  `shrine_menu_requested(shrine_id, scene_path)` (tapınakta E),
+  `shop_requested(shrine_id, stock)` (tezgâhta E),
+  `section_time_changed(seconds)` ve `section_clock_stopped` (kısım saati).
+  Dünya nesneleri yayıyor, menüler dinliyor; ikisi birbirini tanımıyor.
+  Menüler veriyi `GameState`'in fonksiyonlarından okuyor, işlemi onun
+  fonksiyonlarıyla yapıyor (`upgrade_stat`, `buy_item`, `sell_item`) ve
+  `GameState` sinyalleriyle yenileniyor.
+- Her arayüz parçası ayrı sahne: `scenes/ui/hud.tscn`, `shrine_menu.tscn`
+  (+ `upgrade_row.tscn`), `shop_menu.tscn` (+ `shop_row.tscn`). Tezgâh
+  `scenes/world/shop_counter.tscn`, tapınak sahnesinin çocuğu (120 px sağda);
+  stoğu tapınağın `shop_stock`'u. Alım ve satım yalnızca tezgâhın önünde
+  (`GameState.is_at_shop()`), yükseltme yalnızca tapınakta.
+- `MenuPanel` (`scripts/ui/menu_panel.gd`) Tapınak ve Dükkân menüsünün
+  tabanı: açılınca ağacı durduruyor; ağaç zaten durmuşken, portal geçişinde
+  ve karartmada açılmıyor, böylece aynı anda tek menü. Açıkken Esc'i yutup
+  kapanıyor. Envanter de `modal_menu` grubunda ve başka menü açıkken açılmıyor.
 - `PauseMenu` (`scripts/ui/pause_menu.gd`) her sahnede; `_unhandled_input`
-  ile Esc'i alıyor, envanter Esc'i `_input`'ta önce yakaladığı için envanter
-  açıkken pause açılmıyor. Portal geçişinde ve karartmada da açılmıyor.
+  ile yalnızca yakalanmamış Esc'i alıyor. Android geri tuşunu merkezden
+  işliyor: `modal_menu` grubunda açık bir menü varsa onu kapatıyor, yoksa
+  pause'u açıp kapatıyor.
 - Ana sahne `scenes/ui/main_menu.tscn`. "Yeni oyun" kayıt klasörünü
   `SaveManager.backup_and_clear()` ile tarihli bir yedeğe taşıyor.
-- `SectionClock` oyun süresini `_process`'te topluyor; pause'da duruyor. HUD
-  saati onu `section_clock` grubundan okuyor.
-- HUD (`scripts/ui/hud.gd`) kendini çizen bir `Control`: can barı ve izi,
-  iksirler, sayaçlar, saat, olay satırı. Statlar envanterde.
+- `SectionClock` oyun süresini `_process`'te topluyor; pause'da duruyor. Geçen
+  tam saniyeyi `UiEvents.section_time_changed` ile duyuruyor.
+- HUD (`scenes/ui/hud.tscn`, `scripts/ui/hud.gd`): TextureProgressBar can
+  barı ve izi, iksirler, sayaçlar, saat, olay satırı. `_process` ve `_draw`
+  yok; değerler sinyalle geliyor, can izi, sayma ve solma Tween. Kök
+  `PROCESS_MODE_ALWAYS`: menü oyunu durdururken de sayaçlar yürüyor. Statlar
+  envanterde.
 
 ## Buradan sonrası
 

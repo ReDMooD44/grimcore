@@ -79,7 +79,7 @@ shrine_id = &"arena_start"
 shop_stock = Array[StringName]([&"vampir_yuzugu", &"ruzgar_yuzugu", &"keskinlik_tilsimi", &"gumus_pala", &"av_yayi", &"firlatma_bicaklari", &"tahta_kalkan", &"deri_yelek", &"kor_yuzugu"])
 
 [node name="ChestFloor" parent="World" instance=ExtResource("3_chest")]
-position = Vector2(40, 0)
+position = Vector2(-300, 0)
 persist_id = "arena/chest_floor"
 souls = 60
 gold = 150

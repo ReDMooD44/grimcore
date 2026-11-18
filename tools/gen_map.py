@@ -46,7 +46,7 @@ def main():
         "position": (-120, 0), "shrine_id": kit.sname("arena_start"),
         "shop_stock": kit.snames(CAMP_SHOP)})
     s.node("ChestFloor", instance=kit.CHEST, props={
-        "position": (40, 0), "persist_id": "arena/chest_floor", "souls": 60, "gold": 150,
+        "position": (-300, 0), "persist_id": "arena/chest_floor", "souls": 60, "gold": 150,
         "item_id": kit.sname("kan_yuzugu")})
     s.node("ChestHigh", instance=kit.CHEST, props={
         "position": (400, -230), "persist_id": "arena/chest_high", "souls": 200, "gold": 60,

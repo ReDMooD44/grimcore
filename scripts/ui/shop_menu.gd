@@ -82,9 +82,19 @@ func _on_requested(shrine_id: StringName, stock: Array[StringName]) -> void:
 
 func _on_open() -> void:
 	show_tab(&"buy")
+	_focus_first_enabled()
+
+
+## İlk alınabilir satıra odak ve kaydırma. Bir kare bekliyor: satırlar
+## yeni kuruldu, boyutları ancak yerleşimden sonra belli.
+func _focus_first_enabled() -> void:
+	await get_tree().process_frame
+	if not _open:
+		return
 	for row in _rows:
 		if not row.button().disabled:
 			row.button().grab_focus()
+			(%Scroll as ScrollContainer).ensure_control_visible(row)
 			return
 	_close.grab_focus()
 

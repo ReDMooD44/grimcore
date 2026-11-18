@@ -5,14 +5,16 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 
 - Akıcı koşma, zıplama, **çift zıplama**, **dash** (bas: kısa, basılı tut: uzun)
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
-  açılıp kapanıyor. Karakter vururken öne atılmıyor, yerinde kalıyor.
-- **Ruh ve altın**, tapınakta **stat yükseltme** (can, hasar, kritik, iksir)
-  ve **dükkân**
+  açılıp kapanıyor. Karakter vururken öne atılmıyor, her vuruşta milimlik bir adım atıyor.
+- **Ruh ve altın**: tapınakta E ile açılan **Tapınak menüsü** (Dinlen ve
+  stat yükseltme: can, hasar, kritik, iksir; ruh yetmezse düğme kapalı),
+  yanındaki tüccar tezgâhında **Dükkân menüsü** (altınla satın al, sat;
+  alınan eşya yuvası boşsa hemen kuşanılıyor)
 - **32 eşya, beş nadirlik** (sıradan, nadir, özel, epik, efsanevi; menüde
   renkli): 1 silah + 1 zırh + 2 aksesuar + 1 yan el. Can çalma, zırh delme,
   saldırı hızı, zırh, **yakma, zehirleme, yanma ve zehir direnci**, ruh
   kazancı verebiliyorlar; değerler düz toplanıyor ve her statın bir tavanı
-  var. **Envanter menüsünden** kuşanılıyor, tapınakta satılıyor. Efsaneviler
+  var. **Envanter menüsünden** kuşanılıyor, tezgâhta satılıyor. Efsaneviler
   satılmıyor: sandıktan ve boss'tan çıkıyor.
 - **Yan el: menzilli silah ya da kalkan.** Menzilli silah (6 tane) ayrı tuşla
   ateş ediyor; kalkan (4 tane) aynı tuş basılı tutulunca kalkıyor, önden gelen
@@ -45,8 +47,10 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   bir uyarısı var.
 - **Ana menü ve pause**: Devam et, Yeni oyun (eski kayıt yedeğe taşınır);
   Esc ile Devam, Tuşlar, Ana menü, Çıkış.
-- **Canlı HUD**: kırmızı can barı (hasar izi geç yetişir), iksir şişeleri,
-  sayarak değişen altın ve ruh, kısım saati. Ekranda başka bir şey yok.
+- **Canlı HUD** (`scenes/ui/hud.tscn`): kırmızı can barı (TextureProgressBar;
+  hasar izi geç yetişir), iksir şişeleri, sayarak değişen altın ve ruh, kısım
+  saati. Yalnızca sinyallerle güncelleniyor, animasyonlar Tween. Ekranda
+  başka bir şey yok.
 - **Siluetli envanter**: karakterin üstünde beş yuva, yuvaya dokununca
   ona uyan eşyalar; yanında bütün statlar.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
@@ -81,14 +85,16 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
 | `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
-| `E` / `↑` | tapınakta dinlen, sandık aç |
-| `I` / `Tab` | envanter (tapınakta: dükkân ve yükseltme de) |
-| `Esc` | pause (envanter açıkken envanteri kapatır) |
+| `E` / `↑` | Tapınak menüsü (dinlen, yükselt), tezgâhta Dükkân, sandık aç |
+| `I` / `Tab` | envanter (kuşan, çıkar) |
+| `Esc` | pause (bir menü açıkken o menüyü kapatır) |
 
-**Envanter menüsü** açıkken oyun duruyor. `↑` `↓` seç, `Enter` / `E`
-kuşan-çıkar, `S` sat (yalnızca tapınakta, alış fiyatının yarısına), `Esc`
-kapat. Tapınağın alanındayken `←` `→` ile **Dükkân** (satın al) ve **Tapınak**
-(stat ve iksir yükselt) sekmelerine geçiliyor. Fare de çalışıyor. Soldaki
+Menüler (Envanter, Tapınak, Dükkân) açıkken oyun duruyor; aynı anda biri
+açık olabiliyor. **Envanter**: `↑` `↓` seç, `Enter` / `E` kuşan-çıkar, `Esc`
+kapat. **Tapınak** (tapınakta `E`): odak Dinlen'de, `Enter` dinlendirir;
+her stat'ın Yükselt düğmesi ruh yetmezse kapalı. **Dükkân** (tapınağın
+yanındaki tezgâhta `E`): Satın al ve Sat sekmeleri; satış alış fiyatının
+yarısına, kuşanılmış son kopya satılmaz. Fare de çalışıyor. Envanterde soldaki
 siluette bir yuvaya tıklayınca liste o yuvaya uyanlara süzülüyor; birini
 seçmek o yuvaya kuşanıyor.
 
@@ -145,8 +151,8 @@ gerekiyor.
 
 Telefonda ekranda dokunmatik düğmeler var: sol altta oklar; sağ altta
 Saldır, Zıpla, Dash (bas: kısa, basılı tut: uzun), Yan el; sağ üstte İksir,
-Çanta, Pause; tapınak ve sandık yanında Etkileşim. Geri tuşu pause'u açar
-(oyunu kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
+Çanta, Pause; tapınak, tezgâh ve sandık yanında Etkileşim. Geri tuşu açık
+menüyü kapatır, yoksa pause'u açar (oyunu kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
 `grimcore/force_touch_controls`.
 
 ## Kayıt
@@ -176,7 +182,7 @@ derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
-- **`tests/smoke_test.tscn`** (59 kontrol): hareket, kombo, isabet, savrulma, vururken öne atılmamak,
+- **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile menü ve Dinlen,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
@@ -193,7 +199,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (185 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (207 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -201,8 +207,11 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   sandık ve boss kimlikleri), **kısım süresi** (ara kısımlar 9–16, boss
   kısmı 6–12 dakika, orantılı, her kısımda tuzak ve düşman arenası),
   yan elde kalkan ya da menzilli, zırh yuvası, eski kaydın yüklenmesi, ilk
-  açılışta Demir Kılıç, **envanter menüsü** (kuşanma,
-  silahın çıkarılmaması, satış kuralları, tapınak sekmeleri), **iksirler ve
+  açılışta Demir Kılıç, **envanter menüsü** (kuşanma, silahın
+  çıkarılmaması, tek sekme, başka menü açıkken açılmaması), **Tapınak
+  menüsü** (satırlar, ruhla açılıp kapanan düğmeler, tavan, Dinlen),
+  **Dükkân menüsü** (Al/Sat, çift dokunuşta tek alım, boş yuvaya kuşanma,
+  ayrıntıda yuva durumu), satın almanın tezgâh şartı, **iksirler ve
   bölümler** (dinlenme, ölüm ve açılışın doldurması, boss'un doldurmaması), satış,
   menzilli yuva, menzilli silahların kılıca göre gücü, **bölge dengesi** (her düşmanın
   kendi bölgesinin hedeflerini tutması, bölgeden bölgeye büyüme, gelir),
@@ -213,7 +222,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (55 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **HUD** (can izi, sayaçlar, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (72 kontrol): **bıçak kalkanı geçiyor**, **kısa ve uzun dash**, **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
@@ -260,10 +269,11 @@ scripts/
   state_machine/      State, StateMachine, InputQueue (oyuncuya özel bir şey yok)
   player/             gövde ve durumlar (Hurt, Shoot, Drink dahil)
   enemies/            Enemy ve durumları, kukla
-  world/              tapınak, sandık, portal, tapınak dizini
+  world/              tapınak, tüccar tezgâhı, sandık, portal, tapınak dizini
   traps/              ateş heykeli, ok, ezen tavan, sallanan bıçak, zehirli su,
                       düşen ve hareketli platform (TimedTrap, TrapDamage)
-  ui/                 HUD, envanter menüsü
+  ui/                 UiEvents, MenuPanel, HUD, Tapınak ve Dükkân menüsü,
+                      envanter, pause, dokunmatik
   levels/             ölüm alanı, kısım saati
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
