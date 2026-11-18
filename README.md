@@ -174,9 +174,9 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (25 kontrol): **portal** (içine yürüyünce
-  yolculuk, varış portalının geri fırlatmaması, geçişte kilit ve
-  dokunulmazlık, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
+- **`tests/world_test.tscn`** (26 kontrol): **portal** (içine yürüyünce
+  yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
+  dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
   saati satırı; **tuzaklar** (ateş uyarıdan sonra yakıyor, ok 1200 pikseli
   geçip vuruyor, kalkan oku karşılıyor, ezen tavan savuruyor, bıçak ortada
@@ -242,7 +242,7 @@ Neden böyle:
 ## Durum
 
 Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
-300 kontrolü geçiyor.
+301 kontrolü geçiyor.
 
 Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
 ölçülen `[Kısım]` satırlarıyla ayarlanacak.

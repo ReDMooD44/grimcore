@@ -465,8 +465,12 @@ func take_poison(total: float) -> void:
 		total * (1.0 - GameState.stats.value(StatId.POISON_RESIST)))
 
 
-## Yanma ve zehir tiki: dokunulmazlığı yok sayar, sersemletmez.
+## Yanma ve zehir tiki: dokunulmazlığı yok sayar, sersemletmez. Portal
+## geçişinde işlemez: geçişin ortasında ölmek, karartma meşgulken ölüm
+## sahnesini kaybettirirdi.
 func _on_status_tick(kind: StatusEffects.Kind, amount: int) -> void:
+	if GameState.is_traveling():
+		return
 	GameState.damage_player(amount)
 	if _hurt_tween != null and _hurt_tween.is_running():
 		return

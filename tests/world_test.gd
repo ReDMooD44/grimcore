@@ -123,6 +123,13 @@ func _test_travel_locks_player() -> void:
 	_player.hurtbox.take_hit(packet)
 	_check("geçiş sırasında vuruş can götürmüyor", GameState.health() == hp,
 		"can %d -> %d" % [hp, GameState.health()])
+	# Zehir tiki dokunulmazlığı delip geçiyor; geçişte öldürürse ölüm sahnesi
+	# karartma meşgulken kaybolur.
+	_player.status.apply(StatusEffects.Kind.POISON, 40.0)
+	await _step(40)
+	_check("geçiş sırasında yanma ve zehir tiki can götürmüyor", GameState.health() == hp,
+		"can %d -> %d" % [hp, GameState.health()])
+	_player.status.clear()
 	GameState.end_travel()
 	_check("geçiş bitince kilit kalkıyor", not GameState.is_traveling())
 	await _step(2)
