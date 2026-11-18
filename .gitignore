@@ -2,3 +2,6 @@
 android/
 export_presets.cfg
 *.translation
+
+# Plan uygulama çalışma alanı
+.superpowers/

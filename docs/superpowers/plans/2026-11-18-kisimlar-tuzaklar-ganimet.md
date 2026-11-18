@@ -108,7 +108,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 1: Nadirliğe göre ganimet
+### Task 1: Nadirliğe göre ganimet
 
 **Dosyalar:**
 - Oluştur:
@@ -177,7 +177,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 2: Portal, karartma, tapınak dizini, kısım saati
+### Task 2: Portal, karartma, tapınak dizini, kısım saati
 
 **Dosyalar:**
 - Oluştur:
@@ -310,7 +310,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 3: Zamanlı tuzaklar (ateş heykeli, ok, ezen tavan, sallanan bıçak)
+### Task 3: Zamanlı tuzaklar (ateş heykeli, ok, ezen tavan, sallanan bıçak)
 
 **Dosyalar:**
 - Oluştur:
@@ -400,7 +400,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 4: Ortam tuzakları (zehirli su, düşen platform, hareketli platform, dikenli uçurum)
+### Task 4: Ortam tuzakları (zehirli su, düşen platform, hareketli platform, dikenli uçurum)
 
 **Dosyalar:**
 - Oluştur:
@@ -466,7 +466,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 5: Kısım üreticisi, kamp ve dört kısımlık bölgeler
+### Task 5: Kısım üreticisi, kamp ve dört kısımlık bölgeler
 
 **Dosyalar:**
 - Oluştur:
@@ -573,7 +573,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 6: Parça kütüphanesi, kısım doluluğu, süre tahmini, ekonomi
+### Task 6: Parça kütüphanesi, kısım doluluğu, süre tahmini, ekonomi
 
 **Dosyalar:**
 - Değiştir:
@@ -651,7 +651,7 @@ Her birinin testi, o kodun sahibi olan göreve eklendi:
 
 ---
 
-### Görev 7: Oyunda doğrulama
+### Task 7: Oyunda doğrulama
 
 - [ ] **Adım 1: Oyunu aç**
   - `Start-Process -Wait -PassThru` ile, arka planda.
