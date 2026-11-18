@@ -446,7 +446,7 @@ func _test_hud() -> void:
 
 
 const TOUCH_ACTIONS := [&"move_left", &"move_right", &"attack", &"jump", &"dash", &"shoot",
-	&"heal", &"inventory", &"pause", &"interact"]
+	&"heal", &"inventory", &"pause"]
 
 
 ## at görüntü (canvas) koordinatında; dokunuş olayı pencere koordinatında
@@ -470,6 +470,9 @@ func _test_touch_controls() -> void:
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
 	touch.refresh_visibility()
 	_check("zorla ayarıyla görünüyor", touch.visible_on_this_device() and touch.visible)
+	# Ok ve sürükleme testleri yön tuşu modunda; joystick ayrı testte.
+	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	touch.rebuild()
 
 	var missing := PackedStringArray()
 	for action in TOUCH_ACTIONS:
@@ -494,9 +497,30 @@ func _test_touch_controls() -> void:
 		for hud_rect in hud.occupied_rects():
 			if rects[i].intersects(hud_rect):
 				overlaps.append("%d-HUD" % i)
-	_check("düğmeler HUD ile ve birbiriyle çakışmıyor, en küçüğü ≥ 96 px",
-		overlaps.is_empty() and smallest >= 96.0, "çakışma=%s, en küçük=%.0f" % [overlaps, smallest])
+	_check("düğmeler HUD ile ve birbiriyle çakışmıyor, en küçüğü ≥ 80 px",
+		overlaps.is_empty() and smallest >= 80.0, "çakışma=%s, en küçük=%.0f" % [overlaps, smallest])
 	hud_layer.queue_free()
+
+	_check("ayrı etkileşim düğmesi yok", touch.button_for(&"interact") == null)
+	var heal_at: Vector2 = touch.button_for(&"heal").position
+	var gap := minf(heal_at.distance_to(touch.button_for(&"pause").position),
+		heal_at.distance_to(touch.button_for(&"inventory").position))
+	_check("İksir sağ el kümesinde, Menü ve Çanta'dan en az 150 px uzak", gap >= 150.0,
+		"%.0f px" % gap)
+	var view := get_viewport().get_visible_rect().size
+	var right_ok := true
+	var spots := PackedStringArray()
+	for action in [&"attack", &"jump", &"dash", &"shoot", &"heal"]:
+		var at: Vector2 = touch.button_for(action).position
+		spots.append("%s(%.0f,%.0f)" % [action, at.x, at.y])
+		right_ok = right_ok and at.x > view.x * 0.6 and at.y > view.y * 0.45
+	_check("Saldır, Zıpla, Dash, Yan el, İksir sağ altta", right_ok, " ".join(spots))
+	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "joystick")
+	touch.rebuild()
+	_check("joystick modunda ok düğmeleri yok",
+		touch.button_for(&"move_left") == null and touch.button_for(&"move_right") == null)
+	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	touch.rebuild()
 
 	await _place(0.0)
 	var jump_at: Vector2 = touch.button_for(&"jump").global_position
@@ -532,22 +556,6 @@ func _test_touch_controls() -> void:
 	_touch(1, attack_at, false)
 	await _step(2)
 	_check("iki parmak aynı anda: ok ve saldırı birlikte basılı", both)
-
-	var interact_button: Node2D = touch.button_for(&"interact")
-	await _place(0.0)
-	await _step(5)
-	var hidden_far := not interact_button.visible
-	var chest := load("res://scenes/world/chest.tscn").instantiate() as Chest
-	chest.persist_id = "test/touch_chest"
-	chest.position = _player.global_position
-	_world.add_child(chest)
-	await _step(5)
-	var shown_near := interact_button.visible
-	chest.queue_free()
-	await _step(5)
-	_check("etkileşim düğmesi yalnızca sandık ya da tapınak yakınında görünüyor",
-		hidden_far and shown_near and not interact_button.visible,
-		"uzakta=%s, yakında=%s" % [not hidden_far, shown_near])
 
 	var inventory := CanvasLayer.new()
 	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))

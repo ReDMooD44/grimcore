@@ -31,6 +31,8 @@ window/handheld/orientation=4
 
 ; Masaüstünde dokunmatik düğmeleri görmek için true yap.
 force_touch_controls=false
+; Telefonda hareket: "joystick" ya da "dpad" (iki yön tuşu). 2. adımda Ayarlar'a taşınacak.
+touch_move_style="joystick"
 
 [input]
 
