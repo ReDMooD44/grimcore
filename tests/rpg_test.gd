@@ -1473,8 +1473,8 @@ func _test_new_game_backup() -> void:
 	GameState.new_game()
 
 
-## Kısım süresi tahmini. Hedef: ara kısımlar ortalama 10–15 dakika (9–16
-## kabul), boss kısmı daha kısa (6–12). Tahmin bir ölçüm değil: sabitler
+## Kısım süresi tahmini. Hedef: ara kısımlar 6 dakika (5–8 kabul), boss
+## kısmı 4 (3–6). Kullanıcı kısımları uzun buldu, oyunun sonu görülsün. Tahmin bir ölçüm değil: sabitler
 ## oyunda ölçülen sürelerle ([Kısım] satırları, godot.log) ayarlanacak.
 func _test_section_pacing() -> void:
 	section("Kısım süresi")
@@ -1499,9 +1499,9 @@ func _test_section_pacing() -> void:
 			notes.append("%s %.1f" % [info.id, minutes])
 			if String(info.boss).is_empty():
 				mids.append(minutes)
-				mid_ok = mid_ok and minutes >= 9.0 and minutes <= 16.0
+				mid_ok = mid_ok and minutes >= 5.0 and minutes <= 8.0
 			else:
-				boss_ok = boss_ok and minutes >= 6.0 and minutes <= 12.0
+				boss_ok = boss_ok and minutes >= 3.0 and minutes <= 6.0
 			var chunks: Array = info.chunks
 			if info.traps.is_empty() or not (chunks.has("dusman_arenasi") or chunks.has("pusu")):
 				variety_ok = false
@@ -1511,8 +1511,8 @@ func _test_section_pacing() -> void:
 		if not mids.is_empty() and mids.max() > mids.min() * 1.6:
 			proportion_ok = false
 			proportion_notes.append("%d. bölge %.1f / %.1f" % [zone.order, mids.max(), mids.min()])
-	_check("1–3. kısımlar 9–16 dakika", mid_ok, ", ".join(notes))
-	_check("boss kısmı 6–12 dakika", boss_ok, ", ".join(notes))
+	_check("1–3. kısımlar 5–8 dakika", mid_ok, ", ".join(notes))
+	_check("boss kısmı 3–6 dakika", boss_ok, ", ".join(notes))
 	_check("her bölgenin ara kısımları orantılı (en uzun, en kısanın 1.6 katını geçmiyor)",
 		proportion_ok, ", ".join(proportion_notes))
 	_check("her kısımda zıplama dışı engel var: tuzak ve düşman arenası ya da pusu",

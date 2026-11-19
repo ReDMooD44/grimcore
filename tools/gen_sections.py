@@ -51,8 +51,8 @@ PARKOUR_SECONDS = 6.0
 BOSS_DODGE_FACTOR = 3.0
 MEASURED_SCALE = 0.45
 RUN_SPEED = 330.0
-TARGET_MID = 10.0
-TARGET_BOSS = 7.0
+TARGET_MID = 6.0
+TARGET_BOSS = 4.0
 # Portalların önündeki tuzaksız, düşmansız düzlük.
 SAFE_PX = 400
 # Aynı parçanın tekrar edemeyeceği pencere.
