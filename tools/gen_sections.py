@@ -78,6 +78,34 @@ SHOPS = {
     "kul_tapinagi": ["kemikkiran", "kule_kalkani", "keskinlik_tilsimi", "ruzgar_yuzugu"],
 }
 
+# Her tapınağın küçük pazarı: bölgenin sıradan ve nadir eşyaları.
+# SHOPS'ta adı geçen tapınaklar kendi stoğunu koruyor. Boss ganimeti
+# (zincir_zirh, ates_tasi_kolye, demir_kalkan ve üst bölgelerinkiler)
+# hiçbir pazarda yok: onlar boss'tan düşüyor.
+ZONE_TRINKETS = {
+    1: ["demir_kilic", "deri_yelek", "tahta_kalkan", "kan_yuzugu", "delici_tilsim",
+        "cevik_bilezik", "panzehir_muskasi", "av_yayi"],
+    2: ["gumus_pala", "vampir_yuzugu", "kor_yuzugu", "firlatma_bicaklari", "kan_yuzugu",
+        "deri_yelek", "tahta_kalkan", "cevik_bilezik"],
+    3: ["gumus_pala", "ruzgar_yuzugu", "kor_yuzugu", "firlatma_bicaklari", "vampir_yuzugu",
+        "delici_tilsim", "panzehir_muskasi"],
+}
+
+
+def shop_for(shrine_id, zone):
+    """Tapınağın stoğu: adı geçenler SHOPS'tan, diğerleri bölgeden 3–4 eşya.
+
+    Tohum tapınak kimliği: aynı tapınak her üretimde aynı stoğu alıyor,
+    komşu tapınaklar farklı.
+    """
+    if shrine_id in SHOPS:
+        return SHOPS[shrine_id]
+    rng = random.Random(shrine_id)
+    pool = list(ZONE_TRINKETS[zone])
+    rng.shuffle(pool)
+    return sorted(pool[:rng.choice([3, 4])])
+
+
 # persist_id -> (ruh, altın, eşya). Eski haritanın sandıkları, kimlikleri aynı.
 CHESTS = {
     "z1/chest_ledge": (80, 0, "panzehir_muskasi"),
@@ -318,7 +346,7 @@ def tapinak_alani(ctx, x, y, shrine_id):
     ctx.floor(x, x + w, y)
     ctx.scene.node("Shrine_%s" % shrine_id, instance=kit.SHRINE, props={
         "position": (x + w // 2, y), "shrine_id": kit.sname(shrine_id),
-        "shop_stock": kit.snames(SHOPS.get(shrine_id, []))})
+        "shop_stock": kit.snames(shop_for(shrine_id, ctx.zone))})
     ctx.info["shrines"].append(shrine_id)
     return w, y
 

@@ -88,6 +88,7 @@ func _test_scene_wiring() -> void:
 	var missing := PackedStringArray()
 	var clashes := PackedStringArray()
 	var counters := 0
+	var bad_stock := PackedStringArray()
 	for path in paths:
 		var root: Node = load(path).instantiate()
 		for node_path in ["UI/Hud", "ShrineMenu", "ShopMenu", "InventoryMenu", "PauseMenu", "TouchControls"]:
@@ -102,6 +103,15 @@ func _test_scene_wiring() -> void:
 				missing.append("%s:%s/ShopCounter" % [path.get_file(), shrine.name])
 				continue
 			counters += 1
+			var stock: Array[StringName] = shrine.shop_stock
+			var stock_ok := stock.size() >= 3
+			# Kamp ve bölge başı dükkânları bugünkü stoğunu koruyor (spec).
+			var named := shrine.shrine_id in [&"arena_start", &"batik_kale", &"kul_tapinagi"]
+			for item_id in stock:
+				var item := GameState.ITEM_CATALOG.find(item_id)
+				stock_ok = stock_ok and item != null and (named or item.rarity < ItemData.Rarity.EPIC)
+			if not stock_ok:
+				bad_stock.append("%s(%d)" % [shrine.shrine_id, stock.size()])
 			var cx := _x_in(counter, root)
 			for blocker in blockers:
 				if absf(_x_in(blocker, root) - cx) < 35.0 + 40.0:
@@ -109,6 +119,8 @@ func _test_scene_wiring() -> void:
 		root.free()
 	_check("kamp ve 12 kısmın her birinde HUD, Tapınak, Dükkân, Envanter, Pause, dokunmatik var",
 		missing.is_empty(), ", ".join(missing))
+	_check("her tapınakta pazar: en az 3 eşya, hepsi katalogda, epik ve efsanevi yok",
+		bad_stock.is_empty(), ", ".join(bad_stock))
 	_check("37 tapınağın 37 tezgâhı var, hiçbiri tuzak, portal ya da sandıkla çakışmıyor",
 		counters == 37 and clashes.is_empty(), "tezgâh=%d, çakışma=%s" % [counters, ", ".join(clashes)])
 

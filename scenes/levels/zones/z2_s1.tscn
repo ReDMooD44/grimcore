@@ -712,7 +712,7 @@ shape = SubResource("RectangleShape2D_4")
 [node name="Shrine_z2_s1_orta" parent="World" instance=ExtResource("2_shrine")]
 position = Vector2(14500, -160)
 shrine_id = &"z2_s1_orta"
-shop_stock = Array[StringName]([])
+shop_stock = Array[StringName]([&"cevik_bilezik", &"kan_yuzugu", &"kor_yuzugu", &"vampir_yuzugu"])
 
 [node name="Floor24" type="StaticBody2D" parent="World"]
 position = Vector2(14730, -160)
@@ -1116,7 +1116,7 @@ shape = SubResource("RectangleShape2D_4")
 [node name="Shrine_z2_s1_son" parent="World" instance=ExtResource("2_shrine")]
 position = Vector2(25310, -160)
 shrine_id = &"z2_s1_son"
-shop_stock = Array[StringName]([])
+shop_stock = Array[StringName]([&"firlatma_bicaklari", &"kor_yuzugu", &"vampir_yuzugu"])
 
 [node name="Floor40" type="StaticBody2D" parent="World"]
 position = Vector2(25540, -160)
