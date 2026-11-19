@@ -904,6 +904,8 @@ def build(zone, index):
         -40, top, x + 80, ctx.lowest + 460 - top)
     scene.node("SectionClock", "Node", parent=".", props={
         "script": scene.ext(kit.SECTION_CLOCK, "Script"), "section_id": ctx.section_id})
+    scene.node("EnemyCuller", "Node", parent=".", props={
+        "script": scene.ext("res://scripts/levels/enemy_culler.gd", "Script")})
     scene.ui()
     scene.write(os.path.join(ROOT, SECTION_DIR, "%s.tscn" % ctx.prefix))
     ctx.info["estimate_minutes"] = round(estimate_minutes(ctx.info), 2)

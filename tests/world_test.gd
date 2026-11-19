@@ -53,6 +53,7 @@ func _ready() -> void:
 	await _test_safe_ground_ignores_falling_platform()
 	await _test_arena_gate()
 	await _test_arena_portal()
+	await _test_small_fixes()
 	await _test_platform_does_not_respawn_inside_player()
 	await _test_moving_platform()
 
@@ -1498,6 +1499,48 @@ func _test_arena_portal() -> void:
 			and not GameState.section_unlocked_by_progress("z2_s1"))
 	GameState.checkpoint.scene_path = saved
 	await _step(2)
+
+
+func _test_small_fixes() -> void:
+	section("Küçük düzeltmeler")
+	await _place(-700.0)
+	var dummy: Node2D = load("res://scenes/enemies/dummy.tscn").instantiate()
+	dummy.position = Vector2(-600.0, 0.0)
+	_world.add_child(dummy)
+	await _step(5)
+	Input.action_press(&"move_right")
+	await _step(50)
+	Input.action_release(&"move_right")
+	_check("oyuncu kuklanın içinden geçebiliyor", _player.global_position.x > -520.0,
+		"x=%.0f" % _player.global_position.x)
+	dummy.queue_free()
+
+	SceneFader._busy = true
+	SceneFader.change_scene("res://scenes/levels/test_arena.tscn")
+	var queued: String = SceneFader.queued_scene()
+	SceneFader._queued = ""
+	SceneFader._busy = false
+	_check("karartma sürerken istenen sahne geçişi kaybolmuyor, sıraya giriyor",
+		queued == "res://scenes/levels/test_arena.tscn", "'%s'" % queued)
+
+	await _place(0.0)
+	var far := load(ENEMY_SCENE).instantiate() as Enemy
+	far.data = load("res://data/enemies/z1_kemik_asker.tres") as EnemyData
+	far.spawn_id = "test/far"
+	far.position = Vector2(3200.0, 0.0)
+	_world.add_child(far)
+	var culler := EnemyCuller.new()
+	culler.player = _player
+	add_child(culler)
+	await _wait_seconds(0.4)
+	var slept := far.process_mode == Node.PROCESS_MODE_DISABLED
+	_player.global_position = Vector2(2900.0, -2.0)
+	await _wait_seconds(0.4)
+	_check("uzaktaki düşman uyutuluyor, oyuncu yaklaşınca uyanıyor",
+		slept and far.process_mode == Node.PROCESS_MODE_INHERIT)
+	culler.queue_free()
+	far.queue_free()
+	await _place(0.0)
 
 
 func _test_platform_does_not_respawn_inside_player() -> void:

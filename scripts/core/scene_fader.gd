@@ -13,6 +13,9 @@ signal fading_changed(active: bool)
 
 var _rect: ColorRect = null
 var _busy: bool = false
+## Karartma sürerken gelen son istek: bitince o çalışır (ölüm ya da dinlenme
+## bir geçişin ortasına denk gelirse kaybolmasın).
+var _queued: String = ""
 
 
 func _ready() -> void:
@@ -29,8 +32,13 @@ func is_busy() -> bool:
 	return _busy
 
 
+func queued_scene() -> String:
+	return _queued
+
+
 func change_scene(path: String) -> void:
 	if _busy:
+		_queued = path
 		return
 	_busy = true
 	fading_changed.emit(true)
@@ -43,6 +51,10 @@ func change_scene(path: String) -> void:
 	_busy = false
 	fading_changed.emit(false)
 	GameState.end_travel()
+	if not _queued.is_empty():
+		var next := _queued
+		_queued = ""
+		change_scene(next)
 
 
 func _fade_to(alpha: float) -> void:
