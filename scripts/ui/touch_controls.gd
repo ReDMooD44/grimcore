@@ -53,6 +53,14 @@ var _joystick: TouchJoystick = null
 ## Joystick'in şu an bastığı yön eylemi (&"" yoksa).
 var _stick_action: StringName = &""
 
+# Tuş düzenleyici: düğmeler sürüklenip yeri değiştiriliyor (Ayarlar).
+var _editing: bool = false
+var _edit_backup: Dictionary = {}
+var _drag_action: StringName = &""
+var _drag_index: int = -1
+var _drag_from: Vector2 = Vector2.ZERO
+var _edit_bar: Control = null
+
 
 func _ready() -> void:
 	layer = 30
@@ -118,11 +126,14 @@ func rebuild() -> void:
 			_places[entry[0]] = [StringName(place[0]), Vector2(place[1][0], place[1][1])]
 		else:
 			_places[entry[0]] = [entry[3], entry[4]]
+	var stick: Variant = saved.get("joystick")
+	if _joystick != null and stick != null:
+		_places[&"joystick"] = [StringName(stick[0]), Vector2(stick[1][0], stick[1][1])]
 	_layout()
 
 
 func refresh_visibility() -> void:
-	var show := visible_on_this_device() and not get_tree().paused
+	var show := _editing or (visible_on_this_device() and not get_tree().paused)
 	if visible and not show:
 		_release_all()
 	visible = show
@@ -149,6 +160,9 @@ func button_rects() -> Array[Rect2]:
 
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _editing:
+		_edit_input(event)
 		return
 	var touch := event as InputEventScreenTouch
 	if touch != null:
@@ -275,21 +289,13 @@ func _layout() -> void:
 	if _joystick != null:
 		# Sol %40, alt %65; boştayken taban sol altta.
 		_joystick.zone = Rect2(0.0, size.y * 0.35, size.x * 0.4, size.y * 0.65)
-		_joystick.home = Vector2(150.0, size.y - 150.0)
+		var home := Vector2(150.0, size.y - 150.0)
+		if _places.has(&"joystick"):
+			home = _corner_point(_places[&"joystick"], size)
+		_joystick.home = _clamp_in(home, TouchJoystick.BASE_RADIUS, size)
 	for action in _buttons:
-		var place: Array = _places[action]
-		var offset: Vector2 = place[1]
-		var at := Vector2.ZERO
-		match place[0]:
-			&"bl":
-				at = Vector2(offset.x, size.y - offset.y)
-			&"br":
-				at = Vector2(size.x - offset.x, size.y - offset.y)
-			&"tr":
-				at = Vector2(size.x - offset.x, offset.y)
-			&"tl":
-				at = offset
-		(_buttons[action] as Node2D).position = at
+		var at := _corner_point(_places[action], size)
+		(_buttons[action] as Node2D).position = _clamp_in(at, _radius[action], size)
 
 
 func _process(_delta: float) -> void:
@@ -336,3 +342,166 @@ class TouchVisual extends Node2D:
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_string(font, Vector2(-width / 2.0, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT,
 			-1, font_size, Color(1, 1, 1, 0.85 * opacity))
+
+
+## [köşe, uzaklık] -> ekrandaki nokta.
+static func _corner_point(place: Array, size: Vector2) -> Vector2:
+	var offset: Vector2 = place[1]
+	match place[0]:
+		&"bl":
+			return Vector2(offset.x, size.y - offset.y)
+		&"br":
+			return Vector2(size.x - offset.x, size.y - offset.y)
+		&"tr":
+			return Vector2(size.x - offset.x, offset.y)
+	return offset
+
+
+## Ekrandaki nokta -> en yakın köşeye göre [köşe, uzaklık]: ekran oranı
+## değişince düğme köşesine yapışık kalır.
+static func _to_place(at: Vector2, size: Vector2) -> Array:
+	var right := at.x > size.x * 0.5
+	var bottom := at.y > size.y * 0.5
+	var corner: StringName = (&"br" if right else &"bl") if bottom else (&"tr" if right else &"tl")
+	var offset := Vector2(size.x - at.x if right else at.x, size.y - at.y if bottom else at.y)
+	return [corner, offset]
+
+
+static func _clamp_in(at: Vector2, radius: float, size: Vector2) -> Vector2:
+	return Vector2(clampf(at.x, radius, maxf(size.x - radius, radius)),
+		clampf(at.y, radius, maxf(size.y - radius, radius)))
+
+
+# --- tuş düzenleyici -------------------------------------------------------------
+
+func is_editing() -> bool:
+	return _editing
+
+
+## Düzenleme kipi: oyun durur, düğmeler görünür, dokunulan düğme (ya da
+## joystick'in boştaki yeri) sürüklenir. Üstte Kaydet, Varsayılan, Vazgeç.
+func begin_edit() -> void:
+	if _editing:
+		return
+	_release_all()
+	_editing = true
+	_edit_backup = _places.duplicate(true)
+	get_tree().paused = true
+	_build_edit_bar()
+	_edit_bar.visible = true
+	refresh_visibility()
+
+
+## save: konumlar Ayarlar'a yazılır; değilse eski yerlerine döner.
+func end_edit(save: bool) -> void:
+	if not _editing:
+		return
+	_editing = false
+	_drag_action = &""
+	_drag_index = -1
+	if _edit_bar != null:
+		_edit_bar.visible = false
+	get_tree().paused = false
+	if save:
+		var out := {}
+		for action in _places:
+			var place: Array = _places[action]
+			var offset: Vector2 = place[1]
+			out[String(action)] = [String(place[0]), [offset.x, offset.y]]
+		Settings.set_value("layout", out)
+	else:
+		_places = _edit_backup
+		_layout()
+	refresh_visibility()
+
+
+## Varsayılan yerler; Ayarlar'daki kayıt da silinir.
+func reset_layout() -> void:
+	Settings.reset_layout()
+	if _editing:
+		_edit_backup = _places.duplicate(true)
+
+
+func _edit_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null:
+		if touch.pressed and _drag_index == -1:
+			if _edit_bar != null and _edit_bar.get_global_rect().has_point(touch.position):
+				return
+			var action := _button_at(touch.position)
+			if action == &"" and _joystick != null \
+					and _joystick.home.distance_to(touch.position) <= TouchJoystick.BASE_RADIUS:
+				action = &"joystick"
+			if action != &"":
+				_drag_action = action
+				_drag_index = touch.index
+				_drag_from = _drag_position(action)
+		elif not touch.pressed and touch.index == _drag_index:
+			_drop(touch.position)
+		return
+	var drag := event as InputEventScreenDrag
+	if drag != null and drag.index == _drag_index:
+		_set_drag_position(_drag_action, drag.position)
+
+
+func _drag_position(action: StringName) -> Vector2:
+	if action == &"joystick":
+		return _joystick.home
+	return (_buttons[action] as Node2D).position
+
+
+func _set_drag_position(action: StringName, at: Vector2) -> void:
+	if action == &"joystick":
+		_joystick.home = at
+	else:
+		(_buttons[action] as Node2D).position = at
+
+
+## Bırakılan yer geçerli mi: ekranın içinde, HUD'un ve diğer düğmelerin
+## üstünde değil. Değilse düğme eski yerine döner.
+func _drop(at: Vector2) -> void:
+	var action := _drag_action
+	_drag_action = &""
+	_drag_index = -1
+	var size := get_viewport().get_visible_rect().size
+	var radius := TouchJoystick.BASE_RADIUS if action == &"joystick" else float(_radius[action])
+	var ok := at.x >= radius and at.y >= radius and at.x <= size.x - radius and at.y <= size.y - radius
+	var circle := Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+	for rect in _hud_rects():
+		ok = ok and not rect.intersects(circle)
+	for other in _buttons:
+		if other == action:
+			continue
+		var pos := (_buttons[other] as Node2D).position
+		ok = ok and pos.distance_to(at) >= radius + float(_radius[other])
+	if not ok:
+		_set_drag_position(action, _drag_from)
+		return
+	_set_drag_position(action, at)
+	_places[action] = _to_place(at, size)
+
+
+func _hud_rects() -> Array[Rect2]:
+	var scene := get_tree().current_scene
+	var hud := scene.get_node_or_null(^"UI/Hud") if scene != null else null
+	if hud != null and hud.has_method(&"occupied_rects"):
+		return hud.occupied_rects()
+	return []
+
+
+func _build_edit_bar() -> void:
+	if _edit_bar != null:
+		return
+	_edit_bar = HBoxContainer.new()
+	_edit_bar.add_theme_constant_override(&"separation", 16)
+	_edit_bar.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 330.0, 16.0)
+	var entries := [["Kaydet", func() -> void: end_edit(true)], ["Varsayılan", reset_layout],
+		["Vazgeç", func() -> void: end_edit(false)]]
+	for entry in entries:
+		var button := Button.new()
+		button.text = entry[0]
+		button.custom_minimum_size = Vector2(200, 64)
+		button.add_theme_font_size_override(&"font_size", 22)
+		button.pressed.connect(entry[1])
+		_edit_bar.add_child(button)
+	add_child(_edit_bar)

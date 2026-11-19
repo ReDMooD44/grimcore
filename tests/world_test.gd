@@ -73,6 +73,7 @@ func _ready() -> void:
 	await _test_joystick()
 	await _test_dev_console()
 	await _test_settings()
+	await _test_layout_editor()
 
 	finish()
 
@@ -908,6 +909,64 @@ func _test_settings() -> void:
 	await _step(1)
 	_check("varsayılanlara dönülüyor", touch.button_for(&"move_left") == null
 		and is_equal_approx(touch.button_for(&"attack").radius, 70.0) and Engine.max_fps == 60)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	touch.queue_free()
+	await _step(2)
+
+
+func _test_layout_editor() -> void:
+	section("Tuş düzenleyici")
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	Settings.reset_all()
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	add_child(touch)
+	await _step(2)
+	var view := get_viewport().get_visible_rect().size
+	var attack: Vector2 = touch.button_for(&"attack").position
+	var jump: Vector2 = touch.button_for(&"jump").position
+	touch.begin_edit()
+	await _step(1)
+	_check("düzenleme kipi oyunu durduruyor, düğmeler görünür",
+		touch.is_editing() and get_tree().paused and touch.visible)
+	var target := attack + Vector2(-150.0, -330.0)
+	_touch(6, attack, true)
+	await get_tree().process_frame
+	_drag(6, attack + Vector2(-75.0, -165.0))
+	_drag(6, target)
+	await get_tree().process_frame
+	_touch(6, target, false)
+	await get_tree().process_frame
+	_check("sürüklenen Saldır yeni yerinde, eylem basılmadı",
+		touch.button_for(&"attack").position.distance_to(target) < 1.0
+			and not Input.is_action_pressed(&"attack"))
+	_touch(7, jump, true)
+	await get_tree().process_frame
+	_drag(7, target)
+	await get_tree().process_frame
+	_touch(7, target, false)
+	await get_tree().process_frame
+	_check("başka düğmenin üstüne bırakılan Zıpla eski yerine dönüyor",
+		touch.button_for(&"jump").position.distance_to(jump) < 1.0)
+	var off := Vector2(-40.0, view.y * 0.5)
+	_touch(7, jump, true)
+	await get_tree().process_frame
+	_drag(7, off)
+	await get_tree().process_frame
+	_touch(7, off, false)
+	await get_tree().process_frame
+	_check("ekran dışına bırakılan düğme eski yerine dönüyor",
+		touch.button_for(&"jump").position.distance_to(jump) < 1.0)
+	touch.end_edit(true)
+	await _step(1)
+	touch.rebuild()
+	_check("kaydedilen yer yeniden kurulumda da duruyor, oyun devam ediyor",
+		touch.button_for(&"attack").position.distance_to(target) < 1.0 and not get_tree().paused
+			and not touch.is_editing())
+	touch.reset_layout()
+	await _step(1)
+	_check("varsayılan düzen geri geliyor", touch.button_for(&"attack").position.distance_to(attack) < 1.0)
+	Settings.reset_all()
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
