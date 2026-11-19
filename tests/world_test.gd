@@ -126,6 +126,8 @@ func _collect_wiring(node: Node, blockers: Array[Node2D], shrines: Array[Shrine]
 func _test_map_geometry() -> void:
 	section("Harita geometrisi")
 	var wet := PackedStringArray()
+	var idle := PackedStringArray()
+	var platform_enemies := 0
 	for zone in 3:
 		for idx in 4:
 			var path := "res://scenes/levels/zones/z%d_s%d.tscn" % [zone + 1, idx + 1]
@@ -140,9 +142,32 @@ func _test_map_geometry() -> void:
 					var x1: float = floor.x1 - 1.0
 					if x1 > water.position.x and x0 < water.end.x 							and top > water.position.y and top < water.end.y:
 						wet.append("%s:%s@x%.0f" % [path.get_file(), floor.name, floor.x0])
+			for enemy in _enemies_in(root):
+				var ex := _x_in(enemy, root)
+				var ey := _y_in(enemy, root)
+				for floor in floors:
+					if not String(floor.name).begins_with("Platform"):
+						continue
+					if absf(ey - float(floor.top)) <= 2.0 and absf(ex - float(floor.cx)) <= float(floor.w) * 0.5:
+						platform_enemies += 1
+						var limit := float(floor.w) * 0.5 - 20.0
+						if enemy.patrol_range <= 0.0 or enemy.patrol_range > limit:
+							idle.append("%s:%s(%.0f/%.0f)" % [path.get_file(), enemy.spawn_id,
+								enemy.patrol_range, limit])
 			root.free()
 	_check("hiçbir zehirli su, üstünde durulan bir zeminin üst kenarıyla kesişmiyor",
 		wet.is_empty(), ", ".join(wet))
+	_check("platform üstündeki her düşman o platformda devriye geziyor",
+		platform_enemies > 0 and idle.is_empty(), "%d düşman; %s" % [platform_enemies, ", ".join(idle)])
+
+
+func _enemies_in(node: Node) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	if node is Enemy:
+		out.append(node)
+	for child in node.get_children():
+		out.append_array(_enemies_in(child))
+	return out
 
 
 ## Zehirli su dikdörtgenleri ve katı gövdelerin (Floor/Platform) üst kenarları.

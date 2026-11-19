@@ -221,6 +221,10 @@ class Ctx:
             if data == self.z["ranged"]:
                 self.info["ranged"] += 1
 
+    def platform_enemy(self, data, cx, top, w):
+        """Platformun üstünde, platformun içinde devriye gezen düşman."""
+        self.enemy(data, cx, top, patrol=max(w // 2 - 30, 0))
+
     def melee(self, offset=0):
         normals = self.z["normals"]
         return normals[(self.piece_no + offset) % len(normals)]
@@ -393,12 +397,12 @@ def platform_kulesi(ctx, x, y):
     ctx.platform(x + 200, y - step, 180)
     ctx.platform(x + 420, y - step * 2, 180)
     ctx.platform(x + 620, y - step * 3, 180)
-    ctx.enemy(ctx.melee(), x + 420, y - step * 2)
+    ctx.platform_enemy(ctx.melee(), x + 420, y - step * 2, 180)
     chest = ctx.take_chest("high")
     if chest:
         ctx.chest(chest, x + 640, y - step * 3)
     else:
-        ctx.enemy(ctx.z["ranged"], x + 620, y - step * 3)
+        ctx.platform_enemy(ctx.z["ranged"], x + 620, y - step * 3, 180)
     ctx.info["parkour"] += 3
     return w, y
 
@@ -546,8 +550,8 @@ def pusu(ctx, x, y):
     ctx.floor(x, x + w, y)
     ctx.platform(x + 300, y - 110, 200)
     ctx.platform(x + 620, y - 110, 200)
-    ctx.enemy(ctx.z["ranged"], x + 300, y - 110)
-    ctx.enemy(ctx.z["ranged"] if n > 3 else ctx.melee(), x + 620, y - 110)
+    ctx.platform_enemy(ctx.z["ranged"], x + 300, y - 110, 200)
+    ctx.platform_enemy(ctx.z["ranged"] if n > 3 else ctx.melee(), x + 620, y - 110, 200)
     spread(ctx, mix(ctx, max(n - 2, 1)), x + 700, x + w - 40, y)
     return w, y
 
@@ -563,7 +567,7 @@ def tirmanis(ctx, x, y):
     ctx.platform(x + 380, y - step * 2, 160)
     ctx.platform(x + 560, y - step * 3, 160)
     ctx.solid("ClimbWall", x + 660, y - wall_h, 50, wall_h)
-    ctx.enemy(ctx.melee(1), x + 380, y - step * 2)
+    ctx.platform_enemy(ctx.melee(1), x + 380, y - step * 2, 160)
     ctx.enemy(ctx.melee(), x + 850, y, patrol=120)
     ctx.info["parkour"] += 4
     return w, y
@@ -577,8 +581,8 @@ def okcu_kulesi(ctx, x, y):
     ctx.platform(x + 260, y - 140, 200)
     ctx.platform(x + 700, y - 140, 200)
     ctx.platform(x + 480, y - 70, 140)
-    ctx.enemy(ctx.z["ranged"], x + 260, y - 140)
-    ctx.enemy(ctx.z["ranged"], x + 700, y - 140)
+    ctx.platform_enemy(ctx.z["ranged"], x + 260, y - 140, 200)
+    ctx.platform_enemy(ctx.z["ranged"], x + 700, y - 140, 200)
     spread(ctx, mix(ctx, ctx.count(1, 2)), x + 120, x + w - 120, y)
     ctx.info["parkour"] += 2
     return w, y

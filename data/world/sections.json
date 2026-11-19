@@ -457,7 +457,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 37,
+   "patrol": 57,
    "ranged": 21,
    "estimate_minutes": 10.36
   },
@@ -981,7 +981,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 29,
+   "patrol": 54,
    "ranged": 24,
    "estimate_minutes": 10.12
   },
@@ -1464,7 +1464,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 34,
+   "patrol": 53,
    "ranged": 21,
    "estimate_minutes": 10.08
   },
@@ -1785,7 +1785,7 @@
      "requires_chapter": 1
     }
    ],
-   "patrol": 22,
+   "patrol": 34,
    "ranged": 15,
    "estimate_minutes": 7.1
   },
@@ -2129,7 +2129,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 24,
+   "patrol": 38,
    "ranged": 17,
    "estimate_minutes": 10.17
   },
@@ -2624,7 +2624,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 32,
+   "patrol": 50,
    "ranged": 19,
    "estimate_minutes": 10.08
   },
@@ -3065,7 +3065,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 45,
+   "patrol": 59,
    "ranged": 19,
    "estimate_minutes": 10.4
   },
@@ -3371,7 +3371,7 @@
      "requires_chapter": 2
     }
    ],
-   "patrol": 30,
+   "patrol": 42,
    "ranged": 12,
    "estimate_minutes": 7.84
   },
@@ -3735,7 +3735,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 27,
+   "patrol": 41,
    "ranged": 18,
    "estimate_minutes": 10.38
   },
@@ -4157,7 +4157,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 29,
+   "patrol": 47,
    "ranged": 19,
    "estimate_minutes": 10.33
   },
@@ -4499,7 +4499,7 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 43,
+   "patrol": 56,
    "ranged": 15,
    "estimate_minutes": 10.32
   },
@@ -4755,7 +4755,7 @@
      "requires_chapter": 3
     }
    ],
-   "patrol": 24,
+   "patrol": 35,
    "ranged": 11,
    "estimate_minutes": 7.31
   }

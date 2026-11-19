@@ -435,11 +435,13 @@ shape = SubResource("RectangleShape2D_11")
 position = Vector2(7940, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu8_1"
+patrol_range = 70.0
 
 [node name="Enemy7" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(8260, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu8_2"
+patrol_range = 70.0
 
 [node name="Enemy8" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(8392, 0)
@@ -625,11 +627,13 @@ shape = SubResource("RectangleShape2D_13")
 position = Vector2(12900, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi12_1"
+patrol_range = 70.0
 
 [node name="Enemy16" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(13340, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi12_2"
+patrol_range = 70.0
 
 [node name="Enemy17" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(12950, 0)
@@ -790,11 +794,13 @@ shape = SubResource("RectangleShape2D_18")
 position = Vector2(16420, -220)
 data = ExtResource("5_z3_alev_cini")
 spawn_id = "z3_s2/platform_kulesi15_1"
+patrol_range = 60.0
 
 [node name="Enemy23" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(16620, -330)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/platform_kulesi15_2"
+patrol_range = 60.0
 
 [node name="Floor23" type="StaticBody2D" parent="World"]
 position = Vector2(16760, 0)
@@ -947,6 +953,7 @@ shape = SubResource("RectangleShape2D_22")
 position = Vector2(19860, -200)
 data = ExtResource("5_z3_alev_cini")
 spawn_id = "z3_s2/tirmanis18_1"
+patrol_range = 50.0
 
 [node name="Enemy27" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(20330, 0)
@@ -1117,11 +1124,13 @@ shape = SubResource("RectangleShape2D_13")
 position = Vector2(24590, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi22_1"
+patrol_range = 70.0
 
 [node name="Enemy33" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(25030, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi22_2"
+patrol_range = 70.0
 
 [node name="Enemy34" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(24640, 0)
@@ -1186,11 +1195,13 @@ shape = SubResource("RectangleShape2D_18")
 position = Vector2(25750, -200)
 data = ExtResource("5_z3_alev_cini")
 spawn_id = "z3_s2/platform_kulesi23_1"
+patrol_range = 60.0
 
 [node name="Enemy38" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(25950, -300)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/platform_kulesi23_2"
+patrol_range = 60.0
 
 [node name="Floor37" type="StaticBody2D" parent="World"]
 position = Vector2(26090, 0)
@@ -1593,6 +1604,7 @@ shape = SubResource("RectangleShape2D_29")
 position = Vector2(36640, -180)
 data = ExtResource("5_z3_alev_cini")
 spawn_id = "z3_s2/tirmanis32_1"
+patrol_range = 50.0
 
 [node name="Enemy50" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37110, 0)
@@ -1637,11 +1649,13 @@ shape = SubResource("RectangleShape2D_11")
 position = Vector2(37560, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu33_1"
+patrol_range = 70.0
 
 [node name="Enemy52" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37880, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu33_2"
+patrol_range = 70.0
 
 [node name="Enemy53" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(38012, 0)
@@ -1835,11 +1849,13 @@ shape = SubResource("RectangleShape2D_13")
 position = Vector2(42320, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi37_1"
+patrol_range = 70.0
 
 [node name="Enemy62" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(42760, -140)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/okcu_kulesi37_2"
+patrol_range = 70.0
 
 [node name="Enemy63" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(42370, 0)
@@ -1982,11 +1998,13 @@ shape = SubResource("RectangleShape2D_11")
 position = Vector2(45940, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu40_1"
+patrol_range = 70.0
 
 [node name="Enemy72" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(46260, -110)
 data = ExtResource("11_z3_kul_buyucusu")
 spawn_id = "z3_s2/pusu40_2"
+patrol_range = 70.0
 
 [node name="Enemy73" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(46427, 0)
