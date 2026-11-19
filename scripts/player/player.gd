@@ -420,8 +420,9 @@ func anim_lunge() -> void:
 # Vuruş ve hasar
 # ---------------------------------------------------------------------------
 
+## Vuruş donmasını artık GameFeel'in HitStop'u yapıyor (bütün dünya,
+## Engine.time_scale); oyuncunun kendi donması burada başlatılmıyor.
 func _on_hit_landed(packet: DamagePacket, _target: Node) -> void:
-	start_hit_stop(packet.hit_stop)
 	GameState.apply_lifesteal(packet.dealt)
 
 

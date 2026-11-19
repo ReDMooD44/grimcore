@@ -19,6 +19,8 @@ GameState="*res://scripts/core/game_state.gd"
 SceneFader="*res://scripts/core/scene_fader.gd"
 Settings="*res://scripts/core/settings.gd"
 UiEvents="*res://scripts/ui/ui_events.gd"
+FeelEvents="*res://scripts/feel/feel_events.gd"
+GameFeel="*res://scenes/feel/game_feel.tscn"
 ; GELİŞTİRME: hile konsolu, yayından önce kaldır (scripts/dev/)
 DevConsole="*res://scripts/dev/dev_console.gd"
 
