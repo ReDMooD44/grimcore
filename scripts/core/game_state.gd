@@ -94,6 +94,10 @@ var _respawning: bool = false
 ## Dinlenilen tapınak: yeni sahnede Tapınak menüsü bunu görüp açılır
 ## (take_pending_shrine_menu bir kez verir). Ölüm siler.
 var pending_shrine_menu: StringName = &""
+## GELİŞTİRME (scripts/dev/dev_console.gd açar; yayından önce kaldır):
+## hasar almama ve iksirin azalmaması.
+var dev_invulnerable: bool = false
+var dev_infinite_potions: bool = false
 ## Portal geçişi sürüyor: oyuncu kilitli ve dokunulmaz.
 var _traveling: bool = false
 ## Oyuncunun geldiği portal. O portal, oyuncu bir kez dışarı çıkana kadar
@@ -600,7 +604,8 @@ func can_drink() -> bool:
 func drink_potion() -> int:
 	if not can_drink():
 		return 0
-	session.potions -= 1
+	if not dev_infinite_potions:  ## GELİŞTİRME: sınırsız iksirde azalmaz
+		session.potions -= 1
 	var healed := heal_player(potion_heal_amount())
 	potions_changed.emit(session.potions, max_potions())
 	return healed
@@ -650,6 +655,8 @@ func health() -> int:
 
 ## Gerçekten düşen canı döndürür. Can sıfırlanırsa ölüm burada tetiklenir.
 func damage_player(amount: int) -> int:
+	if dev_invulnerable:  ## GELİŞTİRME
+		return 0
 	if _respawning or amount <= 0 or session.health <= 0:
 		return 0
 	var dealt := mini(amount, session.health)

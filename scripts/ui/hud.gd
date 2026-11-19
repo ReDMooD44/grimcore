@@ -71,6 +71,7 @@ func _ready() -> void:
 	GameState.event_logged.connect(_on_event)
 	UiEvents.section_time_changed.connect(_on_section_time)
 	UiEvents.section_clock_stopped.connect(_on_section_stopped)
+	_timer_label.gui_input.connect(_on_timer_input)
 
 
 # --- okunan değerler ----------------------------------------------------------
@@ -178,6 +179,14 @@ func _on_event(text: String) -> void:
 func _on_section_time(seconds: int) -> void:
 	_timer_label.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	_timer_label.visible = true
+
+
+## Zamanlayıcıya dokunma (geliştirici konsolu dinliyor; HUD onu tanımıyor).
+func _on_timer_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	var touch := event as InputEventScreenTouch
+	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) 			or (touch != null and touch.pressed):
+		UiEvents.hud_timer_tapped.emit()
 
 
 func _on_section_stopped() -> void:

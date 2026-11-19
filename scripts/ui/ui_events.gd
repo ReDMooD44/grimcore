@@ -13,3 +13,5 @@ signal shop_requested(shrine_id: StringName, stock: Array[StringName])
 signal section_time_changed(seconds: int)
 ## Kısım saati ağaçtan çıktı (kısımdan ayrılındı); zamanlayıcı gizlenir.
 signal section_clock_stopped
+## HUD'daki zamanlayıcıya dokunuldu (geliştirici konsolu 5 dokunuşta açılır).
+signal hud_timer_tapped

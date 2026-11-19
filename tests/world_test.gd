@@ -67,6 +67,7 @@ func _ready() -> void:
 	await _test_hud()
 	await _test_touch_controls()
 	await _test_joystick()
+	await _test_dev_console()
 
 	finish()
 
@@ -793,6 +794,57 @@ func _test_joystick() -> void:
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
+
+
+func _test_dev_console() -> void:
+	section("Geliştirici konsolu")
+	await _place(0.0)
+	var console: Node = get_node(^"/root/DevConsole")
+	for i in 4:
+		UiEvents.hud_timer_tapped.emit()
+	await get_tree().process_frame
+	_check("zamanlayıcıya 4 dokunuş konsolu açmıyor", not console.is_open())
+	await _wait_seconds(2.2)
+	for i in 5:
+		UiEvents.hud_timer_tapped.emit()
+	await get_tree().process_frame
+	_check("2 sn içinde 5 dokunuş şifre kutusunu açıyor, oyun duruyor",
+		console.is_open() and get_tree().paused)
+	_check("yanlış şifre kabul edilmiyor", not console.submit_password("0000"))
+	_check("doğru şifre kabul ediliyor", console.submit_password("1123"))
+	var hp := GameState.health()
+	console.run("god")
+	GameState.damage_player(10)
+	_check("ölümsüzlükte hasar canı düşürmüyor", GameState.health() == hp,
+		"%d -> %d" % [hp, GameState.health()])
+	console.run("god")
+	var souls := GameState.souls()
+	console.run("souls 1000")
+	_check("souls 1000 ruhu 1000 artırıyor", GameState.souls() == souls + 1000)
+	var gold := GameState.gold()
+	console.run("gold 1000")
+	_check("gold 1000 altını 1000 artırıyor", GameState.gold() == gold + 1000)
+	console.run("potions")
+	GameState.damage_player(20)
+	var potions := GameState.potions()
+	GameState.drink_potion()
+	_check("sınırsız iksirde sayı azalmıyor", GameState.potions() == potions and potions > 0,
+		"%d -> %d" % [potions, GameState.potions()])
+	console.run("potions")
+	console.run("heal")
+	_check("heal canı dolduruyor", GameState.health() == GameState.max_health())
+	var unknown: String = console.run("uç")
+	_check("bilinmeyen komut hata yazıyor", unknown.begins_with("Bilinmeyen komut"), unknown)
+	console.close()
+	_check("kapanınca oyun devam ediyor", not get_tree().paused and not console.is_open())
+	for i in 5:
+		UiEvents.hud_timer_tapped.emit()
+	await get_tree().process_frame
+	_check("doğru şifreden sonra yeniden açılış şifre sormuyor",
+		console.is_open() and console.is_unlocked())
+	console.close()
+	GameState.dev_invulnerable = false
+	GameState.dev_infinite_potions = false
 
 
 func _drag(index: int, at: Vector2) -> void:
