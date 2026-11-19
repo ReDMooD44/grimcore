@@ -209,6 +209,8 @@ gelen ateşi ve oku karşılıyor.
 - `ArenaGate` (`scripts/world/arena_gate.gd`): düşmanlarını spawn
   kimliğiyle buluyor; girişte duvarları kapatıyor, son düşman ölünce açıp
   `arena/<id>` yazıyor; bayrak varsa hiç kapanmıyor; ölüm açıyor.
+  Temizlenmemiş arenanın düşmanları duvarlar kapanana kadar
+  `PROCESS_MODE_DISABLED` (dışarı çekilip arena kapanmadan temizlenmesin).
 - Doğu `Portal`'ı `requires_arenas` ve `section_id` taşıyor; arenalar temizse
   açılıp `portal/<kısım>` yazıyor, sonra hep açık.
   `GameState.section_unlocked_by_progress` eski kayıtlarda kontrol

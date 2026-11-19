@@ -12,6 +12,11 @@ extends Node2D
 ## kimlikleriyle (enemy_ids) buluyor. Çoktan öldürülmüş (sahneden kalkmış)
 ## olanlar ölü sayılır.
 ##
+## Temizlenmemiş arenanın düşmanları duvarlar kapanana kadar uyuyor (işlenmiyor,
+## vurulamıyor): yoksa kenardakiler oyuncuyu dışarıdan görüp arenanın dışına
+## koşuyor, orada ölüyor ve arena hiç kapanmadan temizlenmiş sayılıyordu.
+## Tetik alanı arenanın duvarlar arası tamamı.
+##
 ## Düğümün konumu zeminin ortası; duvarlar ±width/2'de.
 
 const PLAYER_BODY_LAYER := 2
@@ -57,13 +62,15 @@ func _ready() -> void:
 	trigger.monitorable = false
 	var area := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
-	box.size = Vector2(maxf(width - 260.0, 80.0), 200.0)
+	box.size = Vector2(maxf(width - 60.0, 80.0), 600.0)
 	area.shape = box
-	area.position = Vector2(0.0, -100.0)
+	area.position = Vector2(0.0, -300.0)
 	trigger.add_child(area)
 	trigger.body_entered.connect(_on_body_entered)
 	add_child(trigger)
-	GameState.player_died.connect(func(_lost: int) -> void: _open_walls())
+	GameState.player_died.connect(func(_lost: int) -> void:
+		_open_walls()
+		_sleep_enemies())
 	_find_enemies.call_deferred()
 
 
@@ -87,6 +94,15 @@ func _find_enemies() -> void:
 		if enemy != null and enemy.spawn_id in enemy_ids:
 			_enemies.append(enemy)
 			enemy.defeated.connect(func(_data: EnemyData) -> void: _on_enemy_defeated())
+	_sleep_enemies()
+
+
+## Temizlenmemiş ve açık arenada düşmanlar uyur; kapanınca uyanır.
+func _sleep_enemies() -> void:
+	var asleep := not _closed and not is_cleared()
+	for enemy in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_dead:
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED if asleep else Node.PROCESS_MODE_INHERIT
 
 
 func _alive() -> int:
@@ -125,3 +141,5 @@ func _set_walls(closed: bool) -> void:
 	for wall in _walls:
 		wall.visible = closed
 		(wall.get_child(0) as CollisionShape2D).set_deferred(&"disabled", not closed)
+	if closed:
+		_sleep_enemies()

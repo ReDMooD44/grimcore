@@ -1694,6 +1694,23 @@ func _test_arena_gate() -> void:
 		not fresh.is_closed() and not GameState.has_flag("arena/test/arena_2"))
 	fresh.queue_free()
 	d.queue_free()
+	# Arena 1550..2450; düşman kenarda, oyuncu dışarıda algı menzilinde.
+	GameState.ledger.flags.erase("arena/test/arena_3")
+	await _place(1380.0)
+	var e := _arena_enemy("test/arena_e5", 1620.0)
+	var lure := _arena("test/arena_3", 2000.0, PackedStringArray(["test/arena_e5"]))
+	await _step(60)
+	_check("arena düşmanı dışarıdaki oyuncuyu kovalamıyor (dışarı çekilemiyor)",
+		e.global_position.x > 1560.0 and not lure.is_closed(), "x %.0f" % e.global_position.x)
+	_player.global_position = Vector2(1600.0, -2.0)
+	var edge := await _wait_until(func() -> bool: return lure.is_closed(), 30)
+	_check("arenanın kenarından girince duvarlar kapanıyor", edge)
+	await _step(30)
+	_check("duvarlar kapanınca arena düşmanı uyanıp saldırıyor",
+		e.state_machine.current_state.name in [&"Chase", &"Attack"],
+		"x %.0f, durum %s" % [e.global_position.x, e.state_machine.current_state.name])
+	lure.queue_free()
+	e.queue_free()
 	await _place(0.0)
 
 
