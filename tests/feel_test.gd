@@ -27,6 +27,8 @@ func _ready() -> void:
 
 	await _test_channel()
 	await _test_hit_stop()
+	await _test_camera_shake()
+	await _test_damage_numbers()
 
 	finish()
 
@@ -115,6 +117,79 @@ func _test_hit_stop() -> void:
 	_check("oyun duraklatılmışken donma başlamıyor", paused_ok)
 	enemy.queue_free()
 	await _step(12)
+
+
+# ---------------------------------------------------------------------------
+# Kamera sarsıntısı ve hasar sayıları
+# ---------------------------------------------------------------------------
+
+func _shake() -> CameraShake:
+	return GameFeel.get_node(^"CameraShake") as CameraShake
+
+
+func _test_camera_shake() -> void:
+	section("Kamera sarsıntısı")
+	_check("güçler: hasar alma > kritik > hafif vuruş",
+		CameraShake.HURT > CameraShake.CRIT and CameraShake.CRIT > CameraShake.LIGHT)
+	var camera := get_viewport().get_camera_2d()
+	_check("oyuncunun kamerası etkin", camera != null)
+	if camera == null:
+		return
+	var enemy := await _fresh_enemy(200.0)
+	enemy.hurtbox.take_hit(_packet(2, false, ATTACK_1, _player))
+	var moved := await _wait_until(func() -> bool: return camera.offset != Vector2.ZERO, 10)
+	_check("vuruşta kamera sarsılıyor", moved)
+	var light_peak := _shake().strength()
+	var still := await _wait_until(func() -> bool: return camera.offset == Vector2.ZERO, 120)
+	_check("sarsıntı sönüp kamera yerine dönüyor", still, str(camera.offset))
+	enemy.hurtbox.take_hit(_packet(2, true, ATTACK_1, _player))
+	var crit_peak := _shake().strength()
+	await _wait_until(func() -> bool: return camera.offset == Vector2.ZERO, 120)
+	_player.hurtbox.take_hit(_packet(3, false, null, enemy))
+	var hurt_peak := _shake().strength()
+	_check("kritik hafiften, hasar alma kritikten belirgin",
+		light_peak > 0.0 and crit_peak > light_peak and hurt_peak > crit_peak,
+		"%.1f / %.1f / %.1f" % [light_peak, crit_peak, hurt_peak])
+	await _wait_until(func() -> bool: return camera.offset == Vector2.ZERO, 120)
+	await _wait_until(func() -> bool: return not _player.is_invulnerable(), 200)
+	enemy.queue_free()
+	await _step(5)
+
+
+func _numbers() -> Array[DamageNumber]:
+	var found: Array[DamageNumber] = []
+	for node in get_tree().current_scene.get_children():
+		if node is DamageNumber and not node.is_queued_for_deletion():
+			found.append(node)
+	return found
+
+
+func _test_damage_numbers() -> void:
+	section("Hasar sayıları")
+	var enemy := await _fresh_enemy(200.0)
+	for n in _numbers():
+		n.free()
+	enemy.hurtbox.take_hit(_packet(6, false, ATTACK_1, _player))
+	var normal := _numbers()
+	_check("vuruşta düşmanın üstünde hasar sayısı çıkıyor",
+		normal.size() == 1 and normal[0].value_text() == "6"
+		and normal[0].global_position.y < enemy.global_position.y - 20.0,
+		str(normal.size()))
+	await _step(12)
+	enemy.hurtbox.take_hit(_packet(4, true, ATTACK_1, _player))
+	var all := _numbers()
+	var crit: DamageNumber = all[all.size() - 1] if all.size() == 2 else null
+	_check("kritik sayı daha büyük ve altın renkli",
+		crit != null and normal.size() == 1 and crit.font_size() > normal[0].font_size()
+		and crit.color().r > 0.9 and crit.color().b < 0.4,
+		"%s" % [crit.color() if crit != null else "yok"])
+	var start_y := crit.global_position.y if crit != null else 0.0
+	await _step(15)
+	_check("sayı yukarı süzülüyor", crit != null and is_instance_valid(crit) and crit.global_position.y < start_y)
+	var gone := await _wait_until(func() -> bool: return _numbers().is_empty(), 120)
+	_check("sayılar sönüp siliniyor", gone)
+	enemy.queue_free()
+	await _step(5)
 
 
 # ---------------------------------------------------------------------------

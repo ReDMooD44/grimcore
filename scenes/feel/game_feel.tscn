@@ -1,10 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/feel/game_feel.gd" id="1_feel"]
 [ext_resource type="Script" path="res://scripts/feel/hit_stop.gd" id="2_stop"]
+[ext_resource type="Script" path="res://scripts/feel/camera_shake.gd" id="3_shake"]
+[ext_resource type="Script" path="res://scripts/feel/damage_numbers.gd" id="4_numbers"]
 
 [node name="GameFeel" type="Node"]
 script = ExtResource("1_feel")
 
 [node name="HitStop" type="Node" parent="."]
 script = ExtResource("2_stop")
+
+[node name="CameraShake" type="Node" parent="."]
+script = ExtResource("3_shake")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("4_numbers")

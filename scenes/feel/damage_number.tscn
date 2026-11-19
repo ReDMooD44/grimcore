@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/feel/damage_number.gd" id="1_number"]
+
+[node name="DamageNumber" type="Node2D"]
+z_index = 100
+script = ExtResource("1_number")
+
+[node name="Label" type="Label" parent="."]
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 1
