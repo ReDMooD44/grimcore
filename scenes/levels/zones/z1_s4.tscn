@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
@@ -21,9 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="19_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="20_shrine_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="21_shop_menu"]
-[ext_resource type="Script" path="res://scripts/ui/inventory_menu.gd" id="22_inventory_menu"]
-[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="23_pause_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="24_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="22_game_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="23_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(260, 400)
@@ -1103,11 +1102,7 @@ script = ExtResource("18_enemy_culler")
 
 [node name="ShopMenu" parent="." instance=ExtResource("21_shop_menu")]
 
-[node name="InventoryMenu" type="CanvasLayer" parent="."]
-script = ExtResource("22_inventory_menu")
-
-[node name="PauseMenu" type="CanvasLayer" parent="."]
-script = ExtResource("23_pause_menu")
+[node name="GameMenu" parent="." instance=ExtResource("22_game_menu")]
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("24_touch_controls")
+script = ExtResource("23_touch_controls")

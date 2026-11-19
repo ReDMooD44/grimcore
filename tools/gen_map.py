@@ -6,7 +6,7 @@ ayrı sahneler (tools/gen_sections.py).
 
 Testler kamptaki düğümlere adıyla bakıyor: Floor, PlatformLeft,
 PlatformRight, KillZone, Shrine, ChestFloor, ChestHigh, Spikes, Player,
-Dummy, DummyOnPlatform, UI, InventoryMenu. Bu adları değiştirme.
+Dummy, DummyOnPlatform, UI, GameMenu. Bu adları değiştirme.
 
 Çalıştırma:  python tools/gen_map.py .
 """

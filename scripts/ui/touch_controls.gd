@@ -18,7 +18,7 @@ extends CanvasLayer
 ##   sol el     hareket: joystick ya da iki yön tuşu (Settings.move_style)
 ##   sağ alt    Saldır (en büyük, köşede), Zıpla, Dash, Yan el, İksir: tek
 ##              başparmakla ulaşılan bir yay
-##   sağ üst    Menü (II) köşede, Çanta yanında; İksir'den uzak
+##   sağ üst    Menü (oyun menüsü: Envanter, Harita, Ayarlar, Oyun); İksir'den uzak
 ## Ayrı bir etkileşim düğmesi yok: sandık, tapınak ya da tezgâhın önünde
 ## Saldır etkileşime girer.
 
@@ -36,8 +36,7 @@ const LAYOUT := [
 	[&"dash", "Dash", 48, &"br", Vector2(235, 205)],
 	[&"shoot", "Yan el", 48, &"br", Vector2(100, 240)],
 	[&"heal", "İksir", 40, &"br", Vector2(340, 175)],
-	[&"pause", "II", 40, &"tr", Vector2(60, 140)],
-	[&"inventory", "Çanta", 40, &"tr", Vector2(160, 140)],
+	[&"pause", "Menü", 44, &"tr", Vector2(70, 140)],
 ]
 ## Yalnızca yön tuşu modunda.
 const DPAD_LAYOUT := [

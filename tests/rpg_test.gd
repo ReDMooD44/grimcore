@@ -55,7 +55,7 @@ func _ready() -> void:
 	await _test_sell_and_ranged_slot()
 	await _test_potions_and_chapter()
 	_test_ranged_balance()
-	_test_inventory_menu()
+	await _test_inventory_menu()
 	await _test_shrine_menu()
 	await _test_shop_menu()
 	_test_paper_doll()
@@ -409,9 +409,10 @@ func _test_paper_doll() -> void:
 	for item_id in [&"demir_kilic", &"kan_yuzugu", &"deri_yelek", &"kor_kilici"]:
 		GameState.collect("test/doll_%s" % item_id, 0, 0, item_id)
 	GameState.equip(&"demir_kilic")
-	var menu := InventoryMenu.new()
-	add_child(menu)
-	menu.open()
+	var game: GameMenu = load("res://scenes/ui/game_menu.tscn").instantiate()
+	add_child(game)
+	game.open_tab(&"inventory")
+	var menu := game.inventory()
 
 	var doll: PaperDoll = menu.paper_doll()
 	var slots_ok := true
@@ -439,8 +440,8 @@ func _test_paper_doll() -> void:
 	_check("stat panelinde can, hasar, saldırı hızı her zaman; yakma kılıçla çıkıyor",
 		before.contains("Can") and before.contains("Hasar") and before.contains("Saldırı hızı")
 			and not before.contains("Yakma") and after.contains("Yakma"), after)
-	menu.close()
-	menu.queue_free()
+	game.close()
+	game.queue_free()
 
 
 func _test_inventory_menu() -> void:
@@ -449,13 +450,13 @@ func _test_inventory_menu() -> void:
 	for i in 3:
 		GameState.collect("test/menu_ring_%d" % i, 0, 0, &"vampir_yuzugu")
 	GameState.collect("test/menu_sword", 0, 0, &"gumus_pala")
-	var menu := InventoryMenu.new()
-	add_child(menu)
-
-	menu.open()
-	_check("açılınca oyun duruyor; tapınak dışında yalnızca Envanter sekmesi var",
-		get_tree().paused and menu.tab_names() == PackedStringArray(["Envanter"]),
-		", ".join(menu.tab_names()))
+	var game: GameMenu = load("res://scenes/ui/game_menu.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	game.open_tab(&"inventory")
+	var menu := game.inventory()
+	_check("açılınca oyun duruyor; menü Envanter başlığında",
+		get_tree().paused and game.current_tab() == &"inventory", String(game.current_tab()))
 
 	menu.activate(menu.row_index(&"vampir_yuzugu"))
 	menu.activate(menu.row_index(&"vampir_yuzugu"))
@@ -472,27 +473,25 @@ func _test_inventory_menu() -> void:
 		GameState.ledger.equipped_in(Ledger.SLOT_WEAPON) == &"gumus_pala"
 			and "çıkarılmaz" in menu.message(), menu.message())
 
-	menu.close()
+	game.close()
 	_check("kapanınca oyun devam ediyor", not get_tree().paused)
 
 	GameState.enter_shrine(&"test")
 	GameState.enter_shop(&"test")
-	menu.open()
-	_check("tapınakta ve tezgâhta da yalnızca Envanter sekmesi var; satış ve yükseltme menülerde",
-		menu.tab_names() == PackedStringArray(["Envanter"]) and not menu.has_method("sell_selected"),
-		", ".join(menu.tab_names()))
-	menu.close()
+	game.open_tab(&"inventory")
+	_check("tapınakta ve tezgâhta da envanterde satış yok; satış ve yükseltme kendi menülerinde",
+		not menu.has_method("sell_selected") and not menu.has_method("switch_tab"))
+	game.close()
 	var other := MenuPanel.new()
 	add_child(other)
 	other.open()
-	menu.open()
-	_check("başka bir menü açıkken envanter açılmıyor", not menu.is_open() and other.is_open())
+	_check("başka bir menü açıkken oyun menüsü açılmıyor",
+		not game.open_tab(&"inventory") and not game.is_open() and other.is_open())
 	other.close()
 	other.queue_free()
-	menu.close()
 	GameState.exit_shrine(&"test")
 	GameState.exit_shop(&"test")
-	menu.queue_free()
+	game.queue_free()
 
 
 func _test_shrine_menu() -> void:

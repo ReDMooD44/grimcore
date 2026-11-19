@@ -65,8 +65,15 @@ func is_unlocked() -> bool:
 
 ## Şifre doğrulanmışsa komutları, değilse şifre kutusunu açar.
 func open_prompt() -> void:
-	if _open or get_tree().paused:
+	if _open:
 		return
+	if get_tree().paused:
+		# Oyun menüsünden açılıyorsa (Oyun başlığına 5 dokunuş) önce o kapansın.
+		for node in get_tree().get_nodes_in_group(MenuPanel.GROUP):
+			if node != self and node.has_method(&"is_open") and node.is_open():
+				node.close()
+		if get_tree().paused:
+			return
 	_open = true
 	_root.visible = true
 	get_tree().paused = true

@@ -61,6 +61,7 @@ func _ready() -> void:
 	await _test_dash_lengths()
 
 	await _test_pause_menu()
+	await _test_game_menu()
 	await _test_menu_panel()
 	await _test_ui_events()
 	await _test_shop_counter()
@@ -96,7 +97,7 @@ func _test_scene_wiring() -> void:
 	var bad_stock := PackedStringArray()
 	for path in paths:
 		var root: Node = load(path).instantiate()
-		for node_path in ["UI/Hud", "ShrineMenu", "ShopMenu", "InventoryMenu", "PauseMenu", "TouchControls"]:
+		for node_path in ["UI/Hud", "ShrineMenu", "ShopMenu", "GameMenu", "TouchControls"]:
 			if root.get_node_or_null(NodePath(node_path)) == null:
 				missing.append("%s:%s" % [path.get_file(), node_path])
 		var blockers: Array[Node2D] = []
@@ -122,7 +123,7 @@ func _test_scene_wiring() -> void:
 				if absf(_x_in(blocker, root) - cx) < 35.0 + 40.0:
 					clashes.append("%s:%s~%s" % [path.get_file(), shrine.name, blocker.name])
 		root.free()
-	_check("kamp ve 12 kısmın her birinde HUD, Tapınak, Dükkân, Envanter, Pause, dokunmatik var",
+	_check("kamp ve 12 kısmın her birinde HUD, Tapınak, Dükkân, oyun menüsü, dokunmatik var",
 		missing.is_empty(), ", ".join(missing))
 	_check("her tapınakta pazar: en az 3 eşya, hepsi katalogda, epik ve efsanevi yok",
 		bad_stock.is_empty(), ", ".join(bad_stock))
@@ -239,13 +240,11 @@ func _test_font_glyphs() -> void:
 	var texts: Array[String] = []
 	var shop: ShopMenu = load("res://scenes/ui/shop_menu.tscn").instantiate()
 	var shrine: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
-	var inventory := InventoryMenu.new()
-	var pause := CanvasLayer.new()
-	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
+	var game: GameMenu = load("res://scenes/ui/game_menu.tscn").instantiate()
 	var touch := CanvasLayer.new()
 	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
 	var hud: Control = load("res://scenes/ui/hud.tscn").instantiate()
-	for node in [shop, shrine, inventory, pause, touch, hud]:
+	for node in [shop, shrine, game, touch, hud]:
 		add_child(node)
 	await _step(2)
 	GameState.enter_shop(&"glyph")
@@ -269,12 +268,13 @@ func _test_font_glyphs() -> void:
 	await _step(2)
 	_collect_texts(shrine, texts)
 	shrine.close()
-	inventory.open()
-	_collect_texts(inventory, texts)
-	texts.append_array(inventory.stat_lines())
-	inventory.close()
-	texts.append(pause.KEYS_TEXT)
-	_collect_texts(pause, texts)
+	for tab in GameMenu.TABS:
+		game.open_tab(tab)
+		await _step(1)
+		_collect_texts(game, texts)
+		game.close()
+	texts.append_array(game.inventory().stat_lines())
+	texts.append(GameTab.KEYS_TEXT)
 	_collect_texts(hud, texts)
 	for visual in touch.get_children():
 		if &"text" in visual:
@@ -299,7 +299,7 @@ func _test_font_glyphs() -> void:
 	GameState.exit_shop(&"glyph")
 	GameState.exit_shrine(&"glyph")
 	get_tree().paused = false
-	for node in [shop, shrine, inventory, pause, touch, hud]:
+	for node in [shop, shrine, game, touch, hud]:
 		node.queue_free()
 	await _step(2)
 
@@ -339,24 +339,17 @@ func _test_touch_texts() -> void:
 	var phone := shrine.prompt_label().text
 	_check("tapınak yazısı bilgisayarda '[E] Tapınak', telefonda 'Tapınak'",
 		desktop == "[E] Tapınak" and phone == "Tapınak", "'%s' / '%s'" % [desktop, phone])
-	var inventory := InventoryMenu.new()
-	add_child(inventory)
+	var phone_menu := _game_menu()
 	await _step(1)
-	var hint := inventory.hint_text()
+	var hint := phone_menu.inventory().hint_text()
 	_check("envanter ipucu telefonda tuşsuz",
 		not hint.contains("Enter") and not hint.contains("Esc") and hint.contains("dokun"), hint)
-	var pause := CanvasLayer.new()
-	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
-	add_child(pause)
-	await _step(1)
-	_check("pause'ta Tuşlar telefonda gizli", not pause.keys_button().visible)
+	_check("oyun başlığında Tuşlar telefonda gizli", not phone_menu.game_tab().keys_button().visible)
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
-	var pause_desktop := CanvasLayer.new()
-	pause_desktop.set_script(load("res://scripts/ui/pause_menu.gd"))
-	add_child(pause_desktop)
+	var desktop_menu := _game_menu()
 	await _step(1)
-	_check("bilgisayarda Tuşlar görünüyor", pause_desktop.keys_button().visible)
-	for node in [shrine, inventory, pause, pause_desktop]:
+	_check("bilgisayarda Tuşlar görünüyor", desktop_menu.game_tab().keys_button().visible)
+	for node in [shrine, phone_menu, desktop_menu]:
 		node.queue_free()
 	GameState.exit_shrine(&"yazi_test")
 	GameState.exit_shop(&"yazi_test")
@@ -545,7 +538,7 @@ func _test_hud() -> void:
 
 
 const TOUCH_ACTIONS := [&"move_left", &"move_right", &"attack", &"jump", &"dash", &"shoot",
-	&"heal", &"inventory", &"pause"]
+	&"heal", &"pause"]
 
 
 ## at görüntü (canvas) koordinatında; dokunuş olayı pencere koordinatında
@@ -602,10 +595,10 @@ func _test_touch_controls() -> void:
 
 	_check("ayrı etkileşim düğmesi yok", touch.button_for(&"interact") == null)
 	var heal_at: Vector2 = touch.button_for(&"heal").position
-	var gap := minf(heal_at.distance_to(touch.button_for(&"pause").position),
-		heal_at.distance_to(touch.button_for(&"inventory").position))
-	_check("İksir sağ el kümesinde, Menü ve Çanta'dan en az 150 px uzak", gap >= 150.0,
-		"%.0f px" % gap)
+	var gap := heal_at.distance_to(touch.button_for(&"pause").position)
+	_check("İksir sağ el kümesinde, Menü'den en az 150 px uzak", gap >= 150.0, "%.0f px" % gap)
+	_check("Çanta düğmesi yok, sağ üstteki düğme 'Menü'",
+		touch.button_for(&"inventory") == null and touch.button_for(&"pause").text == "Menü")
 	var view := get_viewport().get_visible_rect().size
 	var right_ok := true
 	var spots := PackedStringArray()
@@ -729,17 +722,15 @@ func _test_touch_controls() -> void:
 	foe.queue_free()
 	await _step(3)
 
-	var inventory := CanvasLayer.new()
-	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))
-	add_child(inventory)
+	var menu := _game_menu()
 	await get_tree().process_frame
-	inventory.open()
-	var no_sell: bool = not inventory.has_method("sell_button")
-	inventory.close_button().pressed.emit()
+	menu.open_tab(&"inventory")
+	var no_sell: bool = not menu.inventory().has_method("sell_button")
+	menu.close_button().pressed.emit()
 	_check("envanterde Sat düğmesi yok (satış Dükkân'da), Kapat kapatıyor",
-		no_sell and not inventory.is_open())
+		no_sell and not menu.is_open())
 	get_tree().paused = false
-	inventory.queue_free()
+	menu.queue_free()
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
@@ -1013,11 +1004,67 @@ func _press_esc() -> void:
 	await get_tree().process_frame
 
 
+func _game_menu() -> GameMenu:
+	var menu: GameMenu = load("res://scenes/ui/game_menu.tscn").instantiate()
+	add_child(menu)
+	return menu
+
+
+func _test_game_menu() -> void:
+	section("Oyun menüsü")
+	var menu := _game_menu()
+	await _step(2)
+	var inventory_key := InputEventAction.new()
+	inventory_key.action = &"inventory"
+	inventory_key.pressed = true
+	Input.parse_input_event(inventory_key)
+	await get_tree().process_frame
+	var release := InputEventAction.new()
+	release.action = &"inventory"
+	Input.parse_input_event(release)
+	await get_tree().process_frame
+	_check("I menüyü Envanter başlığında açıyor", menu.is_open() and menu.current_tab() == &"inventory",
+		"açık=%s, başlık=%s" % [menu.is_open(), menu.current_tab()])
+	var seen := PackedStringArray()
+	for i in 4:
+		menu.next_tab(1)
+		seen.append(String(menu.current_tab()))
+	_check("başlıklar sırayla dönüyor", seen == PackedStringArray(["map", "settings", "game", "inventory"]),
+		", ".join(seen))
+	menu.close()
+	var shrine: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
+	add_child(shrine)
+	await get_tree().process_frame
+	UiEvents.shrine_menu_requested.emit(&"menu_test", SELF_SCENE)
+	await get_tree().process_frame
+	_check("Tapınak menüsü açıkken oyun menüsü açılmıyor", shrine.is_open() and not menu.open_tab(&"game"))
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check("geri tuşu açık Tapınak menüsünü kapatıyor", not shrine.is_open() and not menu.is_open())
+	shrine.queue_free()
+	Settings.set_value("ui_scale", 1.25)
+	menu.open_tab(&"game")
+	var view := get_viewport().get_visible_rect().size
+	var content := menu.content_root()
+	_check("menü yazı boyutu 1.25: menü ölçekleniyor ve ekrana sığıyor",
+		is_equal_approx(menu.scale.x, 1.25) and content.size.distance_to(view / 1.25) < 1.0,
+		"ölçek=%.2f, içerik=%s, görünür/1.25=%s" % [menu.scale.x, content.size, view / 1.25])
+	menu.close()
+	Settings.set_value("ui_scale", 0.0)
+	menu.open_tab(&"game")
+	var console: Node = get_node(^"/root/DevConsole")
+	for i in 5:
+		menu.game_tab().tap_title()
+	await get_tree().process_frame
+	_check("Oyun başlığına 5 dokunuş geliştirici konsolunu açıyor", console.is_open() and not menu.is_open())
+	console.close()
+	get_tree().paused = false
+	menu.queue_free()
+	await _step(2)
+
+
 func _test_menu_panel() -> void:
 	section("Menü tabanı")
-	var pause := CanvasLayer.new()
-	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
-	add_child(pause)
+	var pause := _game_menu()
 	var panel := MenuPanel.new()
 	add_child(panel)
 	await _step(2)
@@ -1053,14 +1100,13 @@ func _test_pause_menu() -> void:
 	var clock := SectionClock.new()
 	clock.section_id = "test"
 	_world.add_child(clock)
-	var pause := CanvasLayer.new()
-	pause.set_script(load("res://scripts/ui/pause_menu.gd"))
-	add_child(pause)
+	var pause := _game_menu()
 	await _step(10)
 
 	await _press_pause()
-	_check("Esc pause'u açıyor, oyun duruyor", pause.is_open() and get_tree().paused,
-		"açık=%s, duraklatıldı=%s" % [pause.is_open(), get_tree().paused])
+	_check("Esc menüyü Oyun başlığında açıyor, oyun duruyor",
+		pause.is_open() and get_tree().paused and pause.current_tab() == &"game",
+		"açık=%s, duraklatıldı=%s, başlık=%s" % [pause.is_open(), get_tree().paused, pause.current_tab()])
 	var before: float = clock.elapsed()
 	for i in 30:
 		await get_tree().process_frame
@@ -1073,16 +1119,12 @@ func _test_pause_menu() -> void:
 	_check("pause kapanınca saat yeniden sayıyor", clock.elapsed() > before + 0.2,
 		"%.3f -> %.3f" % [before, clock.elapsed()])
 
-	var inventory := CanvasLayer.new()
-	inventory.set_script(load("res://scripts/ui/inventory_menu.gd"))
-	add_child(inventory)
+	pause.open_tab(&"inventory")
 	await get_tree().process_frame
-	inventory.open()
-	# Gerçek Esc tuşu: hem ui_cancel hem pause. Envanter onu önce yakalar.
+	# Gerçek Esc tuşu: hem ui_cancel hem pause. Menüyü kapatıyor.
 	await _press_esc()
-	_check("envanter açıkken Esc pause açmıyor (envanteri kapatıyor)",
-		not pause.is_open() and not inventory.is_open(),
-		"pause=%s, envanter=%s" % [pause.is_open(), inventory.is_open()])
+	_check("Envanter başlığında Esc menüyü kapatıyor, yeniden açmıyor",
+		not pause.is_open() and not get_tree().paused, "açık=%s" % pause.is_open())
 	get_tree().paused = false
 
 	GameState.travel(SELF_SCENE, &"nowhere")
@@ -1100,7 +1142,6 @@ func _test_pause_menu() -> void:
 	_check("geri tuşu pause'u açıp kapatıyor", opened_by_back and not pause.is_open())
 	get_tree().paused = false
 
-	inventory.queue_free()
 	pause.queue_free()
 	clock.queue_free()
 	await _step(2)

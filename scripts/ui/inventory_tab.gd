@@ -1,17 +1,15 @@
-class_name InventoryMenu
-extends CanvasLayer
+class_name InventoryTab
+extends VBoxContainer
 
-## Karakter menüsü: kuşanılanlar, çanta, statlar. Yalnızca kuşanma için;
-## satın alma ve satış Dükkân menüsünde (tezgâh), stat yükseltme Tapınak
-## menüsünde. Açıkken oyun duruyor.
+## Oyun menüsünün Envanter başlığı: kuşanılanlar (siluet), çanta, statlar.
+## Yalnızca kuşanma için; satın alma ve satış Dükkân menüsünde, stat
+## yükseltme Tapınak menüsünde. Açma, kapama ve oyunu durdurma GameMenu'de.
 ##
-##     I / Tab   aç, kapat          ↑ ↓      seç
-##     Enter/E   kuşan · çıkar      Esc      kapat
+##     ↑ ↓       seç                Enter/E  kuşan · çıkar
 ##
 ## Kuralların hiçbiri burada değil ("silah çıkarılmaz" gibi kararları
-## GameState veriyor); menü yalnızca soruyor ve sonucu yazıyor. Fare de
-## çalışıyor: satıra tıkla, çift tıkla. Başka bir menü (Tapınak, Dükkân,
-## pause) açıkken açılmaz.
+## GameState veriyor); başlık yalnızca soruyor ve sonucu yazıyor. Fare ve
+## dokunma da çalışıyor: satıra dokun, çift dokun.
 ## Stat panelinde sıfır değilse yazılanlar (can, hasar, saldırı hızı hep var).
 const PANEL_STATS: Array[StringName] = [
 	StatId.CRIT_CHANCE, StatId.CRIT_MULTIPLIER, StatId.ARMOR, StatId.ARMOR_PEN,
@@ -38,54 +36,19 @@ var _doll: PaperDoll
 var _slot_filter: StringName = &""
 var _status: Label
 var _hint: Label
-## Dokunmatik ekran için: her işin bir düğmesi.
-var _close_button: Button
 
 
 func _ready() -> void:
-	layer = 20
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	visible = false
-	# Android geri tuşu açık menüyü bu gruptan bulup kapatıyor (pause menüsü).
-	add_to_group(MenuPanel.GROUP)
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build()
 
 
-func _exit_tree() -> void:
-	# Menü açıkken sahne değişirse oyun durdurulmuş kalmasın.
-	if visible and is_inside_tree():
-		get_tree().paused = false
-
-
-# ---------------------------------------------------------------------------
-# Açma, kapama
-# ---------------------------------------------------------------------------
-
-func is_open() -> bool:
-	return visible
-
-
-func open() -> void:
-	if visible or not is_inside_tree() or get_tree().paused:
-		return
+## GameMenu başlığı gösterince çağırıyor: mesaj ve süzme sıfır, liste taze.
+func shown() -> void:
 	_message = ""
 	_slot_filter = &""
-	visible = true
-	get_tree().paused = true
 	_refresh()
 	_list.grab_focus()
-
-
-func close() -> void:
-	if not visible:
-		return
-	visible = false
-	get_tree().paused = false
-
-
-## Tek sekme; eski testlerle ve ileride eklenecek sekmelerle uyum için.
-func tab_names() -> PackedStringArray:
-	return PackedStringArray(["Envanter"])
 
 
 func rows() -> Array[StringName]:
@@ -147,17 +110,8 @@ func stat_lines() -> PackedStringArray:
 	return lines
 
 func _input(event: InputEvent) -> void:
-	if not visible:
-		if event.is_action_pressed(&"inventory"):
-			open()
-			get_viewport().set_input_as_handled()
+	if not is_visible_in_tree():
 		return
-
-	if event.is_action_pressed(&"inventory") or event.is_action_pressed(&"ui_cancel"):
-		close()
-		get_viewport().set_input_as_handled()
-		return
-
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
@@ -300,7 +254,7 @@ func hint_text() -> String:
 func _hint_text() -> String:
 	if TouchControls.is_touch_device():
 		return "Eşyaya dokun: kuşan · çıkar    Siluette yuvaya dokun: süz"
-	return "yukarı/aşağı seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   I/Esc kapat"
+	return "yukarı/aşağı seç   Enter/E kuşan · çıkar   siluette yuvaya dokun: süz   ‹ › başlık   Esc kapat"
 
 
 func _gear_name(slot: StringName) -> String:
@@ -318,28 +272,10 @@ static func _format_stat(stat: StringName, value: float) -> String:
 
 
 func _build() -> void:
-	var dim := ColorRect.new()
-	dim.color = Color(0.0, 0.0, 0.0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.05
-	panel.anchor_top = 0.07
-	panel.anchor_right = 0.95
-	panel.anchor_bottom = 0.93
-	add_child(panel)
-
-	var margin := MarginContainer.new()
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 18)
-	panel.add_child(margin)
-
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 10)
-	margin.add_child(root)
-
+	var root := self
+	add_theme_constant_override("separation", 10)
 	_title = _label(22)
+	_title.visible = false
 	root.add_child(_title)
 
 	var body := HBoxContainer.new()
@@ -385,14 +321,8 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.7, 0.74, 0.82))
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_hint)
-	# Dokunmatik ekran için düğmeler: kuşan/çıkar, kapat.
+	# Dokunmatik ekran için: kuşan / çıkar (Kapat oyun menüsünün üst çubuğunda).
 	bar.add_child(_bar_button("Seç", func() -> void: activate()))
-	_close_button = _bar_button("Kapat", close)
-	bar.add_child(_close_button)
-
-
-func close_button() -> Button:
-	return _close_button
 
 
 static func _bar_button(text: String, action: Callable) -> Button:

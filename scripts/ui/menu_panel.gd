@@ -49,6 +49,7 @@ func open() -> bool:
 	_open = true
 	visible = true
 	get_tree().paused = true
+	_apply_ui_scale()
 	_on_open()
 	opened.emit()
 	return true
@@ -68,6 +69,22 @@ func _input(event: InputEvent) -> void:
 	if _open and event.is_action_pressed(&"pause"):
 		close()
 		get_viewport().set_input_as_handled()
+
+
+## Menü yazı boyutu (Settings.effective_ui_scale): katman ölçekleniyor ve
+## kök Control'ler görünür alan / ölçek boyutuna getiriliyor; menü büyür
+## ama ekrana sığar.
+func _apply_ui_scale() -> void:
+	var factor := Settings.effective_ui_scale()
+	scale = Vector2(factor, factor)
+	var view := get_viewport().get_visible_rect().size / factor
+	for child in get_children():
+		var control := child as Control
+		if control == null:
+			continue
+		control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		control.position = Vector2.ZERO
+		control.size = view
 
 
 ## Alt sınıf: içeriği doldur, ilk etkin düğmeye odak ver.
