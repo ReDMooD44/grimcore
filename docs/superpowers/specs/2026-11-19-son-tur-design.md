@@ -38,6 +38,10 @@ Kapsam dışında kalanlar:
 8. **Kısımlar kısalıyor:** "Bu şekilde oyunun sonunu görmek zor." Ara
    kısımlar 6 dakika, boss kısımları 4 dakika hedefliyor (bugün 10 ve 7).
    Grafik aşamasına bu işlerden sonra geçilecek.
+9. **Kısım atlamaya karşı kilitli arenalar:** Bazı oyuncular hiç düşman
+   kesmeden yeni kısımları açmaya çalıştı. Grimvalor gibi kilitli arenalar
+   gelecek. Kullanıcının şartı: portal bir kez açıldıktan sonra bir daha
+   kapanmayacak.
 
 ## Benim önerdiğim, konuşmada geçen küçük işler
 
@@ -246,7 +250,51 @@ Kapsam dışında kalanlar:
   - Gelir, denge ve "en az N düşman" sınırları yeni sayılara göre
     gözden geçiriliyor. Değişen her sınır gerekçesiyle Ruling'e yazılıyor.
 
-### 8. Küçük işler
+### 8. Kilitli arenalar ve kısım çıkışı
+
+**Arena parçası (`kilitli_arena`, `tools/gen_sections.py`):**
+- Ana yolda düz, geniş bir alan. Her kısımda 2 tane, kısmın tahmini
+  süresinin yaklaşık %35'inde ve %70'inde. Tapınakların yerleriyle (%50,
+  %85) çakışmıyor.
+- **Giriş:** Oyuncu alanın ortasına girince iki yanda kamera tavanına kadar
+  uzanan duvarlar kapanıyor.
+- **Düşmanlar:** İçeride 3–5 düşman, bölgenin karışımı, bir menzilli dahil.
+  Hepsi ölünce duvarlar açılıyor.
+- **Kalıcılık:** Arena bir kez temizlenince Defter'e
+  `arena/<kısım>/<n>` bayrağı yazılıyor (anında). O arena bir daha
+  kapanmıyor; dinlenince ya da ölünce düşmanları geri gelse de duvarları
+  açık.
+- **Ölüm:** Arenada ölmek arenayı sıfırlıyor; bayrak yoksa bir sonraki
+  girişte yine kapanıyor.
+
+**Kısım çıkışı (doğu portalı):**
+- Kısmın bütün arenaları temizlenmiş değilse portal kapalı. Üstünde
+  "Arenalar: 1/2" yazıyor.
+- Hepsi temizlenince portal açılıyor ve kısmın açıldığı Defter'e yazılıyor
+  (`portal/<kısım>`). Bu portal bir daha hiç kapanmıyor.
+- Batı portalları (geri dönüş) her zaman açık.
+- Boss çıkışının bugünkü bölüm şartı da duruyor.
+
+**Eski kayıtlar:** Oyuncunun kontrol noktası hangi kısımdaysa, ondan önceki
+kısımların portalları ve arenaları açık sayılıyor. Tapınak dizinindeki
+sıraya göre karar veriliyor. İlerlemiş bir oyuncu geri dönüp tekrar arena
+temizlemek zorunda kalmıyor.
+
+**Geliştirici konsolu:** `go` komutu kilitleri atlamaya devam ediyor
+(geliştirme aracı).
+
+**Test:**
+- Arenaya giren oyuncu kapanan duvarlarla içeride kalıyor.
+- İçerideki düşmanlar ölünce duvarlar açılıyor ve bayrak yazılıyor.
+- Bayrak varken arena bir daha kapanmıyor.
+- Portal, arenalar temizlenene kadar kapalı ve sayıyı gösteriyor.
+  Temizlenince açılıyor; dinlenmeden ve yeniden yüklemeden sonra da açık
+  kalıyor.
+- Eski kayıtta önceki kısımların portalları açık.
+- Her kısımda 2 arena var; arenalar tapınaklarla ve tuzaklarla
+  çakışmıyor.
+
+### 9. Küçük işler
 
 - **Kukla:** `dummy.tscn` gövde katmanı 0. Oyuncu içinden geçiyor; vuruş
   alanı (hurtbox) ve dünya ile çarpışma aynı.
@@ -277,5 +325,11 @@ Kapsam dışında kalanlar:
 - Menü yazı boyutu telefonda varsayılan olarak Büyük.
 - Sapak ödülleri eşya, para değil.
 - Kısım başına 2–4 sapak (kısa kısımlarda çoğunlukla 2–3).
-- Uzak düşmanları uyutma mesafesi 2200 piksel.
+- Uzak düşmanları uyutma mesafesi 2200 piksel. Arena düşmanları ve
+  boss'lar hiç uyutulmuyor.
+- Arenaların yeri (%35 ve %70), sayısı (2) ve içindeki düşman sayısı
+  (3–5).
+- Arena temizlenince kalıcı olarak açık kalıyor. Bu, portalın bir daha
+  kapanmaması isteğinin doğal sonucu: arena tekrar kapanırsa portala giden
+  yol da kapanırdı.
 - Telefonda konsol, kampta da menüdeki oyun başlığına 5 dokunuşla açılıyor.
