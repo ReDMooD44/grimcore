@@ -1,4 +1,4 @@
-[gd_scene load_steps=56 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
@@ -20,11 +20,12 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="18_player"]
 [ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="19_section_clock"]
 [ext_resource type="Script" path="res://scripts/levels/enemy_culler.gd" id="20_enemy_culler"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="21_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="22_shrine_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="23_shop_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="24_game_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="25_touch_controls"]
+[ext_resource type="Script" path="res://scripts/levels/explore_tracker.gd" id="21_explore_tracker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="22_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="23_shrine_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="24_shop_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="25_game_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="26_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(260, 400)
@@ -1352,15 +1353,19 @@ section_id = "3-2"
 [node name="EnemyCuller" type="Node" parent="."]
 script = ExtResource("20_enemy_culler")
 
+[node name="ExploreTracker" type="Node" parent="."]
+script = ExtResource("21_explore_tracker")
+section_id = "3-2"
+
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Hud" parent="UI" instance=ExtResource("21_hud")]
+[node name="Hud" parent="UI" instance=ExtResource("22_hud")]
 
-[node name="ShrineMenu" parent="." instance=ExtResource("22_shrine_menu")]
+[node name="ShrineMenu" parent="." instance=ExtResource("23_shrine_menu")]
 
-[node name="ShopMenu" parent="." instance=ExtResource("23_shop_menu")]
+[node name="ShopMenu" parent="." instance=ExtResource("24_shop_menu")]
 
-[node name="GameMenu" parent="." instance=ExtResource("24_game_menu")]
+[node name="GameMenu" parent="." instance=ExtResource("25_game_menu")]
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("25_touch_controls")
+script = ExtResource("26_touch_controls")

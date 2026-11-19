@@ -76,6 +76,7 @@ func _ready() -> void:
 	await _test_settings()
 	await _test_layout_editor()
 	await _test_settings_tab()
+	await _test_map()
 
 	finish()
 
@@ -1007,6 +1008,53 @@ func _test_settings_tab() -> void:
 	touch.queue_free()
 	get_tree().paused = false
 	await _step(2)
+
+
+func _test_map() -> void:
+	section("Harita")
+	for flag in ["harita/test-map/0", "harita/test-map/1", "harita/test-map/1s"]:
+		GameState.ledger.flags.erase(flag)
+	var pieces: Array = [
+		{"name": "tapinak_alani", "x0": -2000, "x1": 500, "y": 0, "branch": "", "bx0": 0, "bx1": 0, "by0": 0, "by1": 0},
+		{"name": "yukari_sapak", "x0": 500, "x1": 1500, "y": 0, "branch": "up",
+			"bx0": 600, "bx1": 1400, "by0": -420, "by1": -80},
+	]
+	await _place(1000.0)
+	var tracker := ExploreTracker.new()
+	tracker.section_id = "test-map"
+	tracker.set_pieces(pieces)
+	tracker.player = _player
+	add_child(tracker)
+	await _wait_seconds(0.4)
+	_check("girilen parça haritada açılıyor (kalıcı bayrak), sapak girilmeden kapalı",
+		GameState.has_flag("harita/test-map/1") and not GameState.has_flag("harita/test-map/0")
+			and not GameState.has_flag("harita/test-map/1s") and tracker.current_piece() == 1)
+	tracker.player = null
+	tracker.test_point = Vector2(1000.0, -300.0)
+	await _wait_seconds(0.4)
+	_check("sapağın içine girilince sapak açılıyor", GameState.has_flag("harita/test-map/1s"))
+	var map := MapTab.new()
+	add_child(map)
+	map.show_pieces("test-map", pieces)
+	var states: Array = map.piece_states()
+	_check("harita açılan parçayı açık, gezilmeyeni kapalı çiziyor",
+		states.size() == 2 and not states[0].explored and states[1].explored and states[1].branch_explored,
+		str(states))
+	map.queue_free()
+	tracker.queue_free()
+	GameState.new_game()
+	var fresh := MapTab.new()
+	add_child(fresh)
+	fresh.show_pieces("test-map", pieces)
+	_check("yeni oyunda harita kapalı", not fresh.piece_states()[1].explored)
+	var real := MapTab.new()
+	add_child(real)
+	real.show_section("1-1")
+	_check("gerçek kısmın parçaları sections.json'dan geliyor", real.piece_states().size() > 10,
+		"%d parça" % real.piece_states().size())
+	fresh.queue_free()
+	real.queue_free()
+	await _place(0.0)
 
 
 func _drag(index: int, at: Vector2) -> void:

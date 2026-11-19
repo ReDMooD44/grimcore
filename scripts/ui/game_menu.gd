@@ -49,7 +49,7 @@ func inventory() -> InventoryTab:
 	return _tabs[&"inventory"]
 
 
-func map_tab() -> Control:
+func map_tab() -> MapTab:
 	return _tabs[&"map"]
 
 
@@ -202,7 +202,7 @@ func _build() -> void:
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(content)
 	var inventory_tab := InventoryTab.new()
-	var map := _placeholder("Harita")
+	var map := MapTab.new()
 	var settings := SettingsTab.new()
 	var game := GameTab.new()
 	game.resume_requested.connect(close)
