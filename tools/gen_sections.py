@@ -483,9 +483,12 @@ def zehir_havuzu(ctx, x, y):
     pool_x0 = x + seg
     pool_x1 = pool_x0 + gap + stone + gap
     ctx.solid("PoolBed", pool_x0, y + 70, pool_x1 - pool_x0, 330)
-    ctx.instance("Water", WATER, {"position": ((pool_x0 + pool_x1) // 2, y + 10),
-                                  "size": (pool_x1 - pool_x0, 60),
-                                  "poison_per_tick": round(ctx.z["trap_damage"] / 4, 1)})
+    # Taşın iki yanında ayrı su: taşın üstü kuru (tek su alanı taşı da
+    # kaplıyordu, üstünde durana zehir işliyordu).
+    for wx0 in (pool_x0, pool_x0 + gap + stone):
+        ctx.instance("Water", WATER, {"position": (wx0 + gap // 2, y + 10),
+                                      "size": (gap, 60),
+                                      "poison_per_tick": round(ctx.z["trap_damage"] / 4, 1)})
     ctx.floor(pool_x0 + gap, pool_x0 + gap + stone, y + 20)
     ctx.floor(pool_x1, pool_x1 + seg, y)
     ctx.info["parkour"] += 2

@@ -61,6 +61,7 @@ func _ready() -> void:
 	await _test_ui_events()
 	await _test_shop_counter()
 	_test_scene_wiring()
+	_test_map_geometry()
 	await _test_font_glyphs()
 	await _test_touch_texts()
 	await _test_hud()
@@ -119,6 +120,59 @@ func _collect_wiring(node: Node, blockers: Array[Node2D], shrines: Array[Shrine]
 		blockers.append(node)
 	for child in node.get_children():
 		_collect_wiring(child, blockers, shrines)
+
+
+## Haritanın geometrisi: zehirli su üstünde durulan zeminlere taşmıyor.
+func _test_map_geometry() -> void:
+	section("Harita geometrisi")
+	var wet := PackedStringArray()
+	for zone in 3:
+		for idx in 4:
+			var path := "res://scenes/levels/zones/z%d_s%d.tscn" % [zone + 1, idx + 1]
+			var root: Node = load(path).instantiate()
+			var waters: Array[Rect2] = []
+			var floors: Array[Dictionary] = []
+			_collect_geometry(root, root, waters, floors)
+			for water in waters:
+				for floor in floors:
+					var top: float = floor.top
+					var x0: float = floor.x0 + 1.0
+					var x1: float = floor.x1 - 1.0
+					if x1 > water.position.x and x0 < water.end.x 							and top > water.position.y and top < water.end.y:
+						wet.append("%s:%s@x%.0f" % [path.get_file(), floor.name, floor.x0])
+			root.free()
+	_check("hiçbir zehirli su, üstünde durulan bir zeminin üst kenarıyla kesişmiyor",
+		wet.is_empty(), ", ".join(wet))
+
+
+## Zehirli su dikdörtgenleri ve katı gövdelerin (Floor/Platform) üst kenarları.
+func _collect_geometry(node: Node, root: Node, waters: Array[Rect2], floors: Array[Dictionary]) -> void:
+	if node is PoisonWater:
+		var water := node as PoisonWater
+		var at := Vector2(_x_in(water, root), _y_in(water, root))
+		waters.append(Rect2(at.x - water.size.x * 0.5, at.y, water.size.x, water.size.y))
+	elif node is StaticBody2D and (String(node.name).begins_with("Floor")
+			or String(node.name).begins_with("Platform")):
+		for child in node.get_children():
+			var shape := child as CollisionShape2D
+			if shape != null and shape.shape is RectangleShape2D:
+				var size: Vector2 = (shape.shape as RectangleShape2D).size
+				var cx := _x_in(node, root) + shape.position.x
+				floors.append({"name": String(node.name),
+					"top": _y_in(node, root) + shape.position.y - size.y * 0.5,
+					"x0": cx - size.x * 0.5, "x1": cx + size.x * 0.5, "cx": cx, "w": size.x})
+	for child in node.get_children():
+		_collect_geometry(child, root, waters, floors)
+
+
+func _y_in(node: Node, root: Node) -> float:
+	var y := 0.0
+	var current := node
+	while current != null and current != root:
+		if current is Node2D:
+			y += (current as Node2D).position.y
+		current = current.get_parent()
+	return y
 
 
 ## Ağaca eklenmemiş sahnede düğümün kök düğüme göre x'i.

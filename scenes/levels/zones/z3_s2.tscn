@@ -857,8 +857,13 @@ position = Vector2(270.0, 165.0)
 shape = SubResource("RectangleShape2D_20")
 
 [node name="Water" parent="World" instance=ExtResource("14_poison_water")]
-position = Vector2(18970, 10)
-size = Vector2(540, 60)
+position = Vector2(18775, 10)
+size = Vector2(150, 60)
+poison_per_tick = 8.0
+
+[node name="Water2" parent="World" instance=ExtResource("14_poison_water")]
+position = Vector2(19165, 10)
+size = Vector2(150, 60)
 poison_per_tick = 8.0
 
 [node name="Floor25" type="StaticBody2D" parent="World"]
@@ -1259,9 +1264,14 @@ polygon = PackedVector2Array(0, 0, 540, 0, 540, 330, 0, 330)
 position = Vector2(270.0, 165.0)
 shape = SubResource("RectangleShape2D_20")
 
-[node name="Water2" parent="World" instance=ExtResource("14_poison_water")]
-position = Vector2(28300, 10)
-size = Vector2(540, 60)
+[node name="Water3" parent="World" instance=ExtResource("14_poison_water")]
+position = Vector2(28115, 10)
+size = Vector2(170, 60)
+poison_per_tick = 8.0
+
+[node name="Water4" parent="World" instance=ExtResource("14_poison_water")]
+position = Vector2(28485, 10)
+size = Vector2(170, 60)
 poison_per_tick = 8.0
 
 [node name="Floor39" type="StaticBody2D" parent="World"]
