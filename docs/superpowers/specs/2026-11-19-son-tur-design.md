@@ -35,6 +35,9 @@ Kapsam dışında kalanlar:
 6. **Harita:** Gezilen yerler açılıyor; tapınaklar ve oyuncunun yeri görünüyor.
 7. **Kontroller:** Bugünkü haliyle kalıyor. Ayarlar yalnızca oyuncuya
    değiştirme imkânı veriyor.
+8. **Kısımlar kısalıyor:** "Bu şekilde oyunun sonunu görmek zor." Ara
+   kısımlar 6 dakika, boss kısımları 4 dakika hedefliyor (bugün 10 ve 7).
+   Grafik aşamasına bu işlerden sonra geçilecek.
 
 ## Benim önerdiğim, konuşmada geçen küçük işler
 
@@ -229,7 +232,21 @@ Kapsam dışında kalanlar:
 - Harita gezilen parçaları açık, gezilmeyenleri kapalı çiziyor
   (`MapTab.piece_states()`).
 
-### 7. Küçük işler
+### 7. Kısa kısımlar (`tools/gen_sections.py`, `tools/gen_enemies.py`)
+
+- **Hedefler:** `TARGET_MID = 6.0`, `TARGET_BOSS = 4.0`. Tahmin formülü ve
+  ölçüm katsayısı (`MEASURED_SCALE`) aynı. Ara tapınaklar yine sürenin
+  %50'sinde ve %85'inde.
+- **Ödüller:** Kısımlar kısalınca düşman sayısı azalıyor. Bölgelerin ruh ve
+  altın gelir hedefleri aynı kalıyor; `gen_enemies.py` düşman başına ödülü
+  yeni sayılarla yeniden hesaplıyor (`rescale_rewards`, mevcut kural).
+  Bir bölgenin geliri ve oyuncunun gücü bölge sonunda yine aynı.
+- **Testler:**
+  - rpg_test'teki kısım süresi bantları: ara 5–8, boss 3–6 dakika.
+  - Gelir, denge ve "en az N düşman" sınırları yeni sayılara göre
+    gözden geçiriliyor. Değişen her sınır gerekçesiyle Ruling'e yazılıyor.
+
+### 8. Küçük işler
 
 - **Kukla:** `dummy.tscn` gövde katmanı 0. Oyuncu içinden geçiyor; vuruş
   alanı (hurtbox) ve dünya ile çarpışma aynı.
@@ -259,6 +276,6 @@ Kapsam dışında kalanlar:
   kalite düğmesi yok.
 - Menü yazı boyutu telefonda varsayılan olarak Büyük.
 - Sapak ödülleri eşya, para değil.
-- Kısım başına 2–4 sapak.
+- Kısım başına 2–4 sapak (kısa kısımlarda çoğunlukla 2–3).
 - Uzak düşmanları uyutma mesafesi 2200 piksel.
 - Telefonda konsol, kampta da menüdeki oyun başlığına 5 dokunuşla açılıyor.
