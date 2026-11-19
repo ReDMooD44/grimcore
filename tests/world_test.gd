@@ -50,6 +50,7 @@ func _ready() -> void:
 	await _test_poison_water()
 	await _test_antidote_in_water()
 	await _test_falling_platform()
+	await _test_safe_ground_ignores_falling_platform()
 	await _test_platform_does_not_respawn_inside_player()
 	await _test_moving_platform()
 
@@ -1358,6 +1359,23 @@ func _test_falling_platform() -> void:
 		"titreme %.2f sn, oyuncu düştü=%s, geri gelme %.2f sn" % [shake_secs, fell_through, back_secs])
 	platform.queue_free()
 	await _step(2)
+
+
+## Düşen platformda durmak güvenli konum sayılmıyor: düşünce boşluğa değil
+## son sabit zemine dönülüyor.
+func _test_safe_ground_ignores_falling_platform() -> void:
+	await _place(-600.0)
+	await _step(30)
+	var ground_safe: Vector2 = _player._safe_position
+	var platform := _add_falling(400.0, -100.0)
+	_player.global_position = Vector2(400.0, -101.0)
+	await _step(24)
+	var on_platform: Vector2 = _player._safe_position
+	_check("düşen platformda durmak güvenli konumu değiştirmiyor (sabit zeminde kalıyor)",
+		on_platform.distance_to(ground_safe) < 1.0,
+		"zemin %s, platformdayken %s" % [ground_safe, on_platform])
+	platform.queue_free()
+	await _place(0.0)
 
 
 func _test_platform_does_not_respawn_inside_player() -> void:

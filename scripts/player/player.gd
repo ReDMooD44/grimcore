@@ -171,11 +171,30 @@ func _physics_process(delta: float) -> void:
 		air_jumps_left = max_air_jumps
 		_coyote = coyote_time
 		_grounded_time += delta
-		# Kısa bir süre yerde durduysak burası sağlam zemin.
-		if _grounded_time >= 0.25:
+		# Kısa bir süre sabit zeminde durduysak burası sağlam zemin. Düşen
+		# ya da hareketli platform sayılmaz: düşünce oraya dönmek boşluğa
+		# dönmek olurdu.
+		if _grounded_time >= 0.25 and _on_stable_ground():
 			_safe_position = global_position
 	else:
 		_grounded_time = 0.0
+
+
+## Bastığımız gövde sabit mi: düşen platform, hareketli platform ya da
+## unsafe_ground grubundaki bir şey değil. Dururken kaydırma çarpışması
+## olmayabiliyor (zemine yapışma), bu yüzden ayağın altına kısa bir ışın.
+func _on_stable_ground() -> bool:
+	var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(0.0, -4.0),
+		global_position + Vector2(0.0, 10.0), collision_mask, [get_rid()])
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	var body := hit.collider as Node
+	while body != null and not (body is Window):
+		if body is FallingPlatform or body is MovingPlatform or body.is_in_group(&"unsafe_ground"):
+			return false
+		body = body.get_parent()
+	return true
 
 
 func _tick_timers(delta: float) -> void:
