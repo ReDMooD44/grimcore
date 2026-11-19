@@ -32,6 +32,7 @@
     "ok_yolu",
     "pusu",
     "tirmanis",
+    "tapinak_alani",
     "dusman_arenasi",
     "dikenli_ucurum",
     "zehir_havuzu",
@@ -50,6 +51,7 @@
     "tirmanis",
     "cukur_atlama",
     "duz_yol",
+    "tapinak_alani",
     "ezici_tunel",
     "dusen_platformlar",
     "platform_kulesi",
@@ -62,7 +64,7 @@
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 62760,
+   "walk_px": 63680,
    "enemies": [
     "z1_kemik_asker",
     "z1_kemik_okcu",
@@ -117,17 +119,17 @@
     "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
     "z1_kemik_okcu",
-    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_magara_sicani",
     "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
@@ -441,7 +443,9 @@
    "parkour": 72,
    "boss": "",
    "shrines": [
-    "mahzen_esigi"
+    "mahzen_esigi",
+    "z1_s1_orta",
+    "z1_s1_son"
    ],
    "portals": [
     {
@@ -459,7 +463,7 @@
    ],
    "patrol": 57,
    "ranged": 21,
-   "estimate_minutes": 10.36
+   "estimate_minutes": 10.38
   },
   {
    "id": "1-2",
@@ -496,6 +500,7 @@
     "bicak_salonu",
     "ok_yolu",
     "okcu_kulesi",
+    "tapinak_alani",
     "devriye_koridoru",
     "dusen_platformlar",
     "ates_koridoru",
@@ -515,6 +520,7 @@
     "hareketli_gecit",
     "dusen_platformlar",
     "karma_salon",
+    "tapinak_alani",
     "duz_yol",
     "dikenli_kopru",
     "platform_kulesi",
@@ -525,7 +531,7 @@
     "pusu",
     "portal_alani"
    ],
-   "walk_px": 63550,
+   "walk_px": 64470,
    "enemies": [
     "z1_kemik_okcu",
     "z1_kemik_asker",
@@ -566,31 +572,31 @@
     "z1_kemik_okcu",
     "z1_kemik_okcu",
     "z1_kemik_asker",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
     "z1_kemik_okcu",
-    "z1_magara_sicani",
-    "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
+    "z1_kemik_okcu",
+    "z1_kemik_okcu",
     "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_okcu",
@@ -965,7 +971,9 @@
    "parkour": 71,
    "boss": "",
    "shrines": [
-    "mahzen_dehlizi"
+    "mahzen_dehlizi",
+    "z1_s2_orta",
+    "z1_s2_son"
    ],
    "portals": [
     {
@@ -983,7 +991,7 @@
    ],
    "patrol": 54,
    "ranged": 24,
-   "estimate_minutes": 10.12
+   "estimate_minutes": 10.16
   },
   {
    "id": "1-3",
@@ -1018,6 +1026,7 @@
     "platform_kulesi",
     "basamaklar",
     "duz_yol",
+    "tapinak_alani",
     "zehir_havuzu",
     "karma_salon",
     "hareketli_gecit",
@@ -1035,6 +1044,7 @@
     "pusu",
     "devriye_koridoru",
     "tirmanis",
+    "tapinak_alani",
     "karma_salon",
     "dikenli_kopru",
     "ezici_tunel",
@@ -1048,7 +1058,7 @@
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 62280,
+   "walk_px": 63200,
    "enemies": [
     "z1_kemik_asker",
     "z1_magara_sicani",
@@ -1096,23 +1106,16 @@
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
+    "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -1123,9 +1126,16 @@
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_magara_sicani",
+    "z1_kemik_okcu",
+    "z1_kemik_okcu",
+    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
@@ -1448,7 +1458,9 @@
    "parkour": 68,
    "boss": "",
    "shrines": [
-    "mahzen_derinlik"
+    "mahzen_derinlik",
+    "z1_s3_orta",
+    "z1_s3_son"
    ],
    "portals": [
     {
@@ -1466,7 +1478,7 @@
    ],
    "patrol": 53,
    "ranged": 21,
-   "estimate_minutes": 10.08
+   "estimate_minutes": 10.11
   },
   {
    "id": "1-4",
@@ -1492,6 +1504,7 @@
     "karma_salon",
     "ok_yolu",
     "ezici_tunel",
+    "tapinak_alani",
     "dusen_platformlar",
     "basamaklar",
     "platform_kulesi",
@@ -1507,6 +1520,7 @@
     "duz_yol",
     "hareketli_gecit",
     "dusen_platformlar",
+    "tapinak_alani",
     "cukur_atlama",
     "karma_salon",
     "tirmanis",
@@ -1515,7 +1529,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 44520,
+   "walk_px": 45440,
    "enemies": [
     "z1_kemik_okcu",
     "z1_magara_sicani",
@@ -1545,7 +1559,7 @@
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
-    "z1_magara_sicani",
+    "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_okcu",
@@ -1769,7 +1783,9 @@
    "parkour": 49,
    "boss": "z1_mahzen_bekcisi",
    "shrines": [
-    "bekci_onu"
+    "bekci_onu",
+    "z1_s4_orta",
+    "z1_s4_son"
    ],
    "portals": [
     {
@@ -1787,7 +1803,7 @@
    ],
    "patrol": 34,
    "ranged": 15,
-   "estimate_minutes": 7.1
+   "estimate_minutes": 7.14
   },
   {
    "id": "2-1",
@@ -1815,6 +1831,7 @@
     "platform_kulesi",
     "dikenli_ucurum",
     "zehir_havuzu",
+    "tapinak_alani",
     "ates_koridoru",
     "bicak_salonu",
     "basamaklar",
@@ -1828,17 +1845,17 @@
     "pusu",
     "dikenli_ucurum",
     "dusman_arenasi",
+    "tapinak_alani",
     "dusen_platformlar",
     "ates_koridoru",
     "ok_yolu",
     "tirmanis",
     "hareketli_gecit",
     "okcu_kulesi",
-    "zehir_havuzu",
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 48150,
+   "walk_px": 48050,
    "enemies": [
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -1878,9 +1895,9 @@
     "z2_zipkinci",
     "z2_pasli_sovalye",
     "z2_zipkinci",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
@@ -1888,8 +1905,8 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_pasli_sovalye",
     "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_pasli_sovalye",
@@ -2104,16 +2121,14 @@
     {
      "kind": "moving",
      "wait": 2.02
-    },
-    {
-     "kind": "poison_water",
-     "wait": 2.0
     }
    ],
-   "parkour": 52,
+   "parkour": 50,
    "boss": "",
    "shrines": [
-    "batik_kale"
+    "batik_kale",
+    "z2_s1_orta",
+    "z2_s1_son"
    ],
    "portals": [
     {
@@ -2131,7 +2146,7 @@
    ],
    "patrol": 38,
    "ranged": 17,
-   "estimate_minutes": 10.17
+   "estimate_minutes": 10.1
   },
   {
    "id": "2-2",
@@ -2163,6 +2178,7 @@
     "okcu_kulesi",
     "karma_salon",
     "duz_yol",
+    "tapinak_alani",
     "dikenli_ucurum",
     "ates_koridoru",
     "dikenli_kopru",
@@ -2180,6 +2196,7 @@
     "ezici_tunel",
     "duz_yol",
     "ok_yolu",
+    "tapinak_alani",
     "karma_salon",
     "dusen_platformlar",
     "zehir_havuzu",
@@ -2190,7 +2207,7 @@
     "devriye_koridoru",
     "portal_alani"
    ],
-   "walk_px": 57140,
+   "walk_px": 58060,
    "enemies": [
     "z2_pasli_sovalye",
     "z2_batik_ruh",
@@ -2233,10 +2250,10 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_zipkinci",
@@ -2608,7 +2625,9 @@
    "parkour": 59,
    "boss": "",
    "shrines": [
-    "batik_avlu"
+    "batik_avlu",
+    "z2_s2_orta",
+    "z2_s2_son"
    ],
    "portals": [
     {
@@ -2626,7 +2645,7 @@
    ],
    "patrol": 50,
    "ranged": 19,
-   "estimate_minutes": 10.08
+   "estimate_minutes": 10.11
   },
   {
    "id": "2-3",
@@ -2659,6 +2678,7 @@
     "cukur_atlama",
     "dikenli_kopru",
     "dikenli_ucurum",
+    "tapinak_alani",
     "karma_salon",
     "platform_kulesi",
     "bicak_salonu",
@@ -2673,6 +2693,7 @@
     "zehir_havuzu",
     "dusen_platformlar",
     "pusu",
+    "tapinak_alani",
     "ezici_tunel",
     "karma_salon",
     "ok_yolu",
@@ -2685,7 +2706,7 @@
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 58750,
+   "walk_px": 59670,
    "enemies": [
     "z2_pasli_sovalye",
     "z2_batik_ruh",
@@ -2720,35 +2741,35 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
-    "z2_zipkinci",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_batik_ruh",
+    "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_pasli_sovalye",
@@ -3049,7 +3070,9 @@
    "parkour": 60,
    "boss": "",
    "shrines": [
-    "batik_derinlik"
+    "batik_derinlik",
+    "z2_s3_orta",
+    "z2_s3_son"
    ],
    "portals": [
     {
@@ -3067,7 +3090,7 @@
    ],
    "patrol": 59,
    "ranged": 19,
-   "estimate_minutes": 10.4
+   "estimate_minutes": 10.44
   },
   {
    "id": "2-4",
@@ -3091,6 +3114,7 @@
     "duz_yol",
     "ok_yolu",
     "dusen_platformlar",
+    "tapinak_alani",
     "devriye_koridoru",
     "dusman_arenasi",
     "basamaklar",
@@ -3103,6 +3127,7 @@
     "zehir_havuzu",
     "dikenli_ucurum",
     "duz_yol",
+    "tapinak_alani",
     "basamaklar",
     "okcu_kulesi",
     "ates_koridoru",
@@ -3112,7 +3137,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 42470,
+   "walk_px": 43390,
    "enemies": [
     "z2_zipkinci",
     "z2_zipkinci",
@@ -3134,8 +3159,8 @@
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_zipkinci",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -3144,14 +3169,14 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
-    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_zipkinci",
-    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
@@ -3355,7 +3380,9 @@
    "parkour": 44,
    "boss": "z2_bogulmus_kral",
    "shrines": [
-    "kral_onu"
+    "kral_onu",
+    "z2_s4_orta",
+    "z2_s4_son"
    ],
    "portals": [
     {
@@ -3401,6 +3428,7 @@
     "dusen_platformlar",
     "tirmanis",
     "okcu_kulesi",
+    "tapinak_alani",
     "ezici_tunel",
     "bicak_salonu",
     "ates_koridoru",
@@ -3414,6 +3442,7 @@
     "karma_salon",
     "cukur_atlama",
     "tirmanis",
+    "tapinak_alani",
     "dikenli_kopru",
     "basamaklar",
     "pusu",
@@ -3423,7 +3452,7 @@
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 48230,
+   "walk_px": 49150,
    "enemies": [
     "z3_kul_buyucusu",
     "z3_alev_cini",
@@ -3479,12 +3508,12 @@
     "z3_kul_muhafizi",
     "z3_kul_muhafizi",
     "z3_kul_buyucusu",
-    "z3_kul_muhafizi",
+    "z3_alev_cini",
     "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
@@ -3719,7 +3748,9 @@
    "parkour": 52,
    "boss": "",
    "shrines": [
-    "kul_tapinagi"
+    "kul_tapinagi",
+    "z3_s1_orta",
+    "z3_s1_son"
    ],
    "portals": [
     {
@@ -3737,7 +3768,7 @@
    ],
    "patrol": 41,
    "ranged": 18,
-   "estimate_minutes": 10.38
+   "estimate_minutes": 10.37
   },
   {
    "id": "3-2",
@@ -3767,6 +3798,7 @@
     "duz_yol",
     "hareketli_gecit",
     "okcu_kulesi",
+    "tapinak_alani",
     "platform_kulesi",
     "ok_yolu",
     "zehir_havuzu",
@@ -3780,6 +3812,7 @@
     "pusu",
     "ates_koridoru",
     "dikenli_kopru",
+    "tapinak_alani",
     "duz_yol",
     "okcu_kulesi",
     "devriye_koridoru",
@@ -3787,7 +3820,7 @@
     "pusu",
     "portal_alani"
    ],
-   "walk_px": 47300,
+   "walk_px": 48220,
    "enemies": [
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -3825,20 +3858,20 @@
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
+    "z3_alev_cini",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_alev_cini",
@@ -4141,7 +4174,9 @@
    "parkour": 47,
    "boss": "",
    "shrines": [
-    "kul_koridoru"
+    "kul_koridoru",
+    "z3_s2_orta",
+    "z3_s2_son"
    ],
    "portals": [
     {
@@ -4159,7 +4194,7 @@
    ],
    "patrol": 47,
    "ranged": 19,
-   "estimate_minutes": 10.33
+   "estimate_minutes": 10.35
   },
   {
    "id": "3-3",
@@ -4188,6 +4223,7 @@
     "basamaklar",
     "dusen_platformlar",
     "duz_yol",
+    "tapinak_alani",
     "platform_kulesi",
     "karma_salon",
     "hareketli_gecit",
@@ -4199,6 +4235,7 @@
     "devriye_koridoru",
     "dikenli_kopru",
     "zehir_havuzu",
+    "tapinak_alani",
     "dikenli_ucurum",
     "bicak_salonu",
     "ates_koridoru",
@@ -4208,7 +4245,7 @@
     "seviye_donus",
     "portal_alani"
    ],
-   "walk_px": 46300,
+   "walk_px": 47220,
    "enemies": [
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -4249,28 +4286,28 @@
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
     "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
@@ -4483,7 +4520,9 @@
    "parkour": 50,
    "boss": "",
    "shrines": [
-    "kul_derinlik"
+    "kul_derinlik",
+    "z3_s3_orta",
+    "z3_s3_son"
    ],
    "portals": [
     {
@@ -4501,7 +4540,7 @@
    ],
    "patrol": 56,
    "ranged": 15,
-   "estimate_minutes": 10.32
+   "estimate_minutes": 10.28
   },
   {
    "id": "3-4",
@@ -4521,6 +4560,7 @@
     "okcu_kulesi",
     "bicak_salonu",
     "devriye_koridoru",
+    "tapinak_alani",
     "karma_salon",
     "zehir_havuzu",
     "ezici_tunel",
@@ -4530,6 +4570,7 @@
     "dikenli_ucurum",
     "basamaklar",
     "dusman_arenasi",
+    "tapinak_alani",
     "cukur_atlama",
     "bicak_salonu",
     "okcu_kulesi",
@@ -4540,7 +4581,7 @@
     "boss_odasi",
     "portal_alani"
    ],
-   "walk_px": 32580,
+   "walk_px": 33500,
    "enemies": [
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
@@ -4565,12 +4606,12 @@
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
-    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
-    "z3_alev_cini",
     "z3_kul_muhafizi",
+    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -4739,7 +4780,9 @@
    "parkour": 37,
    "boss": "z3_kul_lordu",
    "shrines": [
-    "lord_onu"
+    "lord_onu",
+    "z3_s4_orta",
+    "z3_s4_son"
    ],
    "portals": [
     {
@@ -4757,7 +4800,7 @@
    ],
    "patrol": 35,
    "ranged": 11,
-   "estimate_minutes": 7.31
+   "estimate_minutes": 7.35
   }
  ]
 }

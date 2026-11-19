@@ -1268,6 +1268,10 @@ func _test_map() -> void:
 	var expected_shrines := [&"arena_start", &"mahzen_esigi", &"mahzen_dehlizi", &"mahzen_derinlik",
 		&"bekci_onu", &"batik_kale", &"batik_avlu", &"batik_derinlik", &"kral_onu",
 		&"kul_tapinagi", &"kul_koridoru", &"kul_derinlik", &"lord_onu"]
+	for zone in range(1, 4):
+		for idx in range(1, 5):
+			expected_shrines.append(StringName("z%d_s%d_orta" % [zone, idx]))
+			expected_shrines.append(StringName("z%d_s%d_son" % [zone, idx]))
 	var index_ok := shrine_scenes.size() == expected_shrines.size()
 	var index_notes := PackedStringArray()
 	for shrine_id in expected_shrines:
@@ -1276,16 +1280,36 @@ func _test_map() -> void:
 		if scenes.size() != 1 or indexed != scenes[0]:
 			index_ok = false
 			index_notes.append("%s: sahneler=%s, dizin=%s" % [shrine_id, scenes, indexed])
-	_check("13 tapınak (kamp ve her kısımda bir), her biri tek sahnede, dizin doğru", index_ok,
+	_check("37 tapınak (kamp ve her kısımda üç), her biri tek sahnede, dizin doğru", index_ok,
 		"%d tapınak; %s" % [shrine_scenes.size(), ", ".join(index_notes)])
 	var shrine_counts := PackedStringArray()
 	var one_each := true
 	for section_info in sections:
 		var count: int = (section_info.shrines as Array).size()
-		one_each = one_each and count == 1
+		one_each = one_each and count == 3
 		shrine_counts.append("%s:%d" % [section_info.id, count])
-	_check("her kısımda tam bir dinlenme yeri", one_each and not sections.is_empty(),
+	_check("her kısımda üç dinlenme yeri", one_each and not sections.is_empty(),
 		", ".join(shrine_counts))
+	# Sıra ve yer: baş, orta (uzunluğun %30–70'i), son (%65–95'i).
+	var placement_ok := not sections.is_empty()
+	var placement := PackedStringArray()
+	for section_info in sections:
+		var root: Node = load(section_info.scene).instantiate()
+		var found: Array = []
+		for node in root.get_node(^"World").get_children():
+			if node is Shrine:
+				found.append([(node as Shrine).position.x, String((node as Shrine).shrine_id)])
+		root.free()
+		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		var walk := float(section_info.walk_px)
+		var ok := found.size() == 3
+		if ok:
+			var mid: float = found[1][0] / walk
+			var late: float = found[2][0] / walk
+			ok = String(found[1][1]).ends_with("_orta") and String(found[2][1]).ends_with("_son") 				and mid >= 0.30 and mid <= 0.70 and late >= 0.65 and late <= 0.95
+			placement.append("%s: orta %%%d, son %%%d" % [section_info.id, roundi(mid * 100), roundi(late * 100)])
+		placement_ok = placement_ok and ok
+	_check("ortadaki tapınak kısmın ortasında, sondaki sona yakın", placement_ok, ", ".join(placement))
 
 	var kept := ["arena/chest_floor", "arena/chest_high", "z1/chest_ledge", "z2/chest_floor",
 		"z2/chest_high", "z3/chest_high", "arena/mahzen_bekcisi", "arena/bogulmus_kral", "arena/kul_lordu"]

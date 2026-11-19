@@ -107,8 +107,8 @@ func _test_scene_wiring() -> void:
 		root.free()
 	_check("kamp ve 12 kısmın her birinde HUD, Tapınak, Dükkân, Envanter, Pause, dokunmatik var",
 		missing.is_empty(), ", ".join(missing))
-	_check("13 tapınağın 13 tezgâhı var, hiçbiri tuzak, portal ya da sandıkla çakışmıyor",
-		counters == 13 and clashes.is_empty(), "tezgâh=%d, çakışma=%s" % [counters, ", ".join(clashes)])
+	_check("37 tapınağın 37 tezgâhı var, hiçbiri tuzak, portal ya da sandıkla çakışmıyor",
+		counters == 37 and clashes.is_empty(), "tezgâh=%d, çakışma=%s" % [counters, ", ".join(clashes)])
 
 
 func _collect_wiring(node: Node, blockers: Array[Node2D], shrines: Array[Shrine]) -> void:

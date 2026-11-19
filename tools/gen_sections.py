@@ -736,8 +736,16 @@ def build(zone, index):
         ctx.info["boss"] = ctx.z["boss"]
     order = chunk_order(ctx, POOL_TRAPS if index == 2 else POOL_MIXED)
     placed = 0
+    # Ara tapınaklar: tahmini süre hedefin yarısını ve %85'ini geçince, bir
+    # parça sınırında (tapınak alanı kendi düz zeminini kuruyor).
+    extra_shrines = [(0.5, "z%d_s%d_orta" % (zone, index)), (0.85, "z%d_s%d_son" % (zone, index))]
     while True:
         ctx.info["walk_px"] = x + SAFE_PX + 260 + (1200 if boss else 0)
+        if extra_shrines and estimate_minutes(ctx.info) >= target * extra_shrines[0][0]:
+            ctx.begin_piece("tapinak_alani")
+            w, y = tapinak_alani(ctx, x, y, extra_shrines.pop(0)[1])
+            x += w
+            continue
         if estimate_minutes(ctx.info) >= target and placed >= 4 and not any(ctx.pending_chests.values()):
             break
         name = next(order)
