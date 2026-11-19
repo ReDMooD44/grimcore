@@ -801,6 +801,22 @@ func end_travel() -> void:
 	_traveling = false
 
 
+## Eski kayıtlar ve geri dönüş: kontrol noktasının kısmı bu kısmın
+## ilerisindeyse (z1_s3 > z1_s1) bu kısmın arenaları ve çıkışı açık sayılır.
+## section_key "z<b>_s<k>" ya da test için başka bir şey (o zaman false).
+func section_unlocked_by_progress(section_key: String) -> bool:
+	var here := _section_order(section_key)
+	var saved := _section_order(checkpoint.scene_path.get_file().get_basename())
+	return here >= 0 and saved > here
+
+
+static func _section_order(key: String) -> int:
+	var parts := key.split("_")
+	if parts.size() != 2 or not parts[0].begins_with("z") or not parts[1].begins_with("s"):
+		return -1
+	return int(parts[0].substr(1)) * 10 + int(parts[1].substr(1))
+
+
 ## Bekleyen Tapınak menüsünü bir kez verir (&"" yoksa) ve siler.
 func take_pending_shrine_menu() -> StringName:
 	var id := pending_shrine_menu

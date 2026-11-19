@@ -51,6 +51,8 @@ func _ready() -> void:
 	await _test_antidote_in_water()
 	await _test_falling_platform()
 	await _test_safe_ground_ignores_falling_platform()
+	await _test_arena_gate()
+	await _test_arena_portal()
 	await _test_platform_does_not_respawn_inside_player()
 	await _test_moving_platform()
 
@@ -1388,6 +1390,114 @@ func _test_safe_ground_ignores_falling_platform() -> void:
 		"zemin %s, platformdayken %s" % [ground_safe, on_platform])
 	platform.queue_free()
 	await _place(0.0)
+
+
+func _arena_enemy(spawn_id: String, x: float) -> Enemy:
+	var enemy := load(ENEMY_SCENE).instantiate() as Enemy
+	enemy.data = load("res://data/enemies/z1_kemik_asker.tres") as EnemyData
+	enemy.spawn_id = spawn_id
+	enemy.position = Vector2(x, 0.0)
+	_world.add_child(enemy)
+	return enemy
+
+
+func _arena(arena_id: String, x: float, ids: PackedStringArray) -> ArenaGate:
+	var gate := load("res://scenes/world/arena_gate.tscn").instantiate() as ArenaGate
+	gate.arena_id = arena_id
+	gate.enemy_ids = ids
+	gate.position = Vector2(x, 0.0)
+	_world.add_child(gate)
+	return gate
+
+
+func _test_arena_gate() -> void:
+	section("Kilitli arena")
+	GameState.ledger.flags.erase("arena/test/arena_1")
+	await _place(-600.0)
+	var a := _arena_enemy("test/arena_e1", 1900.0)
+	var b := _arena_enemy("test/arena_e2", 2100.0)
+	var gate := _arena("test/arena_1", 2000.0, PackedStringArray(["test/arena_e1", "test/arena_e2"]))
+	await _step(3)
+	_check("girmeden arena açık", not gate.is_closed())
+	_player.global_position = Vector2(2000.0, -2.0)
+	var closed := await _wait_until(func() -> bool: return gate.is_closed(), 30)
+	_check("içeride düşman varken giren oyuncu için duvarlar kapanıyor", closed)
+	a.die()
+	await _step(2)
+	_check("bir düşman kalınca hâlâ kapalı", gate.is_closed())
+	b.die()
+	await _step(2)
+	_check("hepsi ölünce duvarlar açılıyor ve kalıcı bayrak yazılıyor",
+		not gate.is_closed() and GameState.has_flag("arena/test/arena_1"))
+	gate.queue_free()
+	a.queue_free()
+	b.queue_free()
+	await _place(-600.0)
+	var c := _arena_enemy("test/arena_e3", 1900.0)
+	var again := _arena("test/arena_1", 2000.0, PackedStringArray(["test/arena_e3"]))
+	await _step(3)
+	_player.global_position = Vector2(2000.0, -2.0)
+	await _step(15)
+	_check("temizlenmiş arena düşmanı geri gelse de bir daha kapanmıyor", not again.is_closed())
+	again.queue_free()
+	c.queue_free()
+	GameState.ledger.flags.erase("arena/test/arena_2")
+	await _place(-600.0)
+	var d := _arena_enemy("test/arena_e4", 1900.0)
+	var fresh := _arena("test/arena_2", 2000.0, PackedStringArray(["test/arena_e4"]))
+	await _step(3)
+	_player.global_position = Vector2(2000.0, -2.0)
+	await _wait_until(func() -> bool: return fresh.is_closed(), 30)
+	GameState.player_died.emit(0)
+	await _step(2)
+	_check("kapalı arenada ölmek duvarları açıyor (içeride kilitli kalınmıyor)",
+		not fresh.is_closed() and not GameState.has_flag("arena/test/arena_2"))
+	fresh.queue_free()
+	d.queue_free()
+	await _place(0.0)
+
+
+func _test_arena_portal() -> void:
+	section("Kısım çıkışı")
+	for flag in ["arena/test/a1", "arena/test/a2", "portal/test"]:
+		GameState.ledger.flags.erase(flag)
+	var portal := load("res://scenes/world/portal.tscn").instantiate() as Portal
+	portal.label = "Çıkış"
+	portal.section_id = "test"
+	portal.requires_arenas = PackedStringArray(["test/a1", "test/a2"])
+	portal.position = Vector2(-3000.0, 0.0)
+	_world.add_child(portal)
+	await _step(2)
+	var label := (portal.get_node(^"Label") as Label).text
+	_check("arenalar temizlenmeden portal kapalı ve sayıyı gösteriyor",
+		not portal.is_open() and label.contains("0/2"), label)
+	GameState.set_flag("arena/test/a1")
+	await _step(1)
+	label = (portal.get_node(^"Label") as Label).text
+	_check("bir arena temizlenince sayı 1/2", not portal.is_open() and label.contains("1/2"), label)
+	GameState.set_flag("arena/test/a2")
+	await _step(1)
+	_check("ikisi temizlenince portal açılıyor ve açıldığı kalıcı yazılıyor",
+		portal.is_open() and GameState.has_flag("portal/test"))
+	portal.queue_free()
+	GameState.ledger.flags.erase("arena/test/a1")
+	GameState.ledger.flags.erase("arena/test/a2")
+	var later := load("res://scenes/world/portal.tscn").instantiate() as Portal
+	later.section_id = "test"
+	later.requires_arenas = PackedStringArray(["test/a1", "test/a2"])
+	later.position = Vector2(-3000.0, 0.0)
+	_world.add_child(later)
+	await _step(2)
+	_check("bir kez açılmış portal bir daha kapanmıyor (arena bayrakları olmasa da)", later.is_open())
+	later.queue_free()
+	var saved := GameState.checkpoint.scene_path
+	GameState.checkpoint.scene_path = "res://scenes/levels/zones/z1_s3.tscn"
+	_check("eski kayıt: kontrol noktasından önceki kısımlar açık sayılıyor",
+		GameState.section_unlocked_by_progress("z1_s1") and GameState.section_unlocked_by_progress("z1_s2")
+			and not GameState.section_unlocked_by_progress("z1_s3")
+			and not GameState.section_unlocked_by_progress("z2_s1"))
+	GameState.checkpoint.scene_path = saved
+	await _step(2)
 
 
 func _test_platform_does_not_respawn_inside_player() -> void:

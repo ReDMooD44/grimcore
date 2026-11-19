@@ -11,6 +11,8 @@ extends TestKit
 const ARENA := "res://scenes/levels/test_arena.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const SECTIONS_JSON := "res://data/world/sections.json"
+## Üreticinin süreye göre yerleştirdiği parçalar: tekrar kurallarına girmiyor.
+const FIXED_PIECES := ["portal_alani", "tapinak_alani", "kilitli_arena", "seviye_donus", "boss_odasi"]
 # Kısım süresi tahmininin sabitleri. Oyunda ölçülen sürelerle ayarlanır.
 const COMBO_SECONDS := 1.3
 const DODGE_FACTOR := 2.0
@@ -1337,6 +1339,33 @@ func _test_map() -> void:
 			placement.append("%s: orta %%%d, son %%%d" % [section_info.id, roundi(mid * 100), roundi(late * 100)])
 		placement_ok = placement_ok and ok
 	_check("ortadaki tapınak kısmın ortasında, sondaki sona yakın", placement_ok, ", ".join(placement))
+	# Kilitli arenalar: her kısımda 2, yerleri ve doğu portalının şartı.
+	var arenas_ok := not sections.is_empty()
+	var arena_notes := PackedStringArray()
+	for section_info in sections:
+		var root: Node = load(section_info.scene).instantiate()
+		var gates: Array = []
+		var east_arenas = null
+		for node in root.get_node(^"World").get_children():
+			if node is ArenaGate:
+				gates.append([(node as ArenaGate).position.x, (node as ArenaGate).arena_id,
+					(node as ArenaGate).enemy_ids.size()])
+			elif String(node.name) == "Portal_East":
+				east_arenas = Array((node as Portal).requires_arenas)
+		root.free()
+		gates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		var walk := float(section_info.walk_px)
+		var ok := gates.size() == 2 and east_arenas != null
+		if ok:
+			var first: float = gates[0][0] / walk
+			var second: float = gates[1][0] / walk
+			ok = first >= 0.25 and first <= 0.50 and second >= 0.55 and second <= 0.85 				and gates[0][2] >= 3 and gates[1][2] >= 3 				and east_arenas == [gates[0][1], gates[1][1]]
+			arena_notes.append("%s: %%%d, %%%d" % [section_info.id, roundi(first * 100), roundi(second * 100)])
+		else:
+			arena_notes.append("%s: %d arena, doğu portalı şartı=%s" % [section_info.id, gates.size(), east_arenas])
+		arenas_ok = arenas_ok and ok
+	_check("her kısımda 2 kilitli arena (3+ düşman), doğu portalı ikisine bağlı", arenas_ok,
+		", ".join(arena_notes))
 
 	var kept := ["arena/chest_floor", "arena/chest_high", "z1/chest_ledge", "z2/chest_floor",
 		"z2/chest_high", "z3/chest_high", "arena/mahzen_bekcisi", "arena/bogulmus_kral", "arena/kul_lordu"]
@@ -1364,6 +1393,9 @@ func _test_map() -> void:
 		var chunks: Array = section_info.chunks
 		for i in chunks.size():
 			used[chunks[i]] = true
+			# Sabit yerleşimli parçalar (tapınak, arena, portal) karışıklığa girmiyor.
+			if chunks[i] in FIXED_PIECES:
+				continue
 			for j in range(i + 1, mini(i + 6, chunks.size())):
 				if chunks[j] == chunks[i]:
 					window_hits.append("%s: %s (%d, %d)" % [section_info.id, chunks[i], i, j])

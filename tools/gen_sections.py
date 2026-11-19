@@ -205,7 +205,7 @@ class Ctx:
         self.info = dict(id=self.section_id, zone=zone, index=index,
                          scene="res://%s/%s.tscn" % (SECTION_DIR, self.prefix),
                          chunks=[], walk_px=0, enemies=[], traps=[], parkour=0, boss="",
-                         shrines=[], portals=[], patrol=0, ranged=0)
+                         shrines=[], portals=[], patrol=0, ranged=0, arenas=[])
         self.lowest = 0
         self.highest = 0
         self.spawn = (110, -2)
@@ -235,7 +235,7 @@ class Ctx:
         self.highest = min(self.highest, top)
         return self.scene.platform("Platform", cx, top, w, self.z["plat"])
 
-    def enemy(self, data, x, y, patrol=0, spawn_id=None):
+    def enemy(self, data, x, y, patrol=0, spawn_id=None, counted=None):
         props = {
             "position": (x, y),
             "data": self.scene.ext("res://data/enemies/%s.tres" % data, "Resource"),
@@ -244,7 +244,9 @@ class Ctx:
             props["patrol_range"] = float(patrol)
             self.info["patrol"] += 1
         self.scene.node("Enemy", parent=".", instance=kit.ENEMY, props=props)
-        if spawn_id is None:
+        if counted is None:
+            counted = spawn_id is None
+        if counted:
             self.info["enemies"].append(data)
             if data == self.z["ranged"]:
                 self.info["ranged"] += 1
@@ -317,6 +319,25 @@ def mix(ctx, count, ranged=0):
     return [normals[(start + i) % 2] for i in range(count)] + [ctx.z["ranged"]] * ranged
 
 
+def kilitli_arena(ctx, x, y, n):
+    """Kilitli arena: girince iki yan kapanır, içerideki düşmanlar ölünce açılır."""
+    w = 900
+    ctx.floor(x, x + w, y)
+    arena_id = "%s/arena_%d" % (ctx.prefix, n)
+    kinds = mix(ctx, ctx.count(2, 4)) + [ctx.z["ranged"]]
+    ids = []
+    step = (w - 300) / max(len(kinds) - 1, 1)
+    for i, data in enumerate(kinds):
+        spawn_id = "%s_%d" % (arena_id, i + 1)
+        ids.append(spawn_id)
+        ctx.enemy(data, round(x + 150 + step * i), y, spawn_id=spawn_id, counted=True)
+    ctx.scene.node("ArenaGate_%d" % n, instance=kit.ARENA_GATE, props={
+        "position": (x + w // 2, y), "arena_id": arena_id, "enemy_ids": kit.strings(ids),
+        "width": float(w)})
+    ctx.info["arenas"].append(arena_id)
+    return w, y
+
+
 def portal_alani(ctx, x, y, side, target_scene, target_portal, label, requires_chapter=0):
     """Kısmın ucu: duvar, zemin, portal."""
     w = 260
@@ -328,10 +349,15 @@ def portal_alani(ctx, x, y, side, target_scene, target_portal, label, requires_c
     else:
         ctx.scene.wall("WallEast", x + w, y - 900, y + 400, ctx.z["floor"])
         px = x + w - 110
-    ctx.scene.node("Portal_%s" % side.capitalize(), instance=kit.PORTAL, props={
+    props = {
         "position": (px, y), "portal_id": kit.sname(pid), "target_scene": target_scene,
         "target_portal": kit.sname(target_portal), "label": label,
-        "requires_chapter": requires_chapter})
+        "requires_chapter": requires_chapter}
+    if side == "east" and ctx.info["arenas"]:
+        # Çıkış, kısmın kilitli arenaları temizlenince açılıyor ve açık kalıyor.
+        props["requires_arenas"] = kit.strings(ctx.info["arenas"])
+        props["section_id"] = ctx.prefix
+    ctx.scene.node("Portal_%s" % side.capitalize(), instance=kit.PORTAL, props=props)
     ctx.info["portals"].append(dict(id=pid, target_scene=target_scene, target_portal=target_portal,
                                     requires_chapter=requires_chapter))
     if side == "west":
@@ -766,12 +792,20 @@ def build(zone, index):
     placed = 0
     # Ara tapınaklar: tahmini süre hedefin yarısını ve %85'ini geçince, bir
     # parça sınırında (tapınak alanı kendi düz zeminini kuruyor).
-    extra_shrines = [(0.5, "z%d_s%d_orta" % (zone, index)), (0.85, "z%d_s%d_son" % (zone, index))]
+    # Kilitli arenalar (%35, %70) ve ara tapınaklar (%50, %85) tahmini süreye
+    # göre parça sınırında.
+    milestones = [(0.35, "arena", 1), (0.5, "shrine", "z%d_s%d_orta" % (zone, index)),
+                  (0.70, "arena", 2), (0.85, "shrine", "z%d_s%d_son" % (zone, index))]
     while True:
         ctx.info["walk_px"] = x + SAFE_PX + 260 + (1200 if boss else 0)
-        if extra_shrines and estimate_minutes(ctx.info) >= target * extra_shrines[0][0]:
-            ctx.begin_piece("tapinak_alani")
-            w, y = tapinak_alani(ctx, x, y, extra_shrines.pop(0)[1])
+        if milestones and estimate_minutes(ctx.info) >= target * milestones[0][0]:
+            _, kind, what = milestones.pop(0)
+            if kind == "arena":
+                ctx.begin_piece("kilitli_arena")
+                w, y = kilitli_arena(ctx, x, y, what)
+            else:
+                ctx.begin_piece("tapinak_alani")
+                w, y = tapinak_alani(ctx, x, y, what)
             x += w
             continue
         if estimate_minutes(ctx.info) >= target and placed >= 4 and not any(ctx.pending_chests.values()):

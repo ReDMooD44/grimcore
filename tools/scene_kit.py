@@ -12,6 +12,7 @@ SHRINE = "res://scenes/world/shrine.tscn"
 CHEST = "res://scenes/world/chest.tscn"
 SPIKES = "res://scenes/world/spikes.tscn"
 PORTAL = "res://scenes/world/portal.tscn"
+ARENA_GATE = "res://scenes/world/arena_gate.tscn"
 HUD = "res://scenes/ui/hud.tscn"
 SHRINE_MENU = "res://scenes/ui/shrine_menu.tscn"
 SHOP_MENU = "res://scenes/ui/shop_menu.tscn"
@@ -34,7 +35,7 @@ def value(v):
     if isinstance(v, str):
         # Godot yazımı olan değerler olduğu gibi; gerisi tırnaklı metin.
         if v.startswith(("&\"", "Vector2(", "Color(", "ExtResource(", "Array[", "SubResource(",
-                         "Rect2i(", "PackedVector2Array(")):
+                         "Rect2i(", "PackedVector2Array(", "PackedStringArray(")):
             return v
         return '"%s"' % v
     if isinstance(v, tuple) and len(v) == 2:
@@ -48,6 +49,10 @@ def sname(text):
 
 def snames(items):
     return "Array[StringName]([%s])" % ", ".join(sname(i) for i in items)
+
+
+def strings(items):
+    return "PackedStringArray(%s)" % ", ".join('"%s"' % i for i in items)
 
 
 class Scene:
