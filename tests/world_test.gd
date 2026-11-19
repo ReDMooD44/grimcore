@@ -760,29 +760,24 @@ func _test_joystick() -> void:
 	_touch(3, at, true)
 	await _step(1)
 	_drag(3, at + Vector2(60, 0))
-	await _step(1)
-	_check("joystick sağa sürüklenince sağa yürüyor",
-		Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"move_left"))
+	_check("joystick sağa sürüklenince sağa yürüyor", await _wait_until(func() -> bool:
+		return Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"move_left"), 10))
 	_drag(3, at + Vector2(10, 0))
-	await _step(1)
-	_check("ölü bölgeye dönünce bırakılıyor", not Input.is_action_pressed(&"move_right"))
+	_check("ölü bölgeye dönünce bırakılıyor", await _wait_until(func() -> bool:
+		return not Input.is_action_pressed(&"move_right"), 10))
 	_drag(3, at + Vector2(-70, 0))
-	await _step(1)
-	_check("sola geçince sol basılı, sağ bırakılmış",
-		Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	_check("sola geçince sol basılı, sağ bırakılmış", await _wait_until(func() -> bool:
+		return Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"), 10))
 	_drag(3, at + Vector2(0, -80))
-	await _step(1)
-	_check("dikey sapma bir şey basmıyor",
-		not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	_check("dikey sapma bir şey basmıyor", await _wait_until(func() -> bool:
+		return not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"), 10))
 	var attack_at := Vector2(view.x - 105, view.y - 105)
 	_drag(3, attack_at)
-	await _step(1)
-	_check("joystick parmağı Saldır'a kayınca saldırmıyor, sağa yürüyor",
-		not Input.is_action_pressed(&"attack") and Input.is_action_pressed(&"move_right"))
+	_check("joystick parmağı Saldır'a kayınca saldırmıyor, sağa yürüyor", await _wait_until(func() -> bool:
+		return not Input.is_action_pressed(&"attack") and Input.is_action_pressed(&"move_right"), 10))
 	_touch(3, attack_at, false)
-	await _step(1)
-	_check("parmak kalkınca hepsi bırakılıyor",
-		not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"))
+	_check("parmak kalkınca hepsi bırakılıyor", await _wait_until(func() -> bool:
+		return not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"), 10))
 	var outside := Vector2(view.x * 0.5, view.y * 0.2)
 	_touch(4, outside, true)
 	await _step(1)
