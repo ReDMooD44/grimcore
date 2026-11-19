@@ -53,7 +53,7 @@ func map_tab() -> Control:
 	return _tabs[&"map"]
 
 
-func settings_tab() -> Control:
+func settings_tab() -> SettingsTab:
 	return _tabs[&"settings"]
 
 
@@ -203,7 +203,7 @@ func _build() -> void:
 	column.add_child(content)
 	var inventory_tab := InventoryTab.new()
 	var map := _placeholder("Harita")
-	var settings := _placeholder("Ayarlar")
+	var settings := SettingsTab.new()
 	var game := GameTab.new()
 	game.resume_requested.connect(close)
 	for entry in [[&"inventory", inventory_tab], [&"map", map], [&"settings", settings], [&"game", game]]:

@@ -64,6 +64,8 @@ var _edit_bar: Control = null
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Ayarlar'daki "Düzeni düzenle" bu gruptan buluyor.
+	add_to_group(&"touch_controls")
 	get_viewport().size_changed.connect(_layout)
 	# Ayarlar (hareket stili, boyut, saydamlık, düzen) değişince yeniden kur.
 	Settings.changed.connect(func(key: String) -> void:

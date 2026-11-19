@@ -75,6 +75,7 @@ func _ready() -> void:
 	await _test_dev_console()
 	await _test_settings()
 	await _test_layout_editor()
+	await _test_settings_tab()
 
 	finish()
 
@@ -960,6 +961,51 @@ func _test_layout_editor() -> void:
 	Settings.reset_all()
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
+	await _step(2)
+
+
+func _test_settings_tab() -> void:
+	section("Ayarlar başlığı")
+	Settings.reset_all()
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	add_child(touch)
+	var menu := _game_menu()
+	await _step(2)
+	menu.open_tab(&"settings")
+	await _step(1)
+	var tab: SettingsTab = menu.settings_tab()
+	_check("Ayarlar başlığı açılıyor", menu.current_tab() == &"settings" and tab.is_visible_in_tree())
+	var style := tab.move_style_option()
+	style.select(1)
+	style.item_selected.emit(1)
+	await _step(1)
+	_check("hareket 'Yön tuşları' seçilince ayar dpad, oklar geliyor",
+		Settings.move_style == "dpad" and touch.button_for(&"move_left") != null)
+	var sfx := tab.volume_slider("volume_sfx")
+	sfx.value = 0.0
+	await _step(1)
+	_check("efekt sesi kaydırıcısı 0 olunca SFX kanalı sessiz",
+		int(Settings.get_value("volume_sfx")) == 0 and AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")))
+	var size_slider := tab.button_scale_slider()
+	size_slider.value = 1.2
+	await _step(1)
+	_check("tuş boyutu kaydırıcısı ayarı değiştiriyor", is_equal_approx(Settings.button_scale, 1.2))
+	var quality := tab.quality_option()
+	quality.select(0)
+	quality.item_selected.emit(0)
+	_check("kalite 'Pil tasarrufu' 30 FPS", Engine.max_fps == 30)
+	tab.edit_layout_button().pressed.emit()
+	await _step(1)
+	_check("'Düzeni düzenle' menüyü kapatıp tuş düzenleyiciyi açıyor",
+		not menu.is_open() and touch.is_editing())
+	touch.end_edit(false)
+	Settings.reset_all()
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	menu.queue_free()
+	touch.queue_free()
+	get_tree().paused = false
 	await _step(2)
 
 
