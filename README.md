@@ -6,8 +6,9 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 - Akıcı koşma, zıplama, **çift zıplama**, **dash** (bas: kısa, basılı tut: uzun)
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
   açılıp kapanıyor. Karakter vururken öne atılmıyor, her vuruşta milimlik bir adım atıyor.
-- **Ruh ve altın**: tapınakta E ile açılan **Tapınak menüsü** (Dinlen ve
-  stat yükseltme: can, hasar, kritik, iksir; ruh yetmezse düğme kapalı),
+- **Ruh ve altın**: tapınağa dokununca hemen dinlenilir (kayıt, can,
+  iksir; kısım yeniden yüklenir), ardından **Tapınak menüsü** açılır (stat
+  yükseltme: can, hasar, kritik, iksir; ruh yetmezse düğme kapalı),
   yanındaki tüccar tezgâhında **Dükkân menüsü** (altınla satın al, sat;
   alınan eşya yuvası boşsa hemen kuşanılıyor)
 - **32 eşya, beş nadirlik** (sıradan, nadir, özel, epik, efsanevi; menüde
@@ -36,7 +37,7 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 - **Bölgeler kısımlara bölünmüş**: üç bölge, her biri dört kısım; kısımlar
   ayrı sahneler, aralarında **portal** ve kararan ekran. Ara kısımlar
   ~10, boss kısmı ~7 dakika (ölçümle düzeltilmiş tahmin). **Her kısmın
-  başında bir dinlenme yeri** (13 tapınak), 845 sıradan düşman. Parçaların
+  başında, ortasında ve sonuna yakın birer tapınak** (37 tapınak), 845 sıradan düşman. Parçaların
   sayıları ve sırası her kısımda farklı: harita kendini tekrar etmiyor.
 - **Devriye ve menzilli düşmanlar**: bazı düşmanlar kendi alanında gezip
   duruyor; her bölgede bir menzilli tür (Kemik Okçu, Zıpkıncı, Kül
@@ -85,7 +86,7 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 | `J` / `X` | saldır; peş peşe bas ya da basılı tut, 3'lü kombo |
 | `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
-| `E` / `↑` | Tapınak menüsü (dinlen, yükselt), tezgâhta Dükkân, sandık aç |
+| `E` / `↑` | tapınakta dinlen (sonra yükseltme menüsü), tezgâhta Dükkân, sandık aç |
 | `I` / `Tab` | envanter (kuşan, çıkar) |
 | `Esc` | pause (bir menü açıkken o menüyü kapatır) |
 
@@ -164,6 +165,31 @@ kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
 `grimcore/force_touch_controls`. Tarayıcıda denemek için `export_web.cmd`,
 sonra `python -m http.server 8060 -d build\web`.
 
+## Geliştirici konsolu (geçici)
+
+Geliştirme sürecinde denemek için şifreli bir hile konsolu var
+(`scripts/dev/dev_console.gd`, autoload `DevConsole`).
+
+- **Açma:** telefonda HUD'daki zamanlayıcıya 2 saniye içinde 5 kez dokun,
+  bilgisayarda ` ya da F12. Şifre sorulur; doğru şifre o açılış boyunca
+  hatırlanır. Açıkken oyun durur.
+- **Komutlar** (düğme ya da yazı): `god` ölümsüzlük, `potions` sınırsız
+  iksir, `heal` tam can, `souls N`, `gold N`, `go 1-2` / `go kamp` kısma git.
+- Hileyle alınan ruh ve altın kayda yazılır (kalıcıdır).
+
+### Yayından önce
+
+Konsolu kaldırmak için:
+
+1. `scripts/dev/` klasörünü sil.
+2. `project.godot`'taki `DevConsole=` satırını sil.
+3. `scripts/core/game_state.gd`'de `## GELİŞTİRME` ile işaretli
+   `dev_invulnerable` ve `dev_infinite_potions` alanlarını ve kontrollerini
+   sil.
+4. `tests/world_test.gd`'deki `_test_dev_console` testini sil.
+5. İstersen `UiEvents.hud_timer_tapped` ve HUD'daki dokunma kancasını da
+   sil (zararsız).
+
 ## Kayıt
 
 Kayıt `%APPDATA%\Godot\app_userdata\Grimcore\saves\` altında, iki JSON
@@ -191,7 +217,7 @@ derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
-- **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile menü ve Dinlen,
+- **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile hemen dinlenme ve ardından menü,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
   en yüksek saldırı hızında üç vuruşun da isabet etmesi, hit stop'un saldırı
@@ -208,7 +234,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (208 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (213 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -231,7 +257,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (93 kontrol): **bıçak kalkanı geçiyor**, **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (107 kontrol): **bıçak kalkanı geçiyor**, **harita geometrisi** (zehirli su basılan zemine taşmıyor, platformdaki her düşman platformunda devriye geziyor), **geliştirici konsolu** (5 dokunuş, şifre, komutlar), **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım

@@ -186,6 +186,24 @@ gelen ateşi ve oku karşılıyor.
   (ok, nokta, elmas yok; web'de ve telefonda boş kutu çıkıyorlardı). Bir
   dünya testi bütün menüleri ve sahne yazılarını tarıyor.
 
+## Tapınaklar
+
+- Her kısımda 3 tapınak: başta (kimliği eski haritadan), tahmini sürenin
+  yarısında (`z<b>_s<k>_orta`) ve %85'inde (`z<b>_s<k>_son`).
+  `tools/gen_sections.py` parça sınırında ekliyor; dizin
+  `data/world/shrine_index.tres` (37 kayıt).
+- Tapınağa dokunmak doğrudan `GameState.rest_at` çağırıyor. rest_at
+  `pending_shrine_menu`'yu kuruyor, ölüm siliyor. Yeniden yüklenen sahnedeki
+  `ShrineMenu`, oyuncu yerine konup karartma bitince bayrağı bir kez alıp
+  açılıyor.
+
+## Geliştirici konsolu (geçici)
+
+- `scripts/dev/dev_console.gd`, autoload `DevConsole`. Oyunla bağı:
+  `UiEvents.hud_timer_tapped` (HUD zamanlayıcısı) ve `GameState`'teki
+  `dev_invulnerable` / `dev_infinite_potions` (`## GELİŞTİRME`). Kaldırma
+  adımları README'de "Yayından önce".
+
 ## Menüler ve HUD
 
 - Arayüz oyunla yalnızca sinyallerle konuşuyor. `UiEvents` autoload'u
