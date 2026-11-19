@@ -17,6 +17,9 @@ var _fails: int = 0
 ## arenayla değiştirilip test yarıda kalırdı.
 func isolate_save() -> void:
 	GameState.auto_change_scene = false
+	# Ayarlar da gerçek dosyaya değil test dosyasına; testler varsayılanla başlar.
+	Settings.use_path("user://test_settings.json")
+	Settings.reset_all()
 	SaveManager.use_directory(TEST_SAVE_DIR)
 	GameState.new_game()
 

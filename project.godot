@@ -17,6 +17,7 @@ config/quit_on_go_back=false
 SaveManager="*res://scripts/core/save_manager.gd"
 GameState="*res://scripts/core/game_state.gd"
 SceneFader="*res://scripts/core/scene_fader.gd"
+Settings="*res://scripts/core/settings.gd"
 UiEvents="*res://scripts/ui/ui_events.gd"
 ; GELİŞTİRME: hile konsolu, yayından önce kaldır (scripts/dev/)
 DevConsole="*res://scripts/dev/dev_console.gd"
@@ -33,8 +34,6 @@ window/handheld/orientation=4
 
 ; Masaüstünde dokunmatik düğmeleri görmek için true yap.
 force_touch_controls=false
-; Telefonda hareket: "joystick" ya da "dpad" (iki yön tuşu). 2. adımda Ayarlar'a taşınacak.
-touch_move_style="joystick"
 
 [input]
 

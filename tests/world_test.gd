@@ -72,6 +72,7 @@ func _ready() -> void:
 	await _test_touch_controls()
 	await _test_joystick()
 	await _test_dev_console()
+	await _test_settings()
 
 	finish()
 
@@ -568,7 +569,7 @@ func _test_touch_controls() -> void:
 	touch.refresh_visibility()
 	_check("zorla ayarıyla görünüyor", touch.visible_on_this_device() and touch.visible)
 	# Ok ve sürükleme testleri yön tuşu modunda; joystick ayrı testte.
-	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	Settings.set_value("move_style", "dpad")
 	touch.rebuild()
 
 	var missing := PackedStringArray()
@@ -612,11 +613,11 @@ func _test_touch_controls() -> void:
 		spots.append("%s(%.0f,%.0f)" % [action, at.x, at.y])
 		right_ok = right_ok and at.x > view.x * 0.6 and at.y > view.y * 0.45
 	_check("Saldır, Zıpla, Dash, Yan el, İksir sağ altta", right_ok, " ".join(spots))
-	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "joystick")
+	Settings.set_value("move_style", "joystick")
 	touch.rebuild()
 	_check("joystick modunda ok düğmeleri yok",
 		touch.button_for(&"move_left") == null and touch.button_for(&"move_right") == null)
-	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	Settings.set_value("move_style", "dpad")
 	touch.rebuild()
 
 	await _place(0.0)
@@ -754,7 +755,7 @@ func _touch_chest(persist_id: String) -> Chest:
 func _test_joystick() -> void:
 	section("Joystick")
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
-	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "joystick")
+	Settings.set_value("move_style", "joystick")
 	var touch := CanvasLayer.new()
 	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
 	add_child(touch)
@@ -806,7 +807,7 @@ func _test_joystick() -> void:
 	get_tree().paused = false
 	_touch(5, at, false)
 	await _step(1)
-	ProjectSettings.set_setting(TouchControls.MOVE_STYLE_SETTING, "dpad")
+	Settings.set_value("move_style", "dpad")
 	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
 	touch.queue_free()
 	await _step(2)
@@ -861,6 +862,55 @@ func _test_dev_console() -> void:
 	console.close()
 	GameState.dev_invulnerable = false
 	GameState.dev_infinite_potions = false
+
+
+func _test_settings() -> void:
+	section("Ayarlar")
+	Settings.set_value("button_scale", 1.3)
+	Settings.set_value("quality", "pil")
+	Settings.set_value("volume_sfx", 0)
+	Settings.save_file()
+	Settings.load_file()
+	_check("ayarlar diske yazılıp geri okunuyor",
+		is_equal_approx(float(Settings.get_value("button_scale")), 1.3)
+			and Settings.get_value("quality") == "pil" and int(Settings.get_value("volume_sfx")) == 0)
+	_check("kalite 'pil' 30 FPS", Engine.max_fps == 30, "max_fps=%d" % Engine.max_fps)
+	var sfx := AudioServer.get_bus_index(&"SFX")
+	_check("efekt sesi 0 iken SFX kanalı sessiz", sfx >= 0 and AudioServer.is_bus_mute(sfx))
+	Settings.set_value("button_scale", 9.0)
+	_check("sınır dışı tuş boyutu kırpılıyor", is_equal_approx(float(Settings.get_value("button_scale")), 1.5))
+	var file := FileAccess.open(Settings.path, FileAccess.WRITE)
+	file.store_string("{bozuk json")
+	file.close()
+	Settings.load_file()
+	_check("bozuk ayar dosyası varsayılanlara dönüyor",
+		Settings.get_value("quality") == "dengeli" and is_equal_approx(float(Settings.get_value("button_scale")), 1.0))
+	file = FileAccess.open(Settings.path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"button_scale": "abc", "move_style": "uçan", "volume_music": 40}))
+	file.close()
+	Settings.load_file()
+	_check("yanlış türdeki alanlar varsayılan, doğrular okunuyor",
+		is_equal_approx(float(Settings.get_value("button_scale")), 1.0)
+			and Settings.get_value("move_style") == "joystick" and int(Settings.get_value("volume_music")) == 40)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", true)
+	var touch := CanvasLayer.new()
+	touch.set_script(load("res://scripts/ui/touch_controls.gd"))
+	add_child(touch)
+	await _step(2)
+	Settings.set_value("button_scale", 1.3)
+	await _step(1)
+	_check("tuş boyutu ayarı Saldır'ın yarıçapını ölçekliyor",
+		is_equal_approx(touch.button_for(&"attack").radius, 70.0 * 1.3), "%.1f" % touch.button_for(&"attack").radius)
+	Settings.set_value("move_style", "dpad")
+	await _step(1)
+	_check("hareket ayarı yön tuşu olunca oklar geliyor", touch.button_for(&"move_left") != null)
+	Settings.reset_all()
+	await _step(1)
+	_check("varsayılanlara dönülüyor", touch.button_for(&"move_left") == null
+		and is_equal_approx(touch.button_for(&"attack").radius, 70.0) and Engine.max_fps == 60)
+	ProjectSettings.set_setting(&"grimcore/force_touch_controls", false)
+	touch.queue_free()
+	await _step(2)
 
 
 func _drag(index: int, at: Vector2) -> void:

@@ -15,7 +15,7 @@ extends CanvasLayer
 ## kendi düğmeleri var.
 ##
 ## Yerleşim 1152×648 tabanında, yatay ekran:
-##   sol el     hareket: joystick ya da iki yön tuşu (grimcore/touch_move_style)
+##   sol el     hareket: joystick ya da iki yön tuşu (Settings.move_style)
 ##   sağ alt    Saldır (en büyük, köşede), Zıpla, Dash, Yan el, İksir: tek
 ##              başparmakla ulaşılan bir yay
 ##   sağ üst    Menü (II) köşede, Çanta yanında; İksir'den uzak
@@ -23,8 +23,6 @@ extends CanvasLayer
 ## Saldır etkileşime girer.
 
 const SETTING := &"grimcore/force_touch_controls"
-## "joystick" (varsayılan) ya da "dpad".
-const MOVE_STYLE_SETTING := &"grimcore/touch_move_style"
 ## Bu kadar yakında (etkileşim noktasına yatay / dikey) canlı bir düşman
 ## varsa Saldır etkileşime girmez, vurur.
 const ENEMY_NEAR := Vector2(320, 200)
@@ -60,6 +58,10 @@ func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_viewport().size_changed.connect(_layout)
+	# Ayarlar (hareket stili, boyut, saydamlık, düzen) değişince yeniden kur.
+	Settings.changed.connect(func(key: String) -> void:
+		if key in ["", "move_style", "button_scale", "button_opacity", "layout"]:
+			rebuild())
 	rebuild()
 	refresh_visibility()
 
@@ -77,8 +79,7 @@ static func is_touch_device() -> bool:
 
 ## &"joystick" ya da &"dpad"; ayar yoksa ya da tanınmıyorsa joystick.
 func move_style() -> StringName:
-	var style := StringName(str(ProjectSettings.get_setting(MOVE_STYLE_SETTING, "joystick")))
-	return style if style == &"dpad" else &"joystick"
+	return &"dpad" if Settings.move_style == "dpad" else &"joystick"
 
 
 ## Düğmeleri ayara göre yeniden kurar (hareket stili değişince).
@@ -101,15 +102,22 @@ func rebuild() -> void:
 		_joystick = TouchJoystick.new()
 		_joystick.direction_changed.connect(_on_stick_direction)
 		add_child(_joystick)
+	var scale := Settings.button_scale
+	var saved: Dictionary = Settings.layout
 	for entry in entries:
 		var visual := TouchVisual.new()
-		visual.radius = entry[2]
+		visual.radius = float(entry[2]) * scale
+		visual.opacity = Settings.button_opacity
 		visual.text = entry[1]
 		visual.shape = {&"move_left": &"left", &"move_right": &"right"}.get(entry[0], &"")
 		add_child(visual)
 		_buttons[entry[0]] = visual
-		_radius[entry[0]] = float(entry[2])
-		_places[entry[0]] = [entry[3], entry[4]]
+		_radius[entry[0]] = float(entry[2]) * scale
+		var place: Variant = saved.get(String(entry[0]))
+		if place != null:
+			_places[entry[0]] = [StringName(place[0]), Vector2(place[1][0], place[1][1])]
+		else:
+			_places[entry[0]] = [entry[3], entry[4]]
 	_layout()
 
 
@@ -279,6 +287,8 @@ func _layout() -> void:
 				at = Vector2(size.x - offset.x, size.y - offset.y)
 			&"tr":
 				at = Vector2(size.x - offset.x, offset.y)
+			&"tl":
+				at = offset
 		(_buttons[action] as Node2D).position = at
 
 
@@ -303,6 +313,8 @@ class TouchVisual extends Node2D:
 				queue_redraw()
 	## &"left" / &"right": yazı yerine çizilmiş üçgen (yazı tipinde ok yok).
 	var shape: StringName = &""
+	## Ayarlardaki saydamlık çarpanı.
+	var opacity: float = 1.0
 	var _down: bool = false
 
 	func set_down(down: bool) -> void:
@@ -310,17 +322,17 @@ class TouchVisual extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_circle(Vector2.ZERO, radius, Color(1, 1, 1, 0.26 if _down else 0.10))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.45), 3.0)
+		draw_circle(Vector2.ZERO, radius, Color(1, 1, 1, (0.26 if _down else 0.10) * opacity))
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.45 * opacity), 3.0)
 		if shape != &"":
 			var r := radius * 0.4
 			var dir := -1.0 if shape == &"left" else 1.0
 			draw_colored_polygon(PackedVector2Array([Vector2(dir * r, 0.0),
 				Vector2(-dir * r * 0.6, -r * 0.85), Vector2(-dir * r * 0.6, r * 0.85)]),
-				Color(1, 1, 1, 0.85))
+				Color(1, 1, 1, 0.85 * opacity))
 			return
 		var font := ThemeDB.fallback_font
 		var font_size := int(clampf(radius * 0.36, 15, 26))
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_string(font, Vector2(-width / 2.0, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT,
-			-1, font_size, Color(1, 1, 1, 0.85))
+			-1, font_size, Color(1, 1, 1, 0.85 * opacity))
