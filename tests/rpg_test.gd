@@ -509,7 +509,7 @@ func _test_shrine_menu() -> void:
 		"açık=%s, satır=%d/%d" % [menu.is_open(), menu.rows().size(), upgradable])
 	_check("ilk satırlar maksimum can ve hasar",
 		menu.rows()[0].stat == StatId.MAX_HEALTH and menu.rows()[1].stat == StatId.DAMAGE)
-	_check("açılınca odak Dinlen düğmesinde", menu.rest_button().has_focus())
+	_check("menüde Dinlen düğmesi yok (dinlenme dokununca oluyor)", not menu.has_method("rest_button"))
 	var row := menu.row_for(StatId.DAMAGE)
 	_check("ruh yokken Yükselt düğmesi kapalı", row.button().disabled, row.button().text)
 	GameState.add_souls(GameState.upgrade_cost(StatId.DAMAGE))
@@ -529,13 +529,40 @@ func _test_shrine_menu() -> void:
 	var top := menu.row_for(StatId.POTION_HEAL)
 	_check("tavandaki stat 'En üst' ve kapalı",
 		top.button().text == "En üst" and top.button().disabled, top.button().text)
-	menu.rest_button().pressed.emit()
-	await get_tree().process_frame
-	_check("Dinlen menüyü kapatıp oyunu devam ettiriyor ve kontrol noktasını yazıyor",
-		not menu.is_open() and not get_tree().paused and GameState.checkpoint.shrine_id == &"test",
-		"açık=%s, durdu=%s, kontrol=%s" % [menu.is_open(), get_tree().paused, GameState.checkpoint.shrine_id])
-	GameState.exit_shrine(&"test")
+	menu.close()
+	_check("Kapat menüyü kapatıp oyunu devam ettiriyor", not menu.is_open() and not get_tree().paused)
 	menu.queue_free()
+	await get_tree().process_frame
+
+	# Dinlenme bayrağı: bir kez verilir, ölüm siler.
+	GameState.rest_at(&"test", ARENA)
+	_check("dinlenince bekleyen menü bayrağı kuruluyor ve kontrol noktası yazılıyor",
+		GameState.pending_shrine_menu == &"test" and GameState.checkpoint.shrine_id == &"test")
+	GameState.damage_player(GameState.max_health())
+	_check("ölüm bekleyen menüyü siliyor", GameState.pending_shrine_menu == &"")
+	GameState.rest_at(&"test", ARENA)
+	var fresh: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
+	add_child(fresh)
+	await get_tree().process_frame
+	_check("yeni sahnedeki menü dinlenmeden sonra kendiliğinden açılıyor ve bayrağı tüketiyor",
+		fresh.is_open() and fresh.shrine_id() == &"test" and GameState.pending_shrine_menu == &"")
+	fresh.close()
+	fresh.queue_free()
+	# Açılamadığı anda (oyun durmuş) bekliyor, karartma bitince açılıyor.
+	GameState.rest_at(&"test", ARENA)
+	get_tree().paused = true
+	var waiting: ShrineMenu = load("res://scenes/ui/shrine_menu.tscn").instantiate()
+	add_child(waiting)
+	await get_tree().process_frame
+	var opened_early := waiting.is_open()
+	get_tree().paused = false
+	SceneFader.fading_changed.emit(false)
+	await get_tree().process_frame
+	_check("açılamazken bayrak kaybolmuyor, karartma bitince menü açılıyor",
+		not opened_early and waiting.is_open() and GameState.pending_shrine_menu == &"")
+	waiting.close()
+	waiting.queue_free()
+	GameState.exit_shrine(&"test")
 
 
 func _test_shop_menu() -> void:

@@ -3,10 +3,9 @@ extends Interactable
 
 ## Tapınak: dinlenme noktası, doğma noktası, dükkân ve stat yükseltme.
 ##
-## E, Tapınak menüsünü açar: tapınak UiEvents.shrine_menu_requested yayar,
-## menü (scenes/ui/shrine_menu.tscn) dinler; ikisi birbirini tanımaz.
-## Menüdeki Dinlen kontrol noktasını yazar, canı ve iksirleri doldurur,
-## odayı yeniden yükleyip geçici düşmanları geri getirir. Yenilen boss'lar
+## E (telefonda Saldır) hemen dinlendirir: kontrol noktasını yazar, canı ve
+## iksirleri doldurur, odayı yeniden yükleyip geçici düşmanları geri getirir;
+## sonra Tapınak menüsü (yükseltmeler) açılır. Yenilen boss'lar
 ## geri gelmez (oyun yeniden açılana kadar). Ölünce de en son dinlenilen
 ## tapınakta doğulur.
 ##
@@ -32,8 +31,11 @@ func _enter_tree() -> void:
 	add_to_group(GameState.SPAWN_GROUP)
 
 
+## Dokununca hemen dinlenme: kayıt, can ve iksir, kısım yeniden yüklenir.
+## Yükseltme menüsü dinlenmeden sonra yeni sahnede kendiliğinden açılır
+## (GameState.pending_shrine_menu, ShrineMenu).
 func interact() -> void:
-	UiEvents.shrine_menu_requested.emit(shrine_id, _room_path())
+	GameState.rest_at(shrine_id, _room_path())
 
 
 func touch_label() -> String:

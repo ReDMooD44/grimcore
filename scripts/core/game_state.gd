@@ -91,6 +91,9 @@ var _defeated_bosses: Dictionary = {}
 var _pending_spawn: StringName = &""
 var _flush_queued: bool = false
 var _respawning: bool = false
+## Dinlenilen tapınak: yeni sahnede Tapınak menüsü bunu görüp açılır
+## (take_pending_shrine_menu bir kez verir). Ölüm siler.
+var pending_shrine_menu: StringName = &""
 ## Portal geçişi sürüyor: oyuncu kilitli ve dokunulmaz.
 var _traveling: bool = false
 ## Oyuncunun geldiği portal. O portal, oyuncu bir kez dışarı çıkana kadar
@@ -163,6 +166,7 @@ func _default_checkpoint() -> Checkpoint:
 func _start_session() -> void:
 	_flush_queued = false
 	_respawning = false
+	pending_shrine_menu = &""
 	current_shrine = &""
 	current_shop = &""
 	_pending_spawn = checkpoint.shrine_id
@@ -709,6 +713,7 @@ func rest_at(shrine_id: StringName, scene_path: String) -> void:
 	flush_now()
 	_reset_session()
 	_log("Dinlendin. Düşmanlar geri döndü.")
+	pending_shrine_menu = shrine_id
 	rested.emit(shrine_id)
 	_respawn_at_checkpoint()
 
@@ -719,6 +724,7 @@ func rest_at(shrine_id: StringName, scene_path: String) -> void:
 func die() -> void:
 	if _respawning:
 		return
+	pending_shrine_menu = &""
 	var lost := floori(ledger.souls * DEATH_SOUL_LOSS)
 	ledger.souls -= lost
 	souls_changed.emit(ledger.souls)
@@ -786,6 +792,18 @@ func travel(target_scene: String, target_portal: StringName) -> void:
 ## Karartma bitti (SceneFader çağırır; testler elle).
 func end_travel() -> void:
 	_traveling = false
+
+
+## Bekleyen Tapınak menüsünü bir kez verir (&"" yoksa) ve siler.
+func take_pending_shrine_menu() -> StringName:
+	var id := pending_shrine_menu
+	pending_shrine_menu = &""
+	return id
+
+
+## Ölüm ya da dinlenme sonrası sahne yükleniyor (oyuncu yerine konmadı).
+func is_respawning() -> bool:
+	return _respawning
 
 
 func is_traveling() -> bool:

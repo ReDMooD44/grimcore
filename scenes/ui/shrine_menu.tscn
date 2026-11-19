@@ -61,24 +61,6 @@ theme_override_colors/font_color = Color(0.45, 0.75, 1, 1)
 theme_override_font_sizes/font_size = 22
 text = "0 ruh"
 
-[node name="RestLine" type="HBoxContainer" parent="Center/Panel/Margin/Column"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="RestButton" type="Button" parent="Center/Panel/Margin/Column/RestLine"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 64)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Dinlen"
-
-[node name="RestHint" type="Label" parent="Center/Panel/Margin/Column/RestLine"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.75, 0.78, 0.85, 1)
-theme_override_font_sizes/font_size = 16
-text = "can ve iksirler dolar, kayıt alınır, düşmanlar geri döner"
-
 [node name="Separator" type="HSeparator" parent="Center/Panel/Margin/Column"]
 layout_mode = 2
 

@@ -583,15 +583,13 @@ func _test_rest_at_shrine() -> void:
 	GameState.rested.connect(on_rest)
 	var menu := _arena.get_node(^"ShrineMenu") as ShrineMenu
 	await _tap(&"interact")
-	_check("tapınakta E'ye basınca Tapınak menüsü açılıyor, hemen dinlenilmiyor",
-		inside and menu.is_open() and not rested[0],
-		"içeride=%s, menü=%s, dinlendi=%s" % [inside, menu.is_open(), rested[0]])
-	menu.rest_button().pressed.emit()
 	await _step(2)
 	GameState.rested.disconnect(on_rest)
-	_check("menüde Dinlen'e basınca dinleniliyor, oyun devam ediyor",
-		rested[0] and not menu.is_open() and not get_tree().paused,
-		"dinlendi=%s, menü=%s" % [rested[0], menu.is_open()])
+	_check("tapınakta E'ye basınca hemen dinleniliyor ve Tapınak menüsü açılıyor",
+		inside and rested[0] and menu.is_open(),
+		"içeride=%s, dinlendi=%s, menü=%s" % [inside, rested[0], menu.is_open()])
+	menu.close()
+	_check("menü kapanınca oyun devam ediyor", not menu.is_open() and not get_tree().paused)
 	_check("can azken dinlenince can doluyor",
 		hp < GameState.max_health() and GameState.health() == GameState.max_health(),
 		"can %d -> %d/%d" % [hp, GameState.health(), GameState.max_health()])
