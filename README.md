@@ -36,9 +36,15 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   kısa süre dokunulmaz olur.
 - **Bölgeler kısımlara bölünmüş**: üç bölge, her biri dört kısım; kısımlar
   ayrı sahneler, aralarında **portal** ve kararan ekran. Ara kısımlar
-  ~10, boss kısmı ~7 dakika (ölçümle düzeltilmiş tahmin). **Her kısmın
-  başında, ortasında ve sonuna yakın birer tapınak** (37 tapınak), 845 sıradan düşman. Parçaların
-  sayıları ve sırası her kısımda farklı: harita kendini tekrar etmiyor.
+  ~6, boss kısmı ~4 dakika (ölçümle düzeltilmiş tahmin). **Her kısmın
+  başında, ortasında ve sonuna yakın birer tapınak** (37 tapınak, hepsinde
+  küçük bir pazar), 513 sıradan düşman. Parçaların sayıları ve sırası her
+  kısımda farklı: harita kendini tekrar etmiyor.
+- **Kilitli arenalar**: her kısımda 2; girince iki yan kapanır, içerideki
+  düşmanlar ölünce açılır. Kısmın çıkış portalı ikisi de temizlenince
+  açılır ve bir daha kapanmaz.
+- **Sapaklar**: her kısımda 3 (yukarı oda, aşağı mağara); içlerinde eşya
+  veren sandıklar.
 - **Devriye ve menzilli düşmanlar**: bazı düşmanlar kendi alanında gezip
   duruyor; her bölgede bir menzilli tür (Kemik Okçu, Zıpkıncı, Kül
   Büyücüsü) mesafe koruyup uyararak atıyor, mermisi kalkanla karşılanıyor.
@@ -46,8 +52,14 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   oklar, zehirli su, dikenli uçurumlar, düşen ve hareketli platformlar,
   sallanan bıçaklar (kalkan durdurmuyor), ezen tavanlar. Hepsinin önceden
   bir uyarısı var.
-- **Ana menü ve pause**: Devam et, Yeni oyun (eski kayıt yedeğe taşınır);
-  Esc ile Devam, Tuşlar, Ana menü, Çıkış.
+- **Ana menü ve oyun menüsü**: Devam et, Yeni oyun (eski kayıt yedeğe
+  taşınır). Oyun içinde tek menü: Envanter, Harita, Ayarlar, Oyun (Devam,
+  Ana menü, Çıkış) başlıkları, yana kaydırarak ya da ‹ › ile.
+- **Ayarlar**: joystick ya da yön tuşu, tuş boyutu ve saydamlığı, tuşları
+  sürükleyerek yer değiştirme, ses, kalite (30 / 60 FPS / sınırsız), menü
+  yazı boyutu. `user://settings.json`'da, kayıttan ayrı.
+- **Harita**: gezilen parçalar ve sapaklar açılır; tapınaklar, kilitli
+  arenalar ve oyuncunun yeri işaretli.
 - **Canlı HUD** (`scenes/ui/hud.tscn`): kırmızı can barı (TextureProgressBar;
   hasar izi geç yetişir), iksir şişeleri, sayarak değişen altın ve ruh, kısım
   saati. Yalnızca sinyallerle güncelleniyor, animasyonlar Tween. Ekranda
@@ -87,8 +99,8 @@ Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 | `C` / `U` | yan el: menzilli atış, ya da basılı tut: kalkan |
 | `Q` / `H` | iksir iç |
 | `E` / `↑` | tapınakta dinlen (sonra yükseltme menüsü), tezgâhta Dükkân, sandık aç |
-| `I` / `Tab` | envanter (kuşan, çıkar) |
-| `Esc` | pause (bir menü açıkken o menüyü kapatır) |
+| `I` / `Tab` | oyun menüsü, Envanter başlığında |
+| `Esc` | oyun menüsü (açık bir menüyü kapatır); menüde ← → başlık |
 
 Menüler (Envanter, Tapınak, Dükkân) açıkken oyun duruyor; aynı anda biri
 açık olabiliyor. **Envanter**: `↑` `↓` seç, `Enter` / `E` kuşan-çıkar, `Esc`
@@ -152,16 +164,17 @@ gerekiyor.
 
 Telefonda ekranda dokunmatik kontroller var:
 - **Sol el:** yüzen joystick (ekranın sol tarafında dokunulan yerde belirir)
-  ya da iki yön tuşu; proje ayarı `grimcore/touch_move_style`
-  (`"joystick"` / `"dpad"`, 2. adımda Ayarlar menüsüne taşınacak).
+  ya da iki yön tuşu (Menü › Ayarlar).
 - **Sağ alt:** Saldır (köşede, en büyük), Zıpla, Dash, Yan el, İksir.
   Sandık, tapınak ya da tezgâhın önünde ve yakında düşman yokken Saldır'ın
   yazısı "Aç" / "Tapınak" / "Dükkân" olur ve etkileşime girer.
-- **Sağ üst:** Menü (II) ve Çanta.
+- **Sağ üst:** Menü.
+- Tuşların boyutu, saydamlığı ve yerleri Menü › Ayarlar'dan değişiyor
+  ("Düzeni düzenle": tuşu sürükle, Kaydet).
 
-Telefonda hiçbir yerde klavye tuşu yazmaz ("[E]" yok, pause'ta Tuşlar
-gizli). Geri tuşu açık menüyü kapatır, yoksa pause'u açar (oyunu
-kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
+Telefonda hiçbir yerde klavye tuşu yazmaz ("[E]" yok, Oyun başlığında
+Tuşlar gizli). Geri tuşu açık menüyü kapatır, yoksa oyun menüsünü açar
+(oyunu kapatmaz). Masaüstünde düğmeleri görmek için proje ayarı
 `grimcore/force_touch_controls`. Tarayıcıda denemek için `export_web.cmd`,
 sonra `python -m http.server 8060 -d build\web`.
 
@@ -170,7 +183,8 @@ sonra `python -m http.server 8060 -d build\web`.
 Geliştirme sürecinde denemek için şifreli bir hile konsolu var
 (`scripts/dev/dev_console.gd`, autoload `DevConsole`).
 
-- **Açma:** telefonda HUD'daki zamanlayıcıya 2 saniye içinde 5 kez dokun,
+- **Açma:** telefonda HUD'daki zamanlayıcıya ya da menünün Oyun
+  başlığındaki "GRIMCORE" yazısına 2 saniye içinde 5 kez dokun,
   bilgisayarda ` ya da F12. Şifre sorulur; doğru şifre o açılış boyunca
   hatırlanır. Açıkken oyun durur.
 - **Komutlar** (düğme ya da yazı): `god` ölümsüzlük, `potions` sınırsız
@@ -234,7 +248,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (213 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (215 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -257,7 +271,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (107 kontrol): **bıçak kalkanı geçiyor**, **harita geometrisi** (zehirli su basılan zemine taşmıyor, platformdaki her düşman platformunda devriye geziyor), **geliştirici konsolu** (5 dokunuş, şifre, komutlar), **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (156 kontrol): **bıçak kalkanı geçiyor**, **düşen platformdan düşme** (son sabit zemine dönüş), **kilitli arena ve kısım çıkışı** (kapanma, açılma, kalıcılık, arenada ölme, eski kayıt), **küçük düzeltmeler** (kukla, sahne geçişi kuyruğu, uzak düşmanlar), **ayarlar** (dosya, bozuk dosya, kırpma, kalite, ses, tuş boyutu), **tuş düzenleyici**, **oyun menüsü** (başlıklar, tek menü, geri tuşu, yazı ölçeği, konsol), **Ayarlar başlığı**, **harita** (keşif bayrakları, sapak, çizim, yeni oyun), **harita geometrisi** (zehirli su basılan zemine taşmıyor, platformdaki her düşman platformunda devriye geziyor), **geliştirici konsolu** (5 dokunuş, şifre, komutlar), **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
@@ -308,7 +322,7 @@ scripts/
   traps/              ateş heykeli, ok, ezen tavan, sallanan bıçak, zehirli su,
                       düşen ve hareketli platform (TimedTrap, TrapDamage)
   ui/                 UiEvents, MenuPanel, HUD, Tapınak ve Dükkân menüsü,
-                      envanter, pause, dokunmatik
+                      oyun menüsü (Envanter, Harita, Ayarlar, Oyun), dokunmatik
   levels/             ölüm alanı, kısım saati
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar

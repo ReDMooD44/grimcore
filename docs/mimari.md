@@ -186,6 +186,41 @@ gelen ateşi ve oku karşılıyor.
   (ok, nokta, elmas yok; web'de ve telefonda boş kutu çıkıyorlardı). Bir
   dünya testi bütün menüleri ve sahne yazılarını tarıyor.
 
+## Ayarlar
+
+- `Settings` autoload (`scripts/core/settings.gd`), `user://settings.json`
+  (kayıttan ayrı; testler kendi dosyasını kullanıyor). Değerler doğrulanıyor,
+  hemen uygulanıyor (kare hızı, Music/SFX ses kanalları) ve `changed`
+  yayılıyor. `TouchControls` hareket stilini, tuş boyutunu, saydamlığı ve
+  tuş düzeninden gelen konumları (köşeye göre) buradan okuyor; düzenleme
+  kipi (`begin_edit` / `end_edit`) düzeni buraya yazıyor.
+
+## Oyun menüsü
+
+- `GameMenu` (`scripts/ui/game_menu.gd`, `MenuPanel`): Envanter
+  (`InventoryTab`), Harita (`MapTab`), Ayarlar (`SettingsTab`), Oyun
+  (`GameTab`). Esc / Menü / geri tuşu son başlıkla, I Envanter'de açıyor.
+  Android geri tuşunu merkezden işliyor: açık başka bir modal menüyü
+  kapatıyor. `MenuPanel` menü yazı boyutunu CanvasLayer ölçeğiyle
+  uyguluyor; kök Control'ler görünür alan / ölçek boyutunda.
+
+## Kilitli arenalar ve kısım çıkışı
+
+- `ArenaGate` (`scripts/world/arena_gate.gd`): düşmanlarını spawn
+  kimliğiyle buluyor; girişte duvarları kapatıyor, son düşman ölünce açıp
+  `arena/<id>` yazıyor; bayrak varsa hiç kapanmıyor; ölüm açıyor.
+- Doğu `Portal`'ı `requires_arenas` ve `section_id` taşıyor; arenalar temizse
+  açılıp `portal/<kısım>` yazıyor, sonra hep açık.
+  `GameState.section_unlocked_by_progress` eski kayıtlarda kontrol
+  noktasından önceki kısımları açık sayıyor.
+
+## Harita
+
+- Üretici her parçanın x aralığını (sapaklarda kutusunu) `sections.json`'a
+  yazıyor. `ExploreTracker` her kısımda oyuncunun parçasını
+  `harita/<kısım>/<no>` (sapak `<no>s`) olarak Defter'e yazıyor; `MapTab`
+  bunlardan çiziyor.
+
 ## Tapınaklar
 
 - Her kısımda 3 tapınak: başta (kimliği eski haritadan), tahmini sürenin

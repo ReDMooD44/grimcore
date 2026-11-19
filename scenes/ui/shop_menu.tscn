@@ -40,7 +40,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(980, 560)
+custom_minimum_size = Vector2(880, 500)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_panel")
 
@@ -100,7 +100,7 @@ theme_override_constants/separation = 16
 
 [node name="Scroll" type="ScrollContainer" parent="Center/Panel/Margin/Column/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(600, 0)
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 follow_focus = true
@@ -125,13 +125,13 @@ theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
 [node name="DetailsBox" type="PanelContainer" parent="Center/Panel/Margin/Column/Body"]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_details")
 
 [node name="Details" type="Label" parent="Center/Panel/Margin/Column/Body/DetailsBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(276, 0)
+custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_font_sizes/font_size = 16
