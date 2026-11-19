@@ -205,7 +205,8 @@ class Ctx:
         self.info = dict(id=self.section_id, zone=zone, index=index,
                          scene="res://%s/%s.tscn" % (SECTION_DIR, self.prefix),
                          chunks=[], walk_px=0, enemies=[], traps=[], parkour=0, boss="",
-                         shrines=[], portals=[], patrol=0, ranged=0, arenas=[])
+                         shrines=[], portals=[], patrol=0, ranged=0, arenas=[], pieces=[])
+        self.branch = None
         self.lowest = 0
         self.highest = 0
         self.spawn = (110, -2)
@@ -222,10 +223,10 @@ class Ctx:
         return round(self.rng.uniform(0.0, period), 2)
 
     # --- ortak yerleştiriciler
-    def floor(self, x0, x1, top):
+    def floor(self, x0, x1, top, depth=400):
         self.lowest = max(self.lowest, top)
         self.highest = min(self.highest, top)
-        return self.scene.floor(x0, x1, top, self.z["floor"])
+        return self.scene.floor(x0, x1, top, self.z["floor"], depth=depth)
 
     def solid(self, name, x, y, w, h):
         self.highest = min(self.highest, y)
@@ -317,6 +318,53 @@ def mix(ctx, count, ranged=0):
     normals = ctx.z["normals"]
     start = ctx.rng.randint(0, 1)
     return [normals[(start + i) % 2] for i in range(count)] + [ctx.z["ranged"]] * ranged
+
+
+def _item_chest(ctx, persist_id, x, y):
+    """Sapak sandığı: ruh ve altın yok, bölgenin ufak tefek eşyası (gelir
+    dengesine dokunmuyor)."""
+    rng = random.Random(persist_id)
+    item = rng.choice(ZONE_TRINKETS[ctx.zone])
+    ctx.scene.node("Chest", instance=kit.CHEST, props={
+        "position": (x, y), "persist_id": persist_id, "souls": 0, "gold": 0,
+        "item_id": kit.sname(item)})
+
+
+def yukari_sapak(ctx, x, y, n):
+    """Sapak: ana yol düz; üstte basamaklarla çıkılan bir oda, sandık ve
+    bir düşman. Odanın kenarından ana yola inilir."""
+    w = 1000
+    ctx.floor(x, x + w, y)
+    ctx.platform(x + 180, y - 100, 160)
+    ctx.platform(x + 360, y - 200, 160)
+    ctx.platform(x + 540, y - 300, 160)
+    room = 360
+    ctx.platform(x + 800, y - 300, room)
+    ctx.platform_enemy(ctx.melee(), x + 780, y - 300, room)
+    _item_chest(ctx, "%s/sapak_%d" % (ctx.prefix, n), x + 920, y - 300)
+    ctx.info["parkour"] += 3
+    ctx.branch = dict(branch="up", bx0=x + 100, bx1=x + w, by0=y - 420, by1=y - 80)
+    return w, y
+
+
+def asagi_sapak(ctx, x, y, n):
+    """Sapak: ana yol bir köprü ve küçük bir boşlukla geçiliyor; boşluktan
+    aşağıdaki mağaraya inilir (sandık, bir düşman), basamaklarla çıkılır."""
+    w = 1000
+    ctx.floor(x, x + 300, y)
+    ctx.floor(x + 300, x + 580, y, depth=24)  # ince köprü; altı mağara
+    ctx.floor(x + 700, x + w, y)              # boşluk: x+580..x+700
+    cave = y + 300
+    # Mağara zemini ana yolun parçası değil (adı Floor değil).
+    ctx.solid("CaveFloor", x + 300, cave, 400, 100)
+    ctx.lowest = max(ctx.lowest, cave)
+    ctx.enemy(ctx.melee(), x + 440, cave, patrol=90)
+    _item_chest(ctx, "%s/sapak_%d" % (ctx.prefix, n), x + 340, cave)
+    ctx.platform(x + 640, cave - 100, 100)
+    ctx.platform(x + 640, cave - 200, 100)
+    ctx.info["parkour"] += 3
+    ctx.branch = dict(branch="down", bx0=x + 300, bx1=x + 700, by0=y + 40, by1=cave + 10)
+    return w, y
 
 
 def kilitli_arena(ctx, x, y, n):
@@ -772,17 +820,30 @@ def build(zone, index):
     ctx = Ctx(zone, index)
     for persist_id, where in CHESTS_AT.get((zone, index), []):
         ctx.pending_chests[where].append(persist_id)
-    x, y = 0, 0
+    pos = {"x": 0, "y": 0}
+
+    def put(name, fn):
+        """Bir parçayı yerleştirir ve harita için kaydını tutar (ana yol
+        x aralığı; sapaksa dalın dikdörtgeni)."""
+        ctx.begin_piece(name)
+        ctx.branch = None
+        x0, y0 = pos["x"], pos["y"]
+        w, pos["y"] = fn(x0, y0)
+        pos["x"] = x0 + w
+        entry = dict(name=name, x0=x0, x1=x0 + w, y=y0, branch="", bx0=0, bx1=0, by0=0, by1=0)
+        if ctx.branch:
+            entry.update(ctx.branch)
+        ctx.info["pieces"].append(entry)
+
+    def safe_floor(x0, y0):
+        ctx.floor(x0, x0 + SAFE_PX, y0)
+        return SAFE_PX, y0
+
     w_scene, w_portal, w_label = west_link(zone, index)
-    ctx.begin_piece("portal_alani")
-    w, y = portal_alani(ctx, x, y, "west", w_scene, w_portal, "‹ %s" % w_label)
-    x += w
-    ctx.floor(x, x + SAFE_PX, y)
-    x += SAFE_PX
+    put("portal_alani", lambda x, y: portal_alani(ctx, x, y, "west", w_scene, w_portal, "‹ %s" % w_label))
+    put("guvenli_zemin", safe_floor)
     ctx.scene.label(140, -300, "%s · %s" % (ctx.section_id, ctx.z["name"]))
-    ctx.begin_piece("tapinak_alani")
-    w, y = tapinak_alani(ctx, x, y, SHRINE_AT[(zone, index)])
-    x += w
+    put("tapinak_alani", lambda x, y: tapinak_alani(ctx, x, y, SHRINE_AT[(zone, index)]))
 
     boss = index == 4
     target = TARGET_BOSS if boss else TARGET_MID
@@ -790,50 +851,49 @@ def build(zone, index):
         ctx.info["boss"] = ctx.z["boss"]
     order = chunk_order(ctx, POOL_TRAPS if index == 2 else POOL_MIXED)
     placed = 0
-    # Ara tapınaklar: tahmini süre hedefin yarısını ve %85'ini geçince, bir
-    # parça sınırında (tapınak alanı kendi düz zeminini kuruyor).
-    # Kilitli arenalar (%35, %70) ve ara tapınaklar (%50, %85) tahmini süreye
-    # göre parça sınırında.
-    milestones = [(0.35, "arena", 1), (0.5, "shrine", "z%d_s%d_orta" % (zone, index)),
-                  (0.70, "arena", 2), (0.85, "shrine", "z%d_s%d_son" % (zone, index))]
+    # Tahmini süreye göre parça sınırında yerleşenler: sapaklar (%20, %45,
+    # %75), kilitli arenalar (%35, %70), ara tapınaklar (%50, %85).
+    milestones = [(0.20, "detour", "up"), (0.35, "arena", 1), (0.45, "detour", "down"),
+                  (0.5, "shrine", "z%d_s%d_orta" % (zone, index)), (0.70, "arena", 2),
+                  (0.75, "detour", "up"), (0.85, "shrine", "z%d_s%d_son" % (zone, index))]
+    detour_no = [0]
     while True:
-        ctx.info["walk_px"] = x + SAFE_PX + 260 + (1200 if boss else 0)
+        ctx.info["walk_px"] = pos["x"] + SAFE_PX + 260 + (1200 if boss else 0)
         if milestones and estimate_minutes(ctx.info) >= target * milestones[0][0]:
             _, kind, what = milestones.pop(0)
             if kind == "arena":
-                ctx.begin_piece("kilitli_arena")
-                w, y = kilitli_arena(ctx, x, y, what)
+                put("kilitli_arena", lambda x, y, n=what: kilitli_arena(ctx, x, y, n))
+            elif kind == "detour":
+                detour_no[0] += 1
+                fn = yukari_sapak if what == "up" else asagi_sapak
+                put("%s_sapak" % ("yukari" if what == "up" else "asagi"),
+                    lambda x, y, f=fn, n=detour_no[0]: f(ctx, x, y, n))
             else:
-                ctx.begin_piece("tapinak_alani")
-                w, y = tapinak_alani(ctx, x, y, what)
-            x += w
+                put("tapinak_alani", lambda x, y, sid=what: tapinak_alani(ctx, x, y, sid))
             continue
         if estimate_minutes(ctx.info) >= target and placed >= 4 and not any(ctx.pending_chests.values()):
             break
         name = next(order)
-        ctx.begin_piece(name)
-        w, y = CHUNKS[name](ctx, x, y)
-        x += w
+        put(name, lambda x, y, n=name: CHUNKS[n](ctx, x, y))
         placed += 1
-    if y != 0:
+    if pos["y"] != 0:
         # Portal ve boss odası zemini aynı yükseklikte başlasın.
         # Havuzdaki basamaklar parçası değil, bir geçiş: ayrı adı var.
-        ctx.begin_piece("seviye_donus")
-        while y != 0:
-            y = min(y + 50, 0) if y < 0 else max(y - 50, 0)
-            ctx.floor(x, x + 200, y)
-            x += 200
-        ctx.info["parkour"] += 1
+        def level_return(x0, y0):
+            x1, yy = x0, y0
+            while yy != 0:
+                yy = min(yy + 50, 0) if yy < 0 else max(yy - 50, 0)
+                ctx.floor(x1, x1 + 200, yy)
+                x1 += 200
+            ctx.info["parkour"] += 1
+            return x1 - x0, yy
+        put("seviye_donus", level_return)
     if boss:
-        ctx.begin_piece("boss_odasi")
-        w, y = boss_odasi(ctx, x, y)
-        x += w
-    ctx.floor(x, x + SAFE_PX, y)
-    x += SAFE_PX
+        put("boss_odasi", lambda x, y: boss_odasi(ctx, x, y))
+    put("guvenli_zemin", safe_floor)
     e_scene, e_portal, e_label, chapter = east_link(zone, index)
-    ctx.begin_piece("portal_alani")
-    w, y = portal_alani(ctx, x, y, "east", e_scene, e_portal, "%s ›" % e_label, chapter)
-    x += w
+    put("portal_alani", lambda x, y: portal_alani(ctx, x, y, "east", e_scene, e_portal, "%s ›" % e_label, chapter))
+    x, y = pos["x"], pos["y"]
     ctx.info["walk_px"] = x
 
     scene = ctx.scene

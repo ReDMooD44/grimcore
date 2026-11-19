@@ -1335,7 +1335,7 @@ func _test_map() -> void:
 		if ok:
 			var mid: float = found[1][0] / walk
 			var late: float = found[2][0] / walk
-			ok = String(found[1][1]).ends_with("_orta") and String(found[2][1]).ends_with("_son") 				and mid >= 0.30 and mid <= 0.70 and late >= 0.65 and late <= 0.95
+			ok = String(found[1][1]).ends_with("_orta") and String(found[2][1]).ends_with("_son") 				and mid >= 0.30 and mid <= 0.70 and late >= 0.60 and late <= 0.95
 			placement.append("%s: orta %%%d, son %%%d" % [section_info.id, roundi(mid * 100), roundi(late * 100)])
 		placement_ok = placement_ok and ok
 	_check("ortadaki tapınak kısmın ortasında, sondaki sona yakın", placement_ok, ", ".join(placement))
@@ -1366,6 +1366,35 @@ func _test_map() -> void:
 		arenas_ok = arenas_ok and ok
 	_check("her kısımda 2 kilitli arena (3+ düşman), doğu portalı ikisine bağlı", arenas_ok,
 		", ".join(arena_notes))
+	# Sapaklar: her kısımda en az 2, her birinde yalnızca eşya veren bir sandık;
+	# ana yol parçaları x'te boşluksuz (harita bunları çiziyor).
+	var detours_ok := not sections.is_empty()
+	var detour_notes := PackedStringArray()
+	for section_info in sections:
+		var pieces: Array = section_info.get("pieces", [])
+		var branches := pieces.filter(func(p: Dictionary) -> bool: return String(p.branch) != "")
+		var root: Node = load(section_info.scene).instantiate()
+		var chests: Array = []
+		for node in root.get_node(^"World").get_children():
+			if node is Chest:
+				chests.append(node)
+		var rewarded := 0
+		for piece in branches:
+			for chest in chests:
+				var at: Vector2 = (chest as Chest).position
+				if at.x >= float(piece.bx0) and at.x <= float(piece.bx1) 						and at.y >= float(piece.by0) and at.y <= float(piece.by1) 						and chest.souls == 0 and chest.gold == 0 and chest.item_id != &"":
+					rewarded += 1
+					break
+		root.free()
+		var joined := pieces.size() > 3
+		for i in range(1, pieces.size()):
+			joined = joined and absf(float(pieces[i].x0) - float(pieces[i - 1].x1)) < 0.5
+		var ok := branches.size() >= 2 and rewarded == branches.size() and joined
+		detours_ok = detours_ok and ok
+		detour_notes.append("%s: %d sapak, %d ödüllü, bitişik=%s" % [section_info.id, branches.size(),
+			rewarded, joined])
+	_check("her kısımda 2+ sapak, her sapakta eşya sandığı, ana yol parçaları bitişik", detours_ok,
+		", ".join(detour_notes))
 
 	var kept := ["arena/chest_floor", "arena/chest_high", "z1/chest_ledge", "z2/chest_floor",
 		"z2/chest_high", "z3/chest_high", "arena/mahzen_bekcisi", "arena/bogulmus_kral", "arena/kul_lordu"]

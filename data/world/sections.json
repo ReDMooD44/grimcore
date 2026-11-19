@@ -7,6 +7,7 @@
    "scene": "res://scenes/levels/zones/z1_s1.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "ezici_tunel",
     "platform_kulesi",
@@ -15,63 +16,51 @@
     "dikenli_ucurum",
     "ates_koridoru",
     "duz_yol",
+    "yukari_sapak",
     "ok_yolu",
     "dusen_platformlar",
     "dusman_arenasi",
     "kilitli_arena",
     "devriye_koridoru",
+    "asagi_sapak",
+    "tapinak_alani",
     "bicak_salonu",
     "cukur_atlama",
     "pusu",
-    "tapinak_alani",
     "zehir_havuzu",
     "tirmanis",
     "hareketli_gecit",
     "basamaklar",
-    "karma_salon",
-    "okcu_kulesi",
     "kilitli_arena",
-    "dikenli_ucurum",
-    "zehir_havuzu",
-    "bicak_salonu",
-    "ezici_tunel",
-    "platform_kulesi",
+    "yukari_sapak",
+    "karma_salon",
+    "dusen_platformlar",
     "tapinak_alani",
+    "ezici_tunel",
+    "zehir_havuzu",
+    "dikenli_ucurum",
+    "bicak_salonu",
+    "pusu",
     "cukur_atlama",
-    "devriye_koridoru",
-    "dikenli_kopru",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 37840,
+   "walk_px": 38760,
    "enemies": [
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
+    "z1_magara_sicani",
     "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -79,17 +68,31 @@
     "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
+    "z1_magara_sicani",
     "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_okcu",
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_kemik_okcu"
+    "z1_magara_sicani"
    ],
    "traps": [
     {
@@ -201,67 +204,47 @@
      "wait": 1.5
     },
     {
-     "kind": "spike_pit",
+     "kind": "falling",
      "wait": 0.5
     },
     {
-     "kind": "spike_pit",
+     "kind": "falling",
      "wait": 0.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.5
     },
     {
      "kind": "poison_water",
      "wait": 2.0
     },
     {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
+     "kind": "spike_pit",
+     "wait": 0.5
+    },
+    {
      "kind": "pendulum",
-     "wait": 1.1
+     "wait": 1.0
     },
     {
      "kind": "pendulum",
-     "wait": 1.1
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.3
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.3
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.3
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
+     "wait": 1.0
     }
    ],
-   "parkour": 43,
+   "parkour": 46,
    "boss": "",
    "shrines": [
     "mahzen_esigi",
@@ -282,13 +265,444 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 27,
-   "ranged": 13,
+   "patrol": 26,
+   "ranged": 11,
    "arenas": [
     "z1_s1/arena_1",
     "z1_s1/arena_2"
    ],
-   "estimate_minutes": 6.07
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 1120,
+     "x1": 1900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 1900,
+     "x1": 2660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 2660,
+     "x1": 4040,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 4040,
+     "x1": 5040,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 5040,
+     "x1": 6110,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 6110,
+     "x1": 7130,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 7130,
+     "x1": 8510,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 8510,
+     "x1": 9510,
+     "y": 0,
+     "branch": "up",
+     "bx0": 8610,
+     "bx1": 9510,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 9510,
+     "x1": 11010,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 11010,
+     "x1": 12660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 12660,
+     "x1": 14280,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 14280,
+     "x1": 15180,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 15180,
+     "x1": 16660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 16660,
+     "x1": 17660,
+     "y": 0,
+     "branch": "down",
+     "bx0": 16960,
+     "bx1": 17360,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 17660,
+     "x1": 18120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 18120,
+     "x1": 19460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 19460,
+     "x1": 21050,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 21050,
+     "x1": 22050,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 22050,
+     "x1": 23070,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 23070,
+     "x1": 24070,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 24070,
+     "x1": 25070,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "basamaklar",
+     "x0": 25070,
+     "x1": 25790,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 25790,
+     "x1": 26690,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 26690,
+     "x1": 27690,
+     "y": -260,
+     "branch": "up",
+     "bx0": 26790,
+     "bx1": 27690,
+     "by0": -680,
+     "by1": -340
+    },
+    {
+     "name": "karma_salon",
+     "x0": 27690,
+     "x1": 28790,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 28790,
+     "x1": 29920,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 29920,
+     "x1": 30380,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 30380,
+     "x1": 31400,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 31400,
+     "x1": 32400,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 32400,
+     "x1": 33470,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 33470,
+     "x1": 34290,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 34290,
+     "x1": 35290,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 35290,
+     "x1": 37300,
+     "y": -260,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 37300,
+     "x1": 38100,
+     "y": -180,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 38100,
+     "x1": 38500,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 38500,
+     "x1": 38760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.14
   },
   {
    "id": "1-2",
@@ -297,6 +711,7 @@
    "scene": "res://scenes/levels/zones/z1_s2.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "ates_koridoru",
     "dikenli_kopru",
@@ -304,71 +719,66 @@
     "platform_kulesi",
     "ok_yolu",
     "okcu_kulesi",
+    "yukari_sapak",
     "devriye_koridoru",
     "ezici_tunel",
     "karma_salon",
     "tirmanis",
-    "dikenli_ucurum",
     "kilitli_arena",
+    "dikenli_ucurum",
+    "asagi_sapak",
     "dusen_platformlar",
+    "tapinak_alani",
     "pusu",
     "hareketli_gecit",
-    "tapinak_alani",
     "duz_yol",
     "bicak_salonu",
     "dikenli_ucurum",
     "zehir_havuzu",
     "ok_yolu",
+    "kilitli_arena",
+    "yukari_sapak",
     "ezici_tunel",
     "platform_kulesi",
-    "kilitli_arena",
+    "tapinak_alani",
     "ates_koridoru",
     "hareketli_gecit",
     "karma_salon",
     "bicak_salonu",
     "pusu",
-    "tapinak_alani",
     "devriye_koridoru",
-    "dikenli_kopru",
-    "okcu_kulesi",
-    "tirmanis",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 39370,
+   "walk_px": 39060,
    "enemies": [
     "z1_kemik_okcu",
-    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
     "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
+    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -376,15 +786,17 @@
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
+    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_magara_sicani",
     "z1_kemik_asker"
@@ -487,8 +899,12 @@
      "wait": 0.5
     },
     {
+     "kind": "falling",
+     "wait": 0.5
+    },
+    {
      "kind": "moving",
-     "wait": 1.75
+     "wait": 2.25
     },
     {
      "kind": "pendulum",
@@ -520,19 +936,19 @@
     },
     {
      "kind": "crusher",
-     "wait": 1.5
+     "wait": 1.7
     },
     {
      "kind": "crusher",
-     "wait": 1.5
+     "wait": 1.7
     },
     {
      "kind": "crusher",
-     "wait": 1.5
+     "wait": 1.7
     },
     {
      "kind": "crusher",
-     "wait": 1.5
+     "wait": 1.7
     },
     {
      "kind": "fire",
@@ -552,7 +968,7 @@
     },
     {
      "kind": "moving",
-     "wait": 2.25
+     "wait": 2.0
     },
     {
      "kind": "pendulum",
@@ -581,25 +997,9 @@
     {
      "kind": "fire",
      "wait": 0.9
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
     }
    ],
-   "parkour": 38,
+   "parkour": 40,
    "boss": "",
    "shrines": [
     "mahzen_dehlizi",
@@ -620,13 +1020,444 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 31,
-   "ranged": 16,
+   "patrol": 30,
+   "ranged": 12,
    "arenas": [
     "z1_s2/arena_1",
     "z1_s2/arena_2"
    ],
-   "estimate_minutes": 6.28
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 1120,
+     "x1": 2460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 2460,
+     "x1": 3840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 3840,
+     "x1": 4900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 4900,
+     "x1": 5660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 5660,
+     "x1": 7360,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 7360,
+     "x1": 8360,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 8360,
+     "x1": 9360,
+     "y": 0,
+     "branch": "up",
+     "bx0": 8460,
+     "bx1": 9360,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 9360,
+     "x1": 10840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 10840,
+     "x1": 11860,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 11860,
+     "x1": 12960,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 12960,
+     "x1": 13960,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 13960,
+     "x1": 14860,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 14860,
+     "x1": 16340,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 16340,
+     "x1": 17340,
+     "y": 0,
+     "branch": "down",
+     "bx0": 16640,
+     "bx1": 17040,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 17340,
+     "x1": 19020,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 19020,
+     "x1": 19480,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 19480,
+     "x1": 20480,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 20480,
+     "x1": 21480,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 21480,
+     "x1": 22860,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 22860,
+     "x1": 23680,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 23680,
+     "x1": 24720,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 24720,
+     "x1": 25700,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 25700,
+     "x1": 27200,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 27200,
+     "x1": 28100,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 28100,
+     "x1": 29100,
+     "y": 0,
+     "branch": "up",
+     "bx0": 28200,
+     "bx1": 29100,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 29100,
+     "x1": 30360,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 30360,
+     "x1": 31120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 31120,
+     "x1": 31580,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 31580,
+     "x1": 32840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 32840,
+     "x1": 33840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 33840,
+     "x1": 34940,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 34940,
+     "x1": 36280,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 36280,
+     "x1": 37280,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 37280,
+     "x1": 38400,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 38400,
+     "x1": 38800,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 38800,
+     "x1": 39060,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.1
   },
   {
    "id": "1-3",
@@ -635,61 +1466,52 @@
    "scene": "res://scenes/levels/zones/z1_s3.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "hareketli_gecit",
     "devriye_koridoru",
     "okcu_kulesi",
     "platform_kulesi",
     "dusman_arenasi",
+    "yukari_sapak",
     "dikenli_ucurum",
     "pusu",
+    "kilitli_arena",
     "bicak_salonu",
     "ezici_tunel",
     "duz_yol",
-    "kilitli_arena",
+    "asagi_sapak",
+    "tapinak_alani",
     "karma_salon",
     "ok_yolu",
     "dusen_platformlar",
-    "tapinak_alani",
     "dikenli_kopru",
     "zehir_havuzu",
     "cukur_atlama",
+    "kilitli_arena",
+    "yukari_sapak",
     "ates_koridoru",
     "basamaklar",
     "tirmanis",
-    "ezici_tunel",
-    "kilitli_arena",
-    "bicak_salonu",
-    "hareketli_gecit",
-    "dusen_platformlar",
-    "basamaklar",
-    "dikenli_ucurum",
     "tapinak_alani",
-    "dikenli_kopru",
-    "duz_yol",
-    "cukur_atlama",
-    "dusman_arenasi",
+    "pusu",
+    "zehir_havuzu",
+    "devriye_koridoru",
+    "bicak_salonu",
+    "dusen_platformlar",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 40260,
+   "walk_px": 37330,
    "enemies": [
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_asker",
@@ -697,22 +1519,8 @@
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_kemik_okcu",
-    "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_okcu",
     "z1_magara_sicani",
@@ -722,11 +1530,32 @@
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
+    "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_kemik_okcu"
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_okcu",
+    "z1_kemik_okcu",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_okcu",
+    "z1_kemik_okcu",
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_kemik_asker",
+    "z1_magara_sicani"
    ],
    "traps": [
     {
@@ -751,31 +1580,31 @@
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.3
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.3
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.3
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.3
     },
     {
      "kind": "crusher",
-     "wait": 1.7
+     "wait": 1.3
     },
     {
      "kind": "crusher",
-     "wait": 1.7
+     "wait": 1.3
     },
     {
      "kind": "crusher",
-     "wait": 1.7
+     "wait": 1.3
     },
     {
      "kind": "pendulum",
@@ -854,32 +1683,24 @@
      "wait": 0.9
     },
     {
-     "kind": "crusher",
-     "wait": 1.7
+     "kind": "poison_water",
+     "wait": 2.0
     },
     {
-     "kind": "crusher",
-     "wait": 1.7
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.7
+     "kind": "fire",
+     "wait": 0.9
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.1
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
+     "wait": 1.1
     },
     {
      "kind": "pendulum",
-     "wait": 1.0
-    },
-    {
-     "kind": "moving",
-     "wait": 2.25
+     "wait": 1.1
     },
     {
      "kind": "falling",
@@ -894,35 +1715,11 @@
      "wait": 0.5
     },
     {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
      "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
      "wait": 0.5
     }
    ],
-   "parkour": 43,
+   "parkour": 44,
    "boss": "",
    "shrines": [
     "mahzen_derinlik",
@@ -943,13 +1740,422 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 32,
+   "patrol": 30,
    "ranged": 12,
    "arenas": [
     "z1_s3/arena_1",
     "z1_s3/arena_2"
    ],
-   "estimate_minutes": 6.35
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 1120,
+     "x1": 2040,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 2040,
+     "x1": 3160,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 3160,
+     "x1": 4160,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 4160,
+     "x1": 4920,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 4920,
+     "x1": 6540,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 6540,
+     "x1": 7540,
+     "y": 0,
+     "branch": "up",
+     "bx0": 6640,
+     "bx1": 7540,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 7540,
+     "x1": 9010,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 9010,
+     "x1": 10010,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 10010,
+     "x1": 10910,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 10910,
+     "x1": 12250,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 12250,
+     "x1": 13270,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 13270,
+     "x1": 14650,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 14650,
+     "x1": 15650,
+     "y": 0,
+     "branch": "down",
+     "bx0": 14950,
+     "bx1": 15350,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 15650,
+     "x1": 16110,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 16110,
+     "x1": 17210,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 17210,
+     "x1": 18610,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 18610,
+     "x1": 20250,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 20250,
+     "x1": 21890,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 21890,
+     "x1": 22870,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 22870,
+     "x1": 24460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 24460,
+     "x1": 25360,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 25360,
+     "x1": 26360,
+     "y": -80,
+     "branch": "up",
+     "bx0": 25460,
+     "bx1": 26360,
+     "by0": -500,
+     "by1": -160
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 26360,
+     "x1": 27620,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "basamaklar",
+     "x0": 27620,
+     "x1": 28340,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 28340,
+     "x1": 29340,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 29340,
+     "x1": 29800,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 29800,
+     "x1": 30800,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 30800,
+     "x1": 31860,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 31860,
+     "x1": 32980,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 32980,
+     "x1": 34060,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 34060,
+     "x1": 35670,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 35670,
+     "x1": 36670,
+     "y": -230,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 36670,
+     "x1": 37070,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 37070,
+     "x1": 37330,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.15
   },
   {
    "id": "1-4",
@@ -958,35 +2164,36 @@
    "scene": "res://scenes/levels/zones/z1_s4.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "pusu",
     "tirmanis",
+    "yukari_sapak",
     "cukur_atlama",
     "dusman_arenasi",
     "kilitli_arena",
-    "devriye_koridoru",
+    "asagi_sapak",
     "tapinak_alani",
+    "devriye_koridoru",
     "dikenli_kopru",
+    "kilitli_arena",
+    "yukari_sapak",
     "zehir_havuzu",
     "bicak_salonu",
+    "tapinak_alani",
     "duz_yol",
     "okcu_kulesi",
-    "kilitli_arena",
-    "dikenli_ucurum",
-    "tapinak_alani",
-    "ates_koridoru",
-    "hareketli_gecit",
-    "karma_salon",
-    "ok_yolu",
     "seviye_donus",
     "boss_odasi",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 24330,
+   "walk_px": 22400,
    "enemies": [
     "z1_kemik_okcu",
+    "z1_kemik_asker",
     "z1_magara_sicani",
-    "z1_magara_sicani",
+    "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_asker",
@@ -1003,24 +2210,21 @@
     "z1_magara_sicani",
     "z1_kemik_okcu",
     "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_asker",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
-    "z1_kemik_okcu",
-    "z1_kemik_okcu",
-    "z1_kemik_asker",
-    "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_magara_sicani",
     "z1_kemik_asker",
     "z1_kemik_okcu",
     "z1_kemik_asker",
     "z1_magara_sicani",
+    "z1_kemik_okcu",
     "z1_magara_sicani",
     "z1_kemik_asker",
-    "z1_kemik_okcu"
+    "z1_magara_sicani",
+    "z1_kemik_asker",
+    "z1_magara_sicani",
+    "z1_kemik_okcu",
+    "z1_kemik_okcu",
+    "z1_magara_sicani"
    ],
    "traps": [
     {
@@ -1062,49 +2266,9 @@
     {
      "kind": "pendulum",
      "wait": 1.3
-    },
-    {
-     "kind": "pendulum",
-     "wait": 1.3
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "moving",
-     "wait": 1.75
-    },
-    {
-     "kind": "pendulum",
-     "wait": 1.2
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.5
-    },
-    {
-     "kind": "arrow",
-     "wait": 0.6
-    },
-    {
-     "kind": "arrow",
-     "wait": 0.6
     }
    ],
-   "parkour": 19,
+   "parkour": 24,
    "boss": "z1_mahzen_bekcisi",
    "shrines": [
     "bekci_onu",
@@ -1125,13 +2289,279 @@
      "requires_chapter": 1
     }
    ],
-   "patrol": 22,
-   "ranged": 9,
+   "patrol": 24,
+   "ranged": 8,
    "arenas": [
     "z1_s4/arena_1",
     "z1_s4/arena_2"
    ],
-   "estimate_minutes": 4.07
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 1120,
+     "x1": 2120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 2120,
+     "x1": 3120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 3120,
+     "x1": 4120,
+     "y": 0,
+     "branch": "up",
+     "bx0": 3220,
+     "bx1": 4120,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 4120,
+     "x1": 5940,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 5940,
+     "x1": 8040,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 8040,
+     "x1": 8940,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 8940,
+     "x1": 9940,
+     "y": -80,
+     "branch": "down",
+     "bx0": 9240,
+     "bx1": 9640,
+     "by0": -40,
+     "by1": 230
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 9940,
+     "x1": 10400,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 10400,
+     "x1": 11880,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 11880,
+     "x1": 13260,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 13260,
+     "x1": 14160,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 14160,
+     "x1": 15160,
+     "y": -80,
+     "branch": "up",
+     "bx0": 14260,
+     "bx1": 15160,
+     "by0": -500,
+     "by1": -160
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 15160,
+     "x1": 16220,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 16220,
+     "x1": 17300,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 17300,
+     "x1": 17760,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 17760,
+     "x1": 19140,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 19140,
+     "x1": 20140,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 20140,
+     "x1": 20540,
+     "y": -80,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "boss_odasi",
+     "x0": 20540,
+     "x1": 21740,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 21740,
+     "x1": 22140,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 22140,
+     "x1": 22400,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 4.06
   },
   {
    "id": "2-1",
@@ -1140,71 +2570,35 @@
    "scene": "res://scenes/levels/zones/z2_s1.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "karma_salon",
     "duz_yol",
     "okcu_kulesi",
     "basamaklar",
+    "yukari_sapak",
     "tirmanis",
     "pusu",
     "kilitli_arena",
+    "asagi_sapak",
+    "tapinak_alani",
     "cukur_atlama",
     "bicak_salonu",
-    "tapinak_alani",
     "devriye_koridoru",
     "dusen_platformlar",
     "dikenli_kopru",
+    "kilitli_arena",
+    "yukari_sapak",
+    "tapinak_alani",
     "hareketli_gecit",
     "ok_yolu",
-    "kilitli_arena",
     "dusman_arenasi",
-    "tapinak_alani",
-    "ezici_tunel",
-    "platform_kulesi",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 27140,
+   "walk_px": 27840,
    "enemies": [
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
@@ -1215,6 +2609,48 @@
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
     "z2_zipkinci"
    ],
    "traps": [
@@ -1297,25 +2733,9 @@
     {
      "kind": "arrow",
      "wait": 0.6
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
     }
    ],
-   "parkour": 23,
+   "parkour": 29,
    "boss": "",
    "shrines": [
     "batik_kale",
@@ -1336,13 +2756,312 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 20,
-   "ranged": 11,
+   "patrol": 30,
+   "ranged": 10,
    "arenas": [
     "z2_s1/arena_1",
     "z2_s1/arena_2"
    ],
-   "estimate_minutes": 6.1
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 1120,
+     "x1": 2220,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 2220,
+     "x1": 3840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 3840,
+     "x1": 4840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "basamaklar",
+     "x0": 4840,
+     "x1": 5840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 5840,
+     "x1": 6840,
+     "y": -240,
+     "branch": "up",
+     "bx0": 5940,
+     "bx1": 6840,
+     "by0": -660,
+     "by1": -320
+    },
+    {
+     "name": "tirmanis",
+     "x0": 6840,
+     "x1": 7840,
+     "y": -240,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 7840,
+     "x1": 8840,
+     "y": -240,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 8840,
+     "x1": 9740,
+     "y": -240,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 9740,
+     "x1": 10740,
+     "y": -240,
+     "branch": "down",
+     "bx0": 10040,
+     "bx1": 10440,
+     "by0": -200,
+     "by1": 70
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 10740,
+     "x1": 11200,
+     "y": -240,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 11200,
+     "x1": 13250,
+     "y": -240,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 13250,
+     "x1": 14590,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 14590,
+     "x1": 16430,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 16430,
+     "x1": 17540,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 17540,
+     "x1": 19180,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 19180,
+     "x1": 20080,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 20080,
+     "x1": 21080,
+     "y": -160,
+     "branch": "up",
+     "bx0": 20180,
+     "bx1": 21080,
+     "by0": -580,
+     "by1": -240
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 21080,
+     "x1": 21540,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 21540,
+     "x1": 22460,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 22460,
+     "x1": 23960,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 23960,
+     "x1": 26380,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 26380,
+     "x1": 27180,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 27180,
+     "x1": 27580,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 27580,
+     "x1": 27840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.62
   },
   {
    "id": "2-2",
@@ -1351,6 +3070,7 @@
    "scene": "res://scenes/levels/zones/z2_s2.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "ates_koridoru",
     "platform_kulesi",
@@ -1358,34 +3078,34 @@
     "pusu",
     "bicak_salonu",
     "dusen_platformlar",
+    "yukari_sapak",
     "dikenli_ucurum",
     "tirmanis",
     "devriye_koridoru",
-    "hareketli_gecit",
     "kilitli_arena",
+    "hareketli_gecit",
+    "asagi_sapak",
+    "tapinak_alani",
     "okcu_kulesi",
     "karma_salon",
-    "tapinak_alani",
     "ok_yolu",
     "ezici_tunel",
     "zehir_havuzu",
     "dikenli_kopru",
-    "platform_kulesi",
-    "pusu",
     "kilitli_arena",
-    "hareketli_gecit",
-    "okcu_kulesi",
+    "yukari_sapak",
+    "devriye_koridoru",
     "tapinak_alani",
-    "karma_salon",
+    "platform_kulesi",
+    "hareketli_gecit",
+    "tirmanis",
     "duz_yol",
-    "dikenli_ucurum",
-    "ates_koridoru",
-    "dikenli_kopru",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 31270,
+   "walk_px": 32050,
    "enemies": [
-    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
@@ -1396,34 +3116,17 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_zipkinci",
+    "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
@@ -1431,7 +3134,25 @@
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_zipkinci"
+    "z2_zipkinci",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_zipkinci",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye"
    ],
    "traps": [
     {
@@ -1484,7 +3205,7 @@
     },
     {
      "kind": "moving",
-     "wait": 1.57
+     "wait": 2.02
     },
     {
      "kind": "pendulum",
@@ -1504,11 +3225,15 @@
     },
     {
      "kind": "crusher",
-     "wait": 1.53
+     "wait": 1.17
     },
     {
      "kind": "crusher",
-     "wait": 1.53
+     "wait": 1.17
+    },
+    {
+     "kind": "crusher",
+     "wait": 1.17
     },
     {
      "kind": "poison_water",
@@ -1539,51 +3264,23 @@
      "wait": 0.5
     },
     {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
      "kind": "moving",
-     "wait": 2.02
-    },
-    {
-     "kind": "pendulum",
-     "wait": 1.08
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.35
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
+     "wait": 1.8
     }
    ],
-   "parkour": 31,
+   "parkour": 38,
    "boss": "",
    "shrines": [
     "batik_avlu",
@@ -1604,13 +3301,378 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 25,
-   "ranged": 14,
+   "patrol": 32,
+   "ranged": 9,
    "arenas": [
     "z2_s2/arena_1",
     "z2_s2/arena_2"
    ],
-   "estimate_minutes": 6.07
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 1120,
+     "x1": 2320,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 2320,
+     "x1": 3080,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 3080,
+     "x1": 4460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 4460,
+     "x1": 5460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 5460,
+     "x1": 6800,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 6800,
+     "x1": 7910,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 7910,
+     "x1": 8910,
+     "y": 0,
+     "branch": "up",
+     "bx0": 8010,
+     "bx1": 8910,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 8910,
+     "x1": 9970,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 9970,
+     "x1": 10970,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 10970,
+     "x1": 12090,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 12090,
+     "x1": 12990,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 12990,
+     "x1": 13910,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 13910,
+     "x1": 14910,
+     "y": 0,
+     "branch": "down",
+     "bx0": 14210,
+     "bx1": 14610,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 14910,
+     "x1": 15370,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 15370,
+     "x1": 16370,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 16370,
+     "x1": 17470,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 17470,
+     "x1": 19170,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 19170,
+     "x1": 20190,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 20190,
+     "x1": 21210,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 21210,
+     "x1": 22850,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 22850,
+     "x1": 23750,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 23750,
+     "x1": 24750,
+     "y": 0,
+     "branch": "up",
+     "bx0": 23850,
+     "bx1": 24750,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 24750,
+     "x1": 26590,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 26590,
+     "x1": 27050,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 27050,
+     "x1": 27810,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 27810,
+     "x1": 28770,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 28770,
+     "x1": 29770,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 29770,
+     "x1": 31390,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 31390,
+     "x1": 31790,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 31790,
+     "x1": 32050,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.42
   },
   {
    "id": "2-3",
@@ -1619,76 +3681,70 @@
    "scene": "res://scenes/levels/zones/z2_s3.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "dusen_platformlar",
     "devriye_koridoru",
     "hareketli_gecit",
     "dikenli_kopru",
     "pusu",
+    "yukari_sapak",
     "ok_yolu",
     "karma_salon",
     "zehir_havuzu",
     "tirmanis",
     "kilitli_arena",
+    "asagi_sapak",
     "cukur_atlama",
+    "tapinak_alani",
     "dikenli_ucurum",
     "dusman_arenasi",
-    "tapinak_alani",
     "bicak_salonu",
     "ezici_tunel",
     "platform_kulesi",
+    "kilitli_arena",
+    "yukari_sapak",
     "basamaklar",
     "okcu_kulesi",
-    "kilitli_arena",
+    "tapinak_alani",
     "duz_yol",
     "ates_koridoru",
     "pusu",
-    "tapinak_alani",
-    "platform_kulesi",
-    "dikenli_ucurum",
-    "ezici_tunel",
-    "duz_yol",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 32000,
+   "walk_px": 31810,
    "enemies": [
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
+    "z2_zipkinci",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_zipkinci",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_zipkinci",
-    "z2_pasli_sovalye",
+    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_zipkinci",
     "z2_pasli_sovalye",
     "z2_zipkinci",
     "z2_batik_ruh",
@@ -1696,14 +3752,19 @@
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
+    "z2_pasli_sovalye",
     "z2_zipkinci",
+    "z2_zipkinci",
+    "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
-    "z2_pasli_sovalye"
+    "z2_pasli_sovalye",
+    "z2_batik_ruh"
    ],
    "traps": [
     {
@@ -1825,25 +3886,9 @@
     {
      "kind": "fire",
      "wait": 0.9
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
-    },
-    {
-     "kind": "crusher",
-     "wait": 1.17
     }
    ],
-   "parkour": 32,
+   "parkour": 36,
    "boss": "",
    "shrines": [
     "batik_derinlik",
@@ -1864,13 +3909,378 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 29,
-   "ranged": 13,
+   "patrol": 28,
+   "ranged": 12,
    "arenas": [
     "z2_s3/arena_1",
     "z2_s3/arena_2"
    ],
-   "estimate_minutes": 6.14
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 1120,
+     "x1": 2800,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 2800,
+     "x1": 3920,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 3920,
+     "x1": 4840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 4840,
+     "x1": 6480,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 6480,
+     "x1": 7480,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 7480,
+     "x1": 8480,
+     "y": 0,
+     "branch": "up",
+     "bx0": 7580,
+     "bx1": 8480,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 8480,
+     "x1": 9880,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 9880,
+     "x1": 10980,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 10980,
+     "x1": 12000,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 12000,
+     "x1": 13000,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 13000,
+     "x1": 13900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 13900,
+     "x1": 14900,
+     "y": 0,
+     "branch": "down",
+     "bx0": 14200,
+     "bx1": 14600,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 14900,
+     "x1": 15790,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 15790,
+     "x1": 16250,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 16250,
+     "x1": 17310,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 17310,
+     "x1": 18930,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 18930,
+     "x1": 20270,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 20270,
+     "x1": 21530,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 21530,
+     "x1": 22290,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 22290,
+     "x1": 23190,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 23190,
+     "x1": 24190,
+     "y": -40,
+     "branch": "up",
+     "bx0": 23290,
+     "bx1": 24190,
+     "by0": -460,
+     "by1": -120
+    },
+    {
+     "name": "basamaklar",
+     "x0": 24190,
+     "x1": 25090,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 25090,
+     "x1": 26090,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 26090,
+     "x1": 26550,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 26550,
+     "x1": 27930,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 27930,
+     "x1": 28950,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 28950,
+     "x1": 29950,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 29950,
+     "x1": 31150,
+     "y": -280,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 31150,
+     "x1": 31550,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 31550,
+     "x1": 31810,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.15
   },
   {
    "id": "2-4",
@@ -1879,60 +4289,58 @@
    "scene": "res://scenes/levels/zones/z2_s4.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "okcu_kulesi",
+    "yukari_sapak",
     "hareketli_gecit",
     "zehir_havuzu",
-    "pusu",
     "kilitli_arena",
-    "dikenli_ucurum",
+    "pusu",
+    "asagi_sapak",
     "tapinak_alani",
+    "dikenli_ucurum",
     "cukur_atlama",
     "platform_kulesi",
+    "kilitli_arena",
+    "yukari_sapak",
+    "tapinak_alani",
     "tirmanis",
     "karma_salon",
-    "kilitli_arena",
     "dikenli_kopru",
-    "tapinak_alani",
-    "bicak_salonu",
-    "duz_yol",
-    "ok_yolu",
     "seviye_donus",
     "boss_odasi",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 20280,
+   "walk_px": 19420,
    "enemies": [
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_pasli_sovalye",
+    "z2_batik_ruh",
+    "z2_batik_ruh",
+    "z2_pasli_sovalye",
+    "z2_zipkinci",
     "z2_zipkinci",
     "z2_zipkinci",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_zipkinci",
-    "z2_batik_ruh",
-    "z2_zipkinci",
-    "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_pasli_sovalye",
-    "z2_batik_ruh",
-    "z2_zipkinci",
     "z2_zipkinci",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
     "z2_pasli_sovalye",
     "z2_batik_ruh",
-    "z2_batik_ruh",
+    "z2_pasli_sovalye",
     "z2_zipkinci"
    ],
    "traps": [
@@ -1983,29 +4391,9 @@
     {
      "kind": "spike_pit",
      "wait": 0.5
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.99
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.99
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.99
-    },
-    {
-     "kind": "arrow",
-     "wait": 0.6
-    },
-    {
-     "kind": "arrow",
-     "wait": 0.6
     }
    ],
-   "parkour": 21,
+   "parkour": 30,
    "boss": "z2_bogulmus_kral",
    "shrines": [
     "kral_onu",
@@ -2026,13 +4414,279 @@
      "requires_chapter": 2
     }
    ],
-   "patrol": 14,
-   "ranged": 9,
+   "patrol": 12,
+   "ranged": 8,
    "arenas": [
     "z2_s4/arena_1",
     "z2_s4/arena_2"
    ],
-   "estimate_minutes": 4.2
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 1120,
+     "x1": 2120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 2120,
+     "x1": 3120,
+     "y": 0,
+     "branch": "up",
+     "bx0": 2220,
+     "bx1": 3120,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 3120,
+     "x1": 4040,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 4040,
+     "x1": 5000,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 5000,
+     "x1": 5900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 5900,
+     "x1": 6900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 6900,
+     "x1": 7900,
+     "y": 0,
+     "branch": "down",
+     "bx0": 7200,
+     "bx1": 7600,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 7900,
+     "x1": 8360,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 8360,
+     "x1": 9430,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 9430,
+     "x1": 10500,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 10500,
+     "x1": 11260,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 11260,
+     "x1": 12160,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 12160,
+     "x1": 13160,
+     "y": -40,
+     "branch": "up",
+     "bx0": 12260,
+     "bx1": 13160,
+     "by0": -460,
+     "by1": -120
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 13160,
+     "x1": 13620,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 13620,
+     "x1": 14620,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 14620,
+     "x1": 15720,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 15720,
+     "x1": 17360,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 17360,
+     "x1": 17560,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "boss_odasi",
+     "x0": 17560,
+     "x1": 18760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 18760,
+     "x1": 19160,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 19160,
+     "x1": 19420,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 4.32
   },
   {
    "id": "3-1",
@@ -2041,64 +4695,45 @@
    "scene": "res://scenes/levels/zones/z3_s1.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "dikenli_kopru",
     "ok_yolu",
     "platform_kulesi",
     "dikenli_ucurum",
     "karma_salon",
+    "yukari_sapak",
     "devriye_koridoru",
     "basamaklar",
     "hareketli_gecit",
     "ates_koridoru",
     "pusu",
     "kilitli_arena",
+    "asagi_sapak",
+    "tapinak_alani",
     "cukur_atlama",
     "duz_yol",
-    "tapinak_alani",
     "dusman_arenasi",
     "kilitli_arena",
+    "yukari_sapak",
+    "tapinak_alani",
     "bicak_salonu",
     "zehir_havuzu",
     "dusen_platformlar",
-    "tapinak_alani",
     "tirmanis",
-    "okcu_kulesi",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 26900,
+   "walk_px": 28900,
    "enemies": [
     "z3_kul_buyucusu",
     "z3_alev_cini",
     "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
@@ -2108,12 +4743,33 @@
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
     "z3_kul_muhafizi",
     "z3_alev_cini"
    ],
@@ -2215,7 +4871,7 @@
      "wait": 0.5
     }
    ],
-   "parkour": 26,
+   "parkour": 33,
    "boss": "",
    "shrines": [
     "kul_tapinagi",
@@ -2236,13 +4892,345 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 16,
-   "ranged": 11,
+   "patrol": 17,
+   "ranged": 9,
    "arenas": [
     "z3_s1/arena_1",
     "z3_s1/arena_2"
    ],
-   "estimate_minutes": 6.2
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 1120,
+     "x1": 2760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 2760,
+     "x1": 4460,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 4460,
+     "x1": 5220,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 5220,
+     "x1": 6270,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 6270,
+     "x1": 7370,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 7370,
+     "x1": 8370,
+     "y": 0,
+     "branch": "up",
+     "bx0": 7470,
+     "bx1": 8370,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 8370,
+     "x1": 9850,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "basamaklar",
+     "x0": 9850,
+     "x1": 10850,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 10850,
+     "x1": 11770,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 11770,
+     "x1": 12590,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 12590,
+     "x1": 13590,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 13590,
+     "x1": 14490,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 14490,
+     "x1": 15490,
+     "y": -160,
+     "branch": "down",
+     "bx0": 14790,
+     "bx1": 15190,
+     "by0": -120,
+     "by1": 150
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 15490,
+     "x1": 15950,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 15950,
+     "x1": 17120,
+     "y": -160,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 17120,
+     "x1": 18260,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 18260,
+     "x1": 20840,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 20840,
+     "x1": 21740,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 21740,
+     "x1": 22740,
+     "y": -120,
+     "branch": "up",
+     "bx0": 21840,
+     "bx1": 22740,
+     "by0": -540,
+     "by1": -200
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 22740,
+     "x1": 23200,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 23200,
+     "x1": 24280,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 24280,
+     "x1": 25240,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 25240,
+     "x1": 26640,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 26640,
+     "x1": 27640,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 27640,
+     "x1": 28240,
+     "y": -120,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 28240,
+     "x1": 28640,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 28640,
+     "x1": 28900,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.44
   },
   {
    "id": "3-2",
@@ -2251,6 +5239,7 @@
    "scene": "res://scenes/levels/zones/z3_s2.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "ates_koridoru",
     "hareketli_gecit",
@@ -2258,63 +5247,32 @@
     "bicak_salonu",
     "dikenli_kopru",
     "pusu",
+    "yukari_sapak",
     "dusen_platformlar",
     "duz_yol",
-    "dikenli_ucurum",
     "kilitli_arena",
-    "okcu_kulesi",
+    "asagi_sapak",
     "tapinak_alani",
+    "dikenli_ucurum",
+    "okcu_kulesi",
     "karma_salon",
     "ezici_tunel",
     "platform_kulesi",
+    "kilitli_arena",
+    "yukari_sapak",
+    "tapinak_alani",
     "ok_yolu",
     "zehir_havuzu",
     "tirmanis",
-    "kilitli_arena",
-    "hareketli_gecit",
-    "tapinak_alani",
-    "pusu",
-    "duz_yol",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 27020,
+   "walk_px": 26250,
    "enemies": [
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_buyucusu",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
@@ -2326,7 +5284,33 @@
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
-    "z3_alev_cini"
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
+    "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
+    "z3_alev_cini",
+    "z3_kul_muhafizi"
    ],
    "traps": [
     {
@@ -2414,10 +5398,6 @@
      "wait": 0.5
     },
     {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
      "kind": "pendulum",
      "wait": 0.96
     },
@@ -2427,19 +5407,19 @@
     },
     {
      "kind": "crusher",
-     "wait": 1.04
+     "wait": 1.36
     },
     {
      "kind": "crusher",
-     "wait": 1.04
+     "wait": 1.36
     },
     {
      "kind": "crusher",
-     "wait": 1.04
+     "wait": 1.36
     },
     {
      "kind": "crusher",
-     "wait": 1.04
+     "wait": 1.36
     },
     {
      "kind": "arrow",
@@ -2452,13 +5432,9 @@
     {
      "kind": "poison_water",
      "wait": 2.0
-    },
-    {
-     "kind": "moving",
-     "wait": 1.6
     }
    ],
-   "parkour": 24,
+   "parkour": 30,
    "boss": "",
    "shrines": [
     "kul_koridoru",
@@ -2479,13 +5455,323 @@
      "requires_chapter": 0
     }
    ],
-   "patrol": 23,
-   "ranged": 11,
+   "patrol": 20,
+   "ranged": 9,
    "arenas": [
     "z3_s2/arena_1",
     "z3_s2/arena_2"
    ],
-   "estimate_minutes": 6.26
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 1120,
+     "x1": 2380,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 2380,
+     "x1": 3340,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 3340,
+     "x1": 5180,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 5180,
+     "x1": 6000,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 6000,
+     "x1": 7640,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 7640,
+     "x1": 8640,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 8640,
+     "x1": 9640,
+     "y": 0,
+     "branch": "up",
+     "bx0": 8740,
+     "bx1": 9640,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 9640,
+     "x1": 11030,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 11030,
+     "x1": 12170,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 12170,
+     "x1": 13070,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 13070,
+     "x1": 14070,
+     "y": 0,
+     "branch": "down",
+     "bx0": 13370,
+     "bx1": 13770,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 14070,
+     "x1": 14530,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 14530,
+     "x1": 15610,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 15610,
+     "x1": 16610,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 16610,
+     "x1": 17710,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 17710,
+     "x1": 18970,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 18970,
+     "x1": 19730,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 19730,
+     "x1": 20630,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 20630,
+     "x1": 21630,
+     "y": 0,
+     "branch": "up",
+     "bx0": 20730,
+     "bx1": 21630,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 21630,
+     "x1": 22090,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 22090,
+     "x1": 23590,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 23590,
+     "x1": 24590,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 24590,
+     "x1": 25590,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 25590,
+     "x1": 25990,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 25990,
+     "x1": 26250,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.04
   },
   {
    "id": "3-3",
@@ -2494,78 +5780,79 @@
    "scene": "res://scenes/levels/zones/z3_s3.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "karma_salon",
     "platform_kulesi",
     "ok_yolu",
     "dikenli_kopru",
     "zehir_havuzu",
+    "yukari_sapak",
     "ezici_tunel",
     "cukur_atlama",
     "hareketli_gecit",
     "okcu_kulesi",
-    "devriye_koridoru",
     "kilitli_arena",
-    "pusu",
+    "devriye_koridoru",
+    "asagi_sapak",
     "tapinak_alani",
+    "pusu",
     "dikenli_ucurum",
     "dusman_arenasi",
     "kilitli_arena",
-    "tirmanis",
+    "yukari_sapak",
     "tapinak_alani",
+    "tirmanis",
     "bicak_salonu",
     "ates_koridoru",
     "basamaklar",
     "dusen_platformlar",
-    "duz_yol",
-    "dikenli_ucurum",
     "seviye_donus",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 28800,
+   "walk_px": 29500,
    "enemies": [
+    "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_muhafizi",
+    "z3_alev_cini",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
+    "z3_alev_cini",
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
-    "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_buyucusu",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_kul_muhafizi",
+    "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
-    "z3_kul_buyucusu",
+    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
+    "z3_kul_buyucusu",
+    "z3_alev_cini",
+    "z3_kul_muhafizi",
+    "z3_alev_cini",
+    "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi"
@@ -2641,11 +5928,19 @@
     },
     {
      "kind": "pendulum",
-     "wait": 0.8
+     "wait": 0.88
     },
     {
      "kind": "pendulum",
-     "wait": 0.8
+     "wait": 0.88
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
+    },
+    {
+     "kind": "fire",
+     "wait": 0.9
     },
     {
      "kind": "fire",
@@ -2665,22 +5960,10 @@
     },
     {
      "kind": "falling",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
-     "wait": 0.5
-    },
-    {
-     "kind": "spike_pit",
      "wait": 0.5
     }
    ],
-   "parkour": 28,
+   "parkour": 34,
    "boss": "",
    "shrines": [
     "kul_derinlik",
@@ -2707,7 +5990,350 @@
     "z3_s3/arena_1",
     "z3_s3/arena_2"
    ],
-   "estimate_minutes": 6.11
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "karma_salon",
+     "x0": 1120,
+     "x1": 2220,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "platform_kulesi",
+     "x0": 2220,
+     "x1": 2980,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 2980,
+     "x1": 4380,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 4380,
+     "x1": 5760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "zehir_havuzu",
+     "x0": 5760,
+     "x1": 6760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 6760,
+     "x1": 7760,
+     "y": 0,
+     "branch": "up",
+     "bx0": 6860,
+     "bx1": 7760,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "ezici_tunel",
+     "x0": 7760,
+     "x1": 8540,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "cukur_atlama",
+     "x0": 8540,
+     "x1": 9720,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 9720,
+     "x1": 10720,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "okcu_kulesi",
+     "x0": 10720,
+     "x1": 11720,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 11720,
+     "x1": 12620,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "devriye_koridoru",
+     "x0": 12620,
+     "x1": 14460,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 14460,
+     "x1": 15460,
+     "y": -40,
+     "branch": "down",
+     "bx0": 14760,
+     "bx1": 15160,
+     "by0": 0,
+     "by1": 270
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 15460,
+     "x1": 15920,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 15920,
+     "x1": 16920,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_ucurum",
+     "x0": 16920,
+     "x1": 17970,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusman_arenasi",
+     "x0": 17970,
+     "x1": 20070,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 20070,
+     "x1": 20970,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 20970,
+     "x1": 21970,
+     "y": -40,
+     "branch": "up",
+     "bx0": 21070,
+     "bx1": 21970,
+     "by0": -460,
+     "by1": -120
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 21970,
+     "x1": 22430,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tirmanis",
+     "x0": 22430,
+     "x1": 23430,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "bicak_salonu",
+     "x0": 23430,
+     "x1": 24250,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 24250,
+     "x1": 25750,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "basamaklar",
+     "x0": 25750,
+     "x1": 26650,
+     "y": -40,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 26650,
+     "x1": 28040,
+     "y": -200,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "seviye_donus",
+     "x0": 28040,
+     "x1": 28840,
+     "y": -200,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 28840,
+     "x1": 29240,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 29240,
+     "x1": 29500,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 6.17
   },
   {
    "id": "3-4",
@@ -2716,31 +6342,34 @@
    "scene": "res://scenes/levels/zones/z3_s4.tscn",
    "chunks": [
     "portal_alani",
+    "guvenli_zemin",
     "tapinak_alani",
     "pusu",
+    "yukari_sapak",
     "hareketli_gecit",
     "duz_yol",
     "kilitli_arena",
+    "asagi_sapak",
     "tapinak_alani",
     "dikenli_kopru",
+    "kilitli_arena",
+    "yukari_sapak",
+    "tapinak_alani",
     "ok_yolu",
     "ates_koridoru",
-    "kilitli_arena",
     "dusen_platformlar",
-    "tapinak_alani",
-    "okcu_kulesi",
-    "bicak_salonu",
-    "devriye_koridoru",
     "boss_odasi",
+    "guvenli_zemin",
     "portal_alani"
    ],
-   "walk_px": 18690,
+   "walk_px": 18250,
    "enemies": [
     "z3_kul_buyucusu",
     "z3_kul_buyucusu",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_alev_cini",
+    "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
@@ -2751,22 +6380,17 @@
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_kul_buyucusu",
+    "z3_alev_cini",
     "z3_kul_buyucusu",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_buyucusu",
-    "z3_kul_muhafizi",
     "z3_alev_cini",
     "z3_kul_muhafizi",
     "z3_alev_cini",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_kul_buyucusu",
-    "z3_alev_cini",
     "z3_kul_muhafizi",
-    "z3_alev_cini",
-    "z3_kul_muhafizi"
+    "z3_kul_buyucusu"
    ],
    "traps": [
     {
@@ -2824,29 +6448,9 @@
     {
      "kind": "falling",
      "wait": 0.5
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.88
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.88
-    },
-    {
-     "kind": "pendulum",
-     "wait": 0.88
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
-    },
-    {
-     "kind": "fire",
-     "wait": 0.9
     }
    ],
-   "parkour": 10,
+   "parkour": 17,
    "boss": "z3_kul_lordu",
    "shrines": [
     "lord_onu",
@@ -2867,13 +6471,235 @@
      "requires_chapter": 3
     }
    ],
-   "patrol": 16,
-   "ranged": 8,
+   "patrol": 14,
+   "ranged": 6,
    "arenas": [
     "z3_s4/arena_1",
     "z3_s4/arena_2"
    ],
-   "estimate_minutes": 4.28
+   "pieces": [
+    {
+     "name": "portal_alani",
+     "x0": 0,
+     "x1": 260,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 260,
+     "x1": 660,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 660,
+     "x1": 1120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "pusu",
+     "x0": 1120,
+     "x1": 2120,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 2120,
+     "x1": 3120,
+     "y": 0,
+     "branch": "up",
+     "bx0": 2220,
+     "bx1": 3120,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "hareketli_gecit",
+     "x0": 3120,
+     "x1": 4080,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "duz_yol",
+     "x0": 4080,
+     "x1": 5940,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 5940,
+     "x1": 6840,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "asagi_sapak",
+     "x0": 6840,
+     "x1": 7840,
+     "y": 0,
+     "branch": "down",
+     "bx0": 7140,
+     "bx1": 7540,
+     "by0": 40,
+     "by1": 310
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 7840,
+     "x1": 8300,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dikenli_kopru",
+     "x0": 8300,
+     "x1": 9680,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "kilitli_arena",
+     "x0": 9680,
+     "x1": 10580,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "yukari_sapak",
+     "x0": 10580,
+     "x1": 11580,
+     "y": 0,
+     "branch": "up",
+     "bx0": 10680,
+     "bx1": 11580,
+     "by0": -420,
+     "by1": -80
+    },
+    {
+     "name": "tapinak_alani",
+     "x0": 11580,
+     "x1": 12040,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ok_yolu",
+     "x0": 12040,
+     "x1": 13740,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "ates_koridoru",
+     "x0": 13740,
+     "x1": 14760,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "dusen_platformlar",
+     "x0": 14760,
+     "x1": 16390,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "boss_odasi",
+     "x0": 16390,
+     "x1": 17590,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "guvenli_zemin",
+     "x0": 17590,
+     "x1": 17990,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    },
+    {
+     "name": "portal_alani",
+     "x0": 17990,
+     "x1": 18250,
+     "y": 0,
+     "branch": "",
+     "bx0": 0,
+     "bx1": 0,
+     "by0": 0,
+     "by1": 0
+    }
+   ],
+   "estimate_minutes": 4.18
   }
  ]
 }
