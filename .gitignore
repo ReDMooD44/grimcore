@@ -8,3 +8,6 @@ export_presets.cfg
 
 # Dışa aktarılan APK
 build/
+
+# Yeniden dağıtımı yasak görseller: oyunda kullanılıyor, depoya girmiyor (CREDITS.md)
+art/_ozel/

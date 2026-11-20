@@ -6,7 +6,8 @@ extends Node
 ## ikinci kez çalmaz (çoklu isabet tek karede). Oyun duraklatılmışken de
 ## çalar (menü tıklaması).
 ##
-## Ses dosyası: res://audio/sfx/<ad>.ogg ya da .wav. Yoksa
+## Ses dosyası: res://audio/sfx/<ad>.ogg ya da .wav; birden çok çeşit için
+## <ad>_1.ogg, <ad>_2.ogg ... (her çalışta biri rastgele). Yoksa
 ## PlaceholderSounds kodla bir yer tutucu üretir; dosyayı koymak kodu
 ## değiştirmeden onun yerini alır.
 
@@ -21,6 +22,7 @@ const VOICES := 8
 const PITCH_MIN := 0.9
 const PITCH_MAX := 1.1
 const REPEAT_MS := 30
+const MAX_VARIANTS := 9
 
 var _players: Array[AudioStreamPlayer] = []
 var _next: int = 0
@@ -42,20 +44,36 @@ static func random_pitch() -> float:
 	return randf_range(PITCH_MIN, PITCH_MAX)
 
 
-## Sesin akışı: dosya varsa o, yoksa yer tutucu. Önbellekte tutulur.
+## Sesin akışı: dosyası varsa çeşitlerinden biri (rastgele), yoksa yer
+## tutucu. Çeşitler önbellekte tutulur.
 func stream_for(sound: StringName) -> AudioStream:
+	var variants := variants_for(sound)
+	if variants.is_empty():
+		return null
+	return variants[randi() % variants.size()]
+
+
+## Sesin bütün çeşitleri: <ad>.ogg ve <ad>_1..9.ogg (ya da .wav); hiçbiri
+## yoksa tek bir yer tutucu.
+func variants_for(sound: StringName) -> Array[AudioStream]:
 	if _streams.has(sound):
 		return _streams[sound]
-	var stream: AudioStream = null
-	for ext in EXTENSIONS:
-		var path := "%s%s.%s" % [DIR, sound, ext]
-		if ResourceLoader.exists(path):
-			stream = load(path) as AudioStream
-			break
-	if stream == null:
-		stream = PlaceholderSounds.make(sound)
-	_streams[sound] = stream
-	return stream
+	var found: Array[AudioStream] = []
+	var names: Array[String] = [String(sound)]
+	for i in range(1, MAX_VARIANTS + 1):
+		names.append("%s_%d" % [sound, i])
+	for base in names:
+		for ext in EXTENSIONS:
+			var path := "%s%s.%s" % [DIR, base, ext]
+			if ResourceLoader.exists(path):
+				found.append(load(path) as AudioStream)
+				break
+	if found.is_empty():
+		var placeholder := PlaceholderSounds.make(sound)
+		if placeholder != null:
+			found.append(placeholder)
+	_streams[sound] = found
+	return found
 
 
 ## Sesi çalar ve çalan oyuncuyu döndürür; çalmadıysa (bilinmeyen ses, 30 ms

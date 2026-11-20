@@ -249,10 +249,18 @@ func _test_audio() -> void:
 
 	var missing: Array = []
 	for sound in AudioManager.SOUNDS:
-		var stream := AudioManager.stream_for(sound)
-		if not stream is AudioStreamWAV or (stream as AudioStreamWAV).data.size() < 200:
+		var placeholder := PlaceholderSounds.make(sound)
+		if placeholder == null or placeholder.data.size() < 200:
 			missing.append(sound)
 	_check("dosya yokken her ses için kodla üretilmiş yer tutucu var", missing.is_empty(), str(missing))
+	var from_files: Array = []
+	for sound in AudioManager.SOUNDS:
+		var variants := AudioManager.variants_for(sound)
+		if variants.is_empty() or variants[0] is AudioStreamWAV:
+			from_files.append(sound)
+	_check("ses dosyaları (audio/sfx) yer tutucunun önüne geçiyor", from_files.is_empty(), str(from_files))
+	_check("çeşidi olan ses her çalışta çeşitlerinden birini seçiyor",
+		AudioManager.variants_for(&"hit").size() >= 3, str(AudioManager.variants_for(&"hit").size()))
 
 	var pitches := {}
 	var in_range := true

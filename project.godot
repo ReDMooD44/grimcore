@@ -23,6 +23,7 @@ AudioManager="*res://scripts/audio/audio_manager.gd"
 FeelEvents="*res://scripts/feel/feel_events.gd"
 GameFeel="*res://scenes/feel/game_feel.tscn"
 Atmosphere="*res://scripts/visual/atmosphere.gd"
+CharacterSkins="*res://scripts/visual/character_skins.gd"
 ; GELİŞTİRME: hile konsolu, yayından önce kaldır (scripts/dev/)
 DevConsole="*res://scripts/dev/dev_console.gd"
 

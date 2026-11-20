@@ -316,7 +316,10 @@ func _collect_texts(node: Node, out: Array[String]) -> void:
 
 
 func _missing_glyphs(text: String) -> String:
-	var font := ThemeDB.fallback_font
+	# Arayüzün gerçekten kullandığı yazı tipi (proje ayarındaki).
+	var probe := Label.new()
+	var font := probe.get_theme_default_font()
+	probe.free()
 	var missing := ""
 	for i in text.length():
 		var code := text.unicode_at(i)

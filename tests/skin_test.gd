@@ -1,0 +1,220 @@
+extends TestKit
+
+## Karakter görselleri testi: katalog, oyuncu ve düşman görselleri,
+## animasyon seçimi, mermiler, yazı tipi.
+##
+##     godot --headless --path . res://tests/skin_test.tscn
+
+const PLAYER_SCENE := "res://scenes/player/player.tscn"
+const ENEMY_SCENE := "res://scenes/enemies/enemy.tscn"
+const ENEMY_DIR := "res://data/enemies/"
+const PRIVATE := [&"executioner", &"nightborne"]
+
+var _world: Node2D = null
+var _player: Player = null
+
+
+func _ready() -> void:
+	isolate_save()
+	print("")
+	print("Grimcore karakter görselleri testi")
+	_build_world()
+	await _step(10)
+
+	_test_catalog()
+	await _test_player()
+	await _test_enemies()
+	await _test_projectile()
+
+	finish()
+
+
+# ---------------------------------------------------------------------------
+# Katalog
+# ---------------------------------------------------------------------------
+
+func _test_catalog() -> void:
+	section("Katalog")
+	var missing: Array = []
+	var broken: Array = []
+	for skin in SkinCatalog.SKINS:
+		if not SkinCatalog.available(skin):
+			if not skin in PRIVATE:
+				missing.append(skin)
+			continue
+		var frames := SkinCatalog.frames(skin)
+		for anim in SkinCatalog.info(skin).anims:
+			if frames == null or frames.get_frame_count(anim) != int(SkinCatalog.info(skin).anims[anim].get("n", 1)):
+				broken.append("%s/%s" % [skin, anim])
+	_check("depodaki bütün görünüşlerin dosyaları yerinde", missing.is_empty(), str(missing))
+	_check("her animasyonun kare sayısı tanımdaki kadar", broken.is_empty(), str(broken))
+	var unmapped: Array = []
+	for file in DirAccess.get_files_at(ENEMY_DIR):
+		var id := file.get_basename()
+		if id.begins_with("z") and not SkinCatalog.ENEMIES.has(StringName(id)):
+			unmapped.append(id)
+	_check("bölgelerdeki her düşmanın bir görünüşü var", unmapped.is_empty(), str(unmapped))
+	var needs := [&"idle", &"walk", &"attack", &"death"]
+	var lacking: Array = []
+	for id in SkinCatalog.ENEMIES:
+		var skin: StringName = SkinCatalog.ENEMIES[id]
+		for anim in needs:
+			if not SkinCatalog.info(skin).anims.has(anim):
+				lacking.append("%s/%s" % [skin, anim])
+	_check("düşman görünüşlerinde duruş, yürüme, saldırı ve ölüm var", lacking.is_empty(), str(lacking))
+	_check("aynı görünüşün kareleri bir kez kuruluyor (paylaşılıyor)",
+		SkinCatalog.frames(&"skeleton") == SkinCatalog.frames(&"skeleton"))
+	var height := SkinCatalog.scale_for(&"player") * _idle_height(&"player")
+	_check("oyuncunun gövdesi ekranda tanımlı boyda", absf(height - 54.0) < 1.0, "%.1f px" % height)
+
+
+func _idle_height(skin: StringName) -> float:
+	var texture := SkinCatalog.frames(skin).get_frame_texture(&"idle", 0)
+	return float(texture.get_image().get_used_rect().size.y)
+
+
+# ---------------------------------------------------------------------------
+# Oyuncu
+# ---------------------------------------------------------------------------
+
+func _rig(node: Node) -> SkinRig:
+	return node.get_node_or_null(^"Visual/Skin") as SkinRig
+
+
+func _test_player() -> void:
+	section("Oyuncu")
+	var rig := _rig(_player)
+	_check("oyuncuya Fire Knight görseli takılıyor", rig != null and rig.skin == &"player")
+	if rig == null:
+		return
+	var body := _player.get_node(^"Visual/Body") as CanvasItem
+	var blade := _player.get_node(^"Visual/SwordPivot/Blade") as CanvasItem
+	_check("yer tutucu gövde ve kılıç gizli ama silinmemiş", not body.visible and not blade.visible)
+	_check("duruşta idle", rig.current() == &"idle", String(rig.current()))
+	var machine := _player.state_machine
+	machine.transition_to(&"Attack")
+	await _step(2)
+	_check("saldırıda 1. vuruş animasyonu", rig.current() == &"attack_1", String(rig.current()))
+	_check("vuruş görseli AnimationPlayer'daki süreye sığdırılmış", rig.speed_scale != 1.0, "%.2f" % rig.speed_scale)
+	await _step(40)
+	machine.transition_to(&"Dash")
+	await _step(2)
+	_check("dash'te yuvarlanma", rig.current() == &"dash", String(rig.current()))
+	await _step(20)
+	machine.transition_to(&"Hurt", {"knockback": Vector2(-100.0, -50.0)})
+	await _step(2)
+	_check("hasar alınca hurt", rig.current() == &"hurt", String(rig.current()))
+	await _step(40)
+	machine.transition_to(&"Idle")
+	await _step(5)
+	_player.set_facing(-1)
+	await _step(2)
+	_check("sola dönünce görsel de dönüyor (Visual üzerinden)", (_player.get_node(^"Visual") as Node2D).scale.x < 0.0)
+	_player.set_facing(1)
+
+
+# ---------------------------------------------------------------------------
+# Düşmanlar
+# ---------------------------------------------------------------------------
+
+func _spawn(id: String, x: float) -> Enemy:
+	var enemy := load(ENEMY_SCENE).instantiate() as Enemy
+	enemy.data = load(ENEMY_DIR + id + ".tres") as EnemyData
+	enemy.spawn_id = "test/skin_%s_%d" % [id, Time.get_ticks_usec()]
+	enemy.position = Vector2(x, 0.0)
+	_world.add_child(enemy)
+	return enemy
+
+
+func _test_enemies() -> void:
+	section("Düşmanlar")
+	var asker := _spawn("z1_kemik_asker", 230.0)
+	var okcu := _spawn("z1_kemik_okcu", 1200.0)
+	await _step(3)
+	var rig := _rig(asker)
+	_check("Kemik Asker'e iskelet görseli", rig != null and rig.skin == &"skeleton")
+	if rig == null:
+		return
+	_check("gövde ve göz gizli, saldırı uyarısı gizlenmiyor",
+		not (asker.get_node(^"Visual/Body") as CanvasItem).visible
+		and not (asker.get_node(^"Visual/Eye") as CanvasItem).visible
+		and SkinRig.NAME != &"Telegraph" and &"Telegraph" in CharacterSkins.KEEP)
+	_check("Kemik Okçu aynı iskeletin soğuk tonlusu, kareler paylaşılıyor",
+		_rig(okcu) != null and _rig(okcu).sprite_frames == rig.sprite_frames
+		and _rig(okcu).self_modulate != rig.self_modulate)
+	asker.state_machine.transition_to(&"Chase")
+	await _step(2)
+	_check("kovalarken yürüme", rig.current() == &"walk", String(rig.current()))
+	asker.state_machine.transition_to(&"Attack")
+	await _step(2)
+	_check("saldırıda saldırı animasyonu", rig.current() == &"attack", String(rig.current()))
+	asker.state_machine.transition_to(&"Dead")
+	await _step(2)
+	_check("ölünce ölüm animasyonu", rig.current() == &"death", String(rig.current()))
+	okcu.queue_free()
+
+	var boss := _spawn("z1_mahzen_bekcisi", 1500.0)
+	await _step(3)
+	if SkinCatalog.available(&"executioner"):
+		_check("özel klasördeki boss görseli (dosya bu bilgisayarda varken) takılıyor",
+			_rig(boss) != null and _rig(boss).skin == &"executioner")
+	else:
+		_check("özel görsel yokken boss yer tutucusuyla kalıyor",
+			_rig(boss) == null and (boss.get_node(^"Visual/Body") as CanvasItem).visible)
+	boss.queue_free()
+
+	var plain := load(ENEMY_SCENE).instantiate() as Enemy
+	plain.data = (load(ENEMY_DIR + "z1_kemik_asker.tres") as EnemyData).duplicate()
+	plain.spawn_id = "test/skin_plain"
+	plain.position = Vector2(1800.0, 0.0)
+	_world.add_child(plain)
+	await _step(3)
+	_check("görünüşü olmayan düşman çokgeniyle kalıyor",
+		_rig(plain) == null and (plain.get_node(^"Visual/Body") as CanvasItem).visible)
+	plain.queue_free()
+	await _step(3)
+
+
+func _test_projectile() -> void:
+	section("Mermiler")
+	var mage := _spawn("z3_kul_buyucusu", 400.0)
+	await _step(3)
+	mage.shoot_projectile()
+	await _step(3)
+	var shot: EnemyProjectile = null
+	for child in _world.get_children():
+		if child is EnemyProjectile:
+			shot = child
+	var rig := shot.get_node_or_null(NodePath(SkinRig.NAME)) as SkinRig if shot != null else null
+	_check("Kül Büyücüsü'nün mermisi ateş topu görseli", rig != null and rig.skin == &"fireball")
+	var polygon_hidden := shot != null and shot.get_children().all(func(c: Node) -> bool:
+		return not (c is Polygon2D) or not (c as Polygon2D).visible)
+	_check("merminin çokgeni gizli", polygon_hidden)
+	mage.queue_free()
+	if shot != null:
+		shot.queue_free()
+	await _step(3)
+
+
+# ---------------------------------------------------------------------------
+# Yardımcılar
+# ---------------------------------------------------------------------------
+
+func _build_world() -> void:
+	_world = Node2D.new()
+	add_child(_world)
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(6000.0, 40.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, 20.0)
+	body.add_child(shape)
+	_world.add_child(body)
+	_player = load(PLAYER_SCENE).instantiate() as Player
+	_world.add_child(_player)
+
+
+func _step(frames: int = 1) -> void:
+	for _i in frames:
+		await get_tree().physics_frame
