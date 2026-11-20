@@ -5,6 +5,21 @@ Oyundaki her görsel ve ses şu an yer tutucu: renkli çokgenler
 hepsinin eksiksiz listesi; her madde için dosyanın nereye konacağını, önerilen
 boyutu ve oyuna nasıl takılacağını söylüyor.
 
+## Durum
+
+**Takıldı** (lisanslar ve kaynaklar [CREDITS.md](CREDITS.md)'de):
+oyuncu (Fire Knight), 12 düşmanın ve 3 bossun hepsi, Kül Büyücüsü'nün ateş
+topu ve Zıpkıncı'nın mızrağı, 9 ses (çeşitleriyle). Karakter görselleri
+`scripts/visual/skin_catalog.gd`'deki katalogdan okunuyor; aşağıdaki
+"bağlantı gerekiyor" notları oyuncu, düşman ve mermi için artık geçersiz,
+yeni bir karakter eklemek katalogda bir satır.
+
+**Hâlâ yer tutucu:** zemin ve duvar döşemeleri, tuzaklar, tapınak,
+sandık, portal, tezgâh, arena duvarı, Kemik Okçu'nun oku, oyuncunun
+mermileri, eşya ikonları, HUD ve dokunmatik tuş ikonları, menü teması,
+müzik, yazı tipi (denenen Pixel Operator'da ğ, ş, İ yok), kamptaki
+kuklalar.
+
 İki tür madde var:
 
 - **Hazır**: dosyayı yazılan yola koymak yeterli, kod onu kendisi buluyor
