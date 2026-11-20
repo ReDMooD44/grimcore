@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _test_enemies()
 	await _test_projectile()
 	await _test_props()
+	await _test_traps()
 	await _test_font()
 
 	finish()
@@ -239,6 +240,50 @@ func _test_props() -> void:
 		shrine_rig != null and shrine_rig.skin == &"shrine" and (shrine.get_node(^"Visual/Base") as CanvasItem).visible
 		and not (shrine.get_node(^"Visual/Crystal") as CanvasItem).visible)
 	for node in [chest, gold_chest, portal, shrine]:
+		node.queue_free()
+	await _step(3)
+
+
+# ---------------------------------------------------------------------------
+# Tuzaklar
+# ---------------------------------------------------------------------------
+
+func _sprites_in(node: Node) -> int:
+	var count := 0
+	for child in node.get_children():
+		if child is Sprite2D or child is AnimatedSprite2D:
+			count += 1
+		count += _sprites_in(child)
+	return count
+
+
+func _test_traps() -> void:
+	section("Tuzaklar")
+	var spikes := _place("res://scenes/world/spikes.tscn", 1400.0)
+	var crusher := _place("res://scenes/traps/crusher.tscn", 1600.0)
+	var pendulum := _place("res://scenes/traps/pendulum_blade.tscn", 1800.0)
+	var statue := _place("res://scenes/traps/fire_statue.tscn", 2000.0)
+	for node in [spikes, crusher, pendulum, statue]:
+		_world.add_child(node)
+	await _step(3)
+	_check("dikenlerde diken karesi, çokgen gizli",
+		_sprites_in(spikes) >= 3 and not (spikes.get_node(^"Visual") as CanvasItem).visible, str(_sprites_in(spikes)))
+	_check("ezicide metal blok, sarkaçta balta bıçağı, heykelde ateş",
+		_sprites_in(crusher) == 1 and _sprites_in(pendulum) == 1 and _sprites_in(statue) == 1,
+		"%d / %d / %d" % [_sprites_in(crusher), _sprites_in(pendulum), _sprites_in(statue)])
+	var fire: AnimatedSprite2D = null
+	for child in statue.get_children():
+		if child is AnimatedSprite2D:
+			fire = child
+	var seen_on := false
+	var seen_off := false
+	for _i in 240:
+		await _step(1)
+		if fire != null:
+			seen_on = seen_on or fire.visible
+			seen_off = seen_off or not fire.visible
+	_check("ateş yalnızca heykel püskürtürken görünüyor", seen_on and seen_off)
+	for node in [spikes, crusher, pendulum, statue]:
 		node.queue_free()
 	await _step(3)
 
