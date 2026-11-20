@@ -31,6 +31,7 @@ func _ready() -> void:
 	await _test_damage_numbers()
 	await _test_particles()
 	await _test_audio()
+	await _test_music()
 
 	finish()
 
@@ -312,6 +313,44 @@ func _test_audio() -> void:
 	_check("savurma, dash, zıplama, iniş, ölüm ve hasar alma sesleri", all_heard, str(heard))
 	enemy.queue_free()
 	await _step(5)
+
+
+# ---------------------------------------------------------------------------
+# Müzik
+# ---------------------------------------------------------------------------
+
+func _test_music() -> void:
+	section("Müzik")
+	var expect := {
+		"res://scenes/levels/test_arena.tscn": &"mahzen",
+		"res://scenes/levels/zones/z1_s2.tscn": &"mahzen",
+		"res://scenes/levels/zones/z2_s1.tscn": &"batik_kale",
+		"res://scenes/levels/zones/z3_s3.tscn": &"kul_tapinagi",
+		"res://scenes/levels/zones/z2_s4.tscn": &"boss",
+		"res://scenes/ui/main_menu.tscn": &"",
+	}
+	var wrong: Array = []
+	for path in expect:
+		if Music.track_for(path) != expect[path]:
+			wrong.append(path)
+	_check("her yerin parçası doğru (boss kısımlarında boss, ana menüde sessiz)", wrong.is_empty(), str(wrong))
+	Music.play(&"mahzen")
+	var first := Music.player()
+	_check("parça Music kanalında döngüyle çalıyor",
+		first.playing and first.bus == &"Music" and first.stream is AudioStreamOggVorbis
+		and (first.stream as AudioStreamOggVorbis).loop)
+	Music.play(&"mahzen")
+	_check("aynı parça baştan başlamıyor", Music.player() == first)
+	Music.play(&"boss")
+	await _step(80)
+	_check("yeni parçaya yumuşak geçiş, eskisi susuyor",
+		Music.player() != first and Music.player().playing and not first.playing
+		and Music.player().volume_db > -1.0,
+		"yeni %s çalıyor=%s ses=%.1f, eski çalıyor=%s" % [Music.player() != first, Music.player().playing,
+			Music.player().volume_db, first.playing])
+	Music.play(&"")
+	await _step(80)
+	_check("sessizliğe geçince çalan kalmıyor", not Music.player().playing)
 
 
 # ---------------------------------------------------------------------------
