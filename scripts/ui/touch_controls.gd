@@ -118,6 +118,9 @@ func rebuild() -> void:
 		visual.radius = float(entry[2]) * scale
 		visual.opacity = Settings.button_opacity
 		visual.text = entry[1]
+		visual.icon_label = entry[1]
+		var icon_path := "res://art/ui/touch_%s.png" % entry[0]
+		visual.icon = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null
 		visual.shape = {&"move_left": &"left", &"move_right": &"right"}.get(entry[0], &"")
 		add_child(visual)
 		_buttons[entry[0]] = visual
@@ -322,6 +325,10 @@ class TouchVisual extends Node2D:
 	var shape: StringName = &""
 	## Ayarlardaki saydamlık çarpanı.
 	var opacity: float = 1.0
+	## Varsa yazı yerine ikon (art/ui/touch_<eylem>.png); yazı varsayılan
+	## etiketinden farklıysa (Saldır'ın "Aç"ı gibi) yazı gösterilir.
+	var icon: Texture2D = null
+	var icon_label: String = ""
 	var _down: bool = false
 
 	func set_down(down: bool) -> void:
@@ -337,6 +344,11 @@ class TouchVisual extends Node2D:
 			draw_colored_polygon(PackedVector2Array([Vector2(dir * r, 0.0),
 				Vector2(-dir * r * 0.6, -r * 0.85), Vector2(-dir * r * 0.6, r * 0.85)]),
 				Color(1, 1, 1, 0.85 * opacity))
+			return
+		if icon != null and text == icon_label:
+			var side := radius * 0.95
+			draw_texture_rect(icon, Rect2(-side / 2.0, -side / 2.0, side, side), false,
+				Color(1, 1, 1, 0.9 * opacity))
 			return
 		var font := ThemeDB.fallback_font
 		var font_size := int(clampf(radius * 0.36, 15, 26))
