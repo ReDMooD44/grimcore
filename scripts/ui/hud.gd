@@ -245,6 +245,8 @@ func _rebuild_potions() -> void:
 	while _potions.get_child_count() < total:
 		var bottle := TextureRect.new()
 		bottle.custom_minimum_size = Vector2(18, 24)
+		bottle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bottle.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		bottle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_potions.add_child(bottle)
 	while _potions.get_child_count() > total:

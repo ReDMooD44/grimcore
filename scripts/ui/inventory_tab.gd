@@ -220,7 +220,7 @@ func _fill_inventory() -> void:
 
 func _add_row(id: StringName, text: String, color: Color = Color(0, 0, 0, 0)) -> void:
 	_rows.append(id)
-	var index := _list.add_item(text)
+	var index := _list.add_item(text, ItemIcons.icon_for(id))
 	if color.a > 0.0:
 		_list.set_item_custom_fg_color(index, color)
 
