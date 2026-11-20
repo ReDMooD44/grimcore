@@ -13,7 +13,7 @@ $project = $PSScriptRoot
 $godot = (Get-Command godot_console -ErrorAction SilentlyContinue).Source
 if (-not $godot) { $godot = "$env:LOCALAPPDATA\Microsoft\WinGet\Links\godot_console.exe" }
 
-$suites = @("smoke_test", "rpg_test", "enemy_test", "world_test", "feel_test")
+$suites = @("smoke_test", "rpg_test", "enemy_test", "world_test", "feel_test", "visual_test")
 if ($Only) { $suites = $Only }
 $failed = @()
 
