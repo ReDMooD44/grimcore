@@ -1,12 +1,12 @@
 class_name ShopCounter
 extends Interactable
 
-## Tapınağın yanındaki tüccar tezgâhı (scenes/world/shop_counter.tscn,
+## Tapınağın yanındaki tüccar tezgahı (scenes/world/shop_counter.tscn,
 ## shrine.tscn'nin çocuğu). Stoğu üst tapınağın shop_stock'u; stok boşsa
-## tezgâh görünmez ve etkileşime girmez.
+## tezgah görünmez ve etkileşime girmez.
 ##
 ## Önünde durulunca GameState.enter_shop: alım ve satım yalnızca buradan.
-## E'ye basınca UiEvents.shop_requested yayar; Dükkân menüsü dinler.
+## E'ye basınca UiEvents.shop_requested yayar; Dükkan menüsü dinler.
 
 func _ready() -> void:
 	super()
@@ -33,7 +33,7 @@ func interact() -> void:
 
 
 func touch_label() -> String:
-	return "Dükkân"
+	return "Dükkan"
 
 
 func _player_entered() -> void:

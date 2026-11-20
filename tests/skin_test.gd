@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _test_player()
 	await _test_enemies()
 	await _test_projectile()
+	await _test_font()
 
 	finish()
 
@@ -194,6 +195,40 @@ func _test_projectile() -> void:
 	if shot != null:
 		shot.queue_free()
 	await _step(3)
+
+
+# ---------------------------------------------------------------------------
+# Yazı tipi
+# ---------------------------------------------------------------------------
+
+func _test_font() -> void:
+	section("Yazı tipi")
+	var probe := Label.new()
+	var font := probe.get_theme_default_font()
+	probe.free()
+	_check("arayüzün yazı tipi Pixeloid Sans", font != null and font.resource_path.contains("PixeloidSans"),
+		font.resource_path if font != null else "yok")
+	var missing := ""
+	for ch in "çğıİöşüÇĞÖŞÜ0123456789%/:+-.,!?()":
+		if font == null or not font.has_char(ch.unicode_at(0)):
+			missing += ch
+	_check("Türkçe harflerin ve işaretlerin hepsi yazı tipinde", missing.is_empty(), missing)
+	var heading := Label.new()
+	heading.text = "DÜKKAN"
+	var body := Label.new()
+	body.text = "Kan Yüzüğü"
+	add_child(heading)
+	add_child(body)
+	await _step(2)
+	_check("büyük harfli başlık süslü yazı tipinde, gövde yazısı okunaklıda",
+		heading.get_theme_font(&"font") == FontRoles.HEADING_FONT and body.get_theme_font(&"font") != FontRoles.HEADING_FONT)
+	var vyaz_missing := ""
+	for ch in "ÇĞİÖŞÜ":
+		if not FontRoles.HEADING_FONT.has_char(ch.unicode_at(0)):
+			vyaz_missing += ch
+	_check("başlık yazı tipinde büyük Türkçe harfler var", vyaz_missing.is_empty(), vyaz_missing)
+	heading.queue_free()
+	body.queue_free()
 
 
 # ---------------------------------------------------------------------------

@@ -1,11 +1,11 @@
 class_name ShopMenu
 extends MenuPanel
 
-## Dükkân menüsü (scenes/ui/shop_menu.tscn). Tezgâhta E'ye basınca
+## Dükkan menüsü (scenes/ui/shop_menu.tscn). Tezgâhta E'ye basınca
 ## ShopCounter, UiEvents.shop_requested yayar; menü stokla açılır.
 ##
 ## İki sekme:
-##   buy   tezgâhın stoğu; Al altın yetmiyorsa kapalı. Alınan eşya yuvası
+##   buy   tezgahın stoğu; Al altın yetmiyorsa kapalı. Alınan eşya yuvası
 ##         boşsa hemen kuşanılır (GameState.buy_item), doluysa çantaya.
 ##   sell  çantada kuşanılmamış kopyası olan eşyalar; alış fiyatının yarısı.
 ##
@@ -142,7 +142,7 @@ func _build_rows() -> void:
 		_rows_box.add_child(row)
 		_rows.append(row)
 	_empty.visible = _rows.is_empty()
-	_empty.text = "Bu tezgâhta satılık bir şey yok." if _tab == &"buy" \
+	_empty.text = "Bu tezgahta satılık bir şey yok." if _tab == &"buy" \
 		else "Satılacak fazla eşyan yok. Kuşanılmış eşyalar satılmaz."
 	if row_for(_selected) == null:
 		_selected = _rows[0].item_id if not _rows.is_empty() else &""

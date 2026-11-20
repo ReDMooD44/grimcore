@@ -2,7 +2,7 @@ class_name InventoryTab
 extends VBoxContainer
 
 ## Oyun menüsünün Envanter başlığı: kuşanılanlar (siluet), çanta, statlar.
-## Yalnızca kuşanma için; satın alma ve satış Dükkân menüsünde, stat
+## Yalnızca kuşanma için; satın alma ve satış Dükkan menüsünde, stat
 ## yükseltme Tapınak menüsünde. Açma, kapama ve oyunu durdurma GameMenu'de.
 ##
 ##     ↑ ↓       seç                Enter/E  kuşan · çıkar
@@ -228,7 +228,7 @@ func _add_row(id: StringName, text: String, color: Color = Color(0, 0, 0, 0)) ->
 func _refresh_details() -> void:
 	var index := _selected()
 	if index < 0 or index >= _rows.size():
-		_details.text = "Çantan boş. Sandıklardan ve tapınakların yanındaki tezgâhtan eşya edinebilirsin."
+		_details.text = "Çantan boş. Sandıklardan ve tapınakların yanındaki tezgahtan eşya edinebilirsin."
 		return
 	var item := GameState.ITEM_CATALOG.find(_rows[index])
 	var lines := PackedStringArray([item.display_name,
@@ -237,7 +237,7 @@ func _refresh_details() -> void:
 		lines.append("")
 		lines.append(item.description)
 	lines.append("")
-	lines.append("Satış: tezgâhta %d altın" % GameState.sell_price(item.id))
+	lines.append("Satış: tezgahta %d altın" % GameState.sell_price(item.id))
 	_details.text = "
 ".join(lines)
 

@@ -12,7 +12,7 @@ SHIFT / L             dash
 J / X                      saldır  (bas ya da basılı tut: 3'lü kombo)
 C / U                      yan el: menzilli atış ya da kalkan (basılı tut)
 Q / H                      iksir iç
-E / yukarı ok         tapınak (dinlen, yükselt), dükkân, sandık aç
+E / yukarı ok         tapınak (dinlen, yükselt), dükkan, sandık aç
 I / Tab                   envanter
 Esc                        menü  (‹ › ile başlık)"""
 
