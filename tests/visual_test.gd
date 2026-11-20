@@ -64,12 +64,14 @@ func _test_looks() -> void:
 		textures.append(z3.texture_for(layer))
 	var ms := (Time.get_ticks_usec() - started) / 1000.0
 	var ok := textures.all(func(t: Texture2D) -> bool: return t != null and t.get_width() >= 128 and t.get_height() >= 32)
-	_check("üç katmanın dokusu kodla üretiliyor (PNG yokken)", ok and textures[0] is ImageTexture)
+	_check("PNG'si olan katman PNG'den, olmayan kodla üretiliyor",
+		ok and not textures[0] is ImageTexture and textures[1] is ImageTexture
+		and textures[0].resource_path == "res://art/parallax/z3_far.png")
 	_check("bir bölgenin dokuları hızlı üretiliyor", ms < 150.0, "%.0f ms" % ms)
 	_check("dokular bellekte saklanıyor (ikinci istekte aynısı)", z3.texture_for(&"far") == textures[0])
 	_check("bölgelerin uzak katmanları farklı renkte",
 		ZoneLook.load_look("z1").far_color != ZoneLook.load_look("z3").far_color)
-	var far_image := textures[0].get_image()
+	var far_image := BackdropTextures.make(z3, &"far").get_image()
 	_check("uzak katman yatayda dikişsiz (sol ve sağ kenar aynı yükseklikte)",
 		_top_of(far_image, 0) == _top_of(far_image, far_image.get_width() - 1)
 		or absi(_top_of(far_image, 0) - _top_of(far_image, far_image.get_width() - 1)) <= 3,
@@ -141,6 +143,11 @@ func _test_layers() -> void:
 	for child in _world.get_children():
 		if child.name.begins_with("Atmosphere"):
 			count += 1
+	var ground := 0
+	for node in _world.find_children("*", "Polygon2D", true, false):
+		if (node as Polygon2D).texture != null and node.name != Atmosphere.TOP_NAME:
+			ground += 1
+	_check("zemin çokgenine taş dokusu ve üst yüzey şeridi", ground >= 1, str(ground))
 	_check("ikinci kez uygulamak katmanları çoğaltmıyor", count == 1 and Atmosphere.motes() != null
 		and camera.get_children().filter(func(c: Node) -> bool: return c is GPUParticles2D).size() == 1)
 
@@ -277,6 +284,10 @@ func _build_world() -> void:
 	shape.shape = rect
 	shape.position = Vector2(0.0, 20.0)
 	body.add_child(shape)
+	var visual := Polygon2D.new()
+	visual.name = "Visual"
+	visual.polygon = PackedVector2Array([Vector2(-3000, 0), Vector2(3000, 0), Vector2(3000, 40), Vector2(-3000, 40)])
+	body.add_child(visual)
 	_world.add_child(body)
 	_player = load(PLAYER_SCENE).instantiate() as Player
 	_world.add_child(_player)

@@ -17,6 +17,9 @@ extends Node
 ## oyuncunun ışığı.
 
 const ROOT_NAME := &"Atmosphere"
+const STONE_FILL := "res://art/tiles/stone_fill.png"
+const STONE_TOP := "res://art/tiles/stone_top.png"
+const TOP_NAME := &"StoneTop"
 const LIGHT_NAME := &"AtmosLight"
 const CULL_INTERVAL := 0.2
 ## Işık türü: dokunun büyütmesi (128 px x), parlaklık, sahibine göre konum.
@@ -114,6 +117,7 @@ func apply(scene: Node, zone_look: ZoneLook) -> Node2D:
 		_root.add_child(_parallax(zone_look, layer))
 	scene.add_child(_root)
 	scene.move_child(_root, 0)
+	skin_ground(scene, zone_look)
 	_lights.clear()
 	for node in _owners(scene):
 		_attach_light(node)
@@ -137,6 +141,54 @@ func _apply_quality() -> void:
 		fog.visible = level != "pil"
 	if is_instance_valid(_motes):
 		_motes.amount = MOTES.get(level, 40)
+
+
+## Zemin, duvar ve platformların çokgenlerine tekrarlanan taş dokusu ve
+## bölgenin tonu; üstü açık olanların üst kenarına yüzey şeridi. Çokgen ve
+## çarpışma değişmiyor (doku dünya koordinatında, kendiliğinden tekrar).
+## Döşenen çokgen sayısını döndürür.
+static func skin_ground(scene: Node, zone_look: ZoneLook) -> int:
+	if not ResourceLoader.exists(STONE_FILL):
+		return 0
+	var fill := load(STONE_FILL) as Texture2D
+	var top := load(STONE_TOP) as Texture2D if ResourceLoader.exists(STONE_TOP) else null
+	var count := 0
+	var stack: Array[Node] = [scene]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		stack.append_array(node.get_children())
+		var polygon := node as Polygon2D
+		if polygon == null or polygon.texture != null or polygon.polygon.size() < 4:
+			continue
+		var body := polygon.get_parent()
+		if not (body is StaticBody2D or body is AnimatableBody2D):
+			continue
+		polygon.texture = fill
+		polygon.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		# Gövde koyu, üst yüzey parlak: zemin okunur, ama ekranı kaplamaz.
+		polygon.color = zone_look.tile_tint.darkened(0.4)
+		count += 1
+		if top != null:
+			_add_top(polygon, top, zone_look.tile_tint)
+	return count
+
+
+static func _add_top(polygon: Polygon2D, top: Texture2D, tint: Color) -> void:
+	var rect := Rect2(polygon.polygon[0], Vector2.ZERO)
+	for point in polygon.polygon:
+		rect = rect.expand(point)
+	if rect.size.x < 24.0:
+		return
+	var strip := Polygon2D.new()
+	strip.name = TOP_NAME
+	var height := minf(float(top.get_height()), maxf(rect.size.y, 8.0))
+	strip.polygon = PackedVector2Array([Vector2(rect.position.x, 0.0), Vector2(rect.end.x, 0.0),
+		Vector2(rect.end.x, height), Vector2(rect.position.x, height)])
+	strip.position = Vector2(0.0, rect.position.y - 4.0)
+	strip.texture = top
+	strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	strip.color = tint
+	polygon.add_child(strip)
 
 
 ## Işık alacak düğümler: oyuncu, tapınaklar, portallar.
@@ -228,6 +280,9 @@ static func _parallax(zone_look: ZoneLook, layer: StringName) -> Parallax2D:
 	var info: Dictionary = PARALLAX[layer]
 	var texture := zone_look.texture_for(layer)
 	var scale_by: float = info.scale
+	if layer == &"far":
+		# Kısa bir arka plan görseli de ekranın tepesine kadar uzansın.
+		scale_by = maxf(scale_by, 420.0 / maxf(float(texture.get_height()), 1.0))
 	var parallax := Parallax2D.new()
 	parallax.name = "Parallax_%s" % layer
 	# Yalnızca yatayda paralaks; dikeyde dünyayla birlikte (taban hep zeminin

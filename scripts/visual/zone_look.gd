@@ -27,6 +27,10 @@ const CAMP_SCENE := "res://scenes/levels/test_arena.tscn"
 @export var mid_texture: Texture2D
 @export var fog_texture: Texture2D
 
+@export_group("Zemin")
+## Taş dokusunun bu bölgedeki tonu (zemin, duvar, platform).
+@export var tile_tint: Color = Color.WHITE
+
 @export_group("Işıklar")
 @export var player_light: Color = Color(1.0, 0.85, 0.62)
 @export var shrine_light: Color = Color(0.56, 0.85, 1.0)
