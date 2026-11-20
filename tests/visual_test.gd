@@ -26,6 +26,8 @@ func _ready() -> void:
 	await _test_layers()
 	await _test_lights()
 	await _test_real_section()
+	await _test_fx_overlay()
+	await _test_fps()
 
 	finish()
 
@@ -222,6 +224,40 @@ func _test_real_section() -> void:
 	_check("aynı anda en fazla 4 ışık açık", Atmosphere.active_lights() <= 4, str(Atmosphere.active_lights()))
 	scene.queue_free()
 	await _step(5)
+
+
+# ---------------------------------------------------------------------------
+# Efekt katmanı ve fps
+# ---------------------------------------------------------------------------
+
+func _test_fx_overlay() -> void:
+	section("Efekt katmanı")
+	var overlay: CanvasLayer = GameFeel.overlay()
+	_check("efekt katmanı dünyayı izliyor, HUD'un altında",
+		overlay != null and overlay.follow_viewport_enabled and overlay.layer <= 1)
+	FeelEvents.enemy_hit.emit(Vector2(100.0, 0.0), 12, true, false, false)
+	await _step(1)
+	var numbers := overlay.get_children().filter(func(n: Node) -> bool: return n is DamageNumber)
+	var sparks := overlay.get_children().filter(func(n: Node) -> bool: return n is ParticleBurst)
+	_check("hasar sayıları ve kıvılcımlar karanlık tondan etkilenmiyor (efekt katmanında)",
+		numbers.size() >= 1 and sparks.size() >= 1, "%d / %d" % [numbers.size(), sparks.size()])
+	_check("sayı dünyadaki isabet noktasının üstünde",
+		not numbers.is_empty() and absf((numbers[0] as Node2D).position.x - 100.0) < 20.0)
+	await _step(60)
+
+
+func _test_fps() -> void:
+	section("FPS göstergesi")
+	var console: Node = get_node(^"/root/DevConsole")
+	console.submit_password("1123")
+	console.run("fps")
+	await _step(40)
+	_check("konsolda fps komutu köşede FPS ve açık ışık sayısını gösteriyor",
+		console.fps_visible() and console.fps_text().begins_with("FPS ") and console.fps_text().contains("ışık"),
+		console.fps_text())
+	console.run("fps")
+	_check("ikinci fps komutu göstergeyi kapatıyor", not console.fps_visible())
+	console.close()
 
 
 # ---------------------------------------------------------------------------

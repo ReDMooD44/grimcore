@@ -16,10 +16,34 @@ extends Node
 
 const HOOKED := &"_feel_hooked"
 
+## Hasar sayıları ve vuruş parçacıkları buraya ekleniyor: dünyayı izleyen
+## (follow_viewport) bir CanvasLayer. Dünyanın karanlık tonundan
+## (CanvasModulate) etkilenmiyorlar; HUD ile aynı katman numarasında ama
+## ağaçta önce geldiği için altında çiziliyor. Sahne değişince temizlenir.
+var _overlay: CanvasLayer = null
+var _scene: Node = null
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().node_added.connect(_on_node_added)
+	_overlay = CanvasLayer.new()
+	_overlay.name = "WorldFx"
+	_overlay.layer = 1
+	_overlay.follow_viewport_enabled = true
+	add_child(_overlay)
+
+
+func overlay() -> CanvasLayer:
+	return _overlay
+
+
+func _process(_delta: float) -> void:
+	var scene := get_tree().current_scene
+	if scene != _scene:
+		_scene = scene
+		for child in _overlay.get_children():
+			child.queue_free()
 
 
 func _on_node_added(node: Node) -> void:

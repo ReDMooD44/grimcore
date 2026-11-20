@@ -41,6 +41,9 @@ var _log: Label
 var _god_button: Button
 var _potions_button: Button
 var _section_pick: OptionButton
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
+var _fps_timer: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -130,6 +133,8 @@ func run(command: String) -> String:
 				result = "+%d altın" % amount
 			"go":
 				result = _go(parts[1] if parts.size() > 1 else "")
+			"fps":
+				result = "FPS göstergesi %s" % _on_off(_toggle_fps())
 			_:
 				result = "Bilinmeyen komut: %s" % parts[0]
 	if not result.is_empty():
@@ -139,6 +144,42 @@ func run(command: String) -> String:
 		_log.text = "\n".join(_log_lines)
 	_refresh_toggles()
 	return result
+
+
+## Köşedeki FPS ve açık ışık sayısı (telefonda performans ölçmek için).
+func _toggle_fps() -> bool:
+	if _fps_layer == null:
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.layer = 95
+		_fps_label = Label.new()
+		_fps_label.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 90.0, 6.0)
+		_fps_label.add_theme_font_size_override(&"font_size", 20)
+		_fps_label.add_theme_color_override(&"font_color", Color(0.6, 1.0, 0.6))
+		_fps_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override(&"outline_size", 5)
+		_fps_layer.add_child(_fps_label)
+		_fps_layer.visible = false
+		add_child(_fps_layer)
+	_fps_layer.visible = not _fps_layer.visible
+	_fps_label.text = fps_text()
+	return _fps_layer.visible
+
+
+func fps_visible() -> bool:
+	return _fps_layer != null and _fps_layer.visible
+
+
+func fps_text() -> String:
+	return "FPS %d  |  ışık %d" % [Engine.get_frames_per_second(), Atmosphere.active_lights()]
+
+
+func _process(delta: float) -> void:
+	if not fps_visible():
+		return
+	_fps_timer -= delta
+	if _fps_timer <= 0.0:
+		_fps_timer = 0.5
+		_fps_label.text = fps_text()
 
 
 func _go(target: String) -> String:
@@ -280,8 +321,9 @@ func _build() -> void:
 	go_row.add_child(_section_pick)
 	go_row.add_child(_button("Git", func() -> void:
 		run("go %s" % _section_pick.get_item_text(_section_pick.selected))))
+	grid.add_child(_button("FPS", func() -> void: run("fps")))
 	_command = LineEdit.new()
-	_command.placeholder_text = "komut: god, potions, heal, souls 500, gold 500, go 2-1"
+	_command.placeholder_text = "komut: god, potions, heal, souls 500, gold 500, go 2-1, fps"
 	_command.custom_minimum_size = Vector2(0, 56)
 	_command.text_submitted.connect(func(text: String) -> void:
 		run(text)

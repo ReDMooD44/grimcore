@@ -165,7 +165,7 @@ func _test_camera_shake() -> void:
 
 func _numbers() -> Array[DamageNumber]:
 	var found: Array[DamageNumber] = []
-	for node in get_tree().current_scene.get_children():
+	for node in GameFeel.overlay().get_children():
 		if node is DamageNumber and not node.is_queued_for_deletion():
 			found.append(node)
 	return found
@@ -205,7 +205,7 @@ func _test_damage_numbers() -> void:
 
 func _bursts(kind: StringName) -> Array[ParticleBurst]:
 	var found: Array[ParticleBurst] = []
-	for node in get_tree().current_scene.get_children():
+	for node in GameFeel.overlay().get_children():
 		if node is ParticleBurst and not node.is_queued_for_deletion() and node.kind == kind:
 			found.append(node)
 	return found

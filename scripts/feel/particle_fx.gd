@@ -1,7 +1,8 @@
 class_name ParticleFx
 extends Node
 
-## FeelEvents olaylarında parçacık efektlerini o anki sahneye ekler:
+## FeelEvents olaylarında parçacık efektlerini GameFeel'in efekt katmanına
+## ekler (karanlık tondan etkilenmez):
 ## vuruşta kıvılcım, dash ve yere inişte toz, düşman ölünce dağılma.
 ## Efektlerin görünüşü kendi sahnelerinde; burada yalnızca nereye ve ne
 ## zaman.
@@ -24,9 +25,7 @@ func _ready() -> void:
 
 
 func spawn(scene: PackedScene, at: Vector2, flip: int = 1) -> ParticleBurst:
-	var host := get_tree().current_scene
-	if host == null:
-		return null
+	var host: Node = get_parent().overlay()
 	var burst := scene.instantiate() as ParticleBurst
 	burst.position = at
 	burst.scale.x = float(flip)
