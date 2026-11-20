@@ -7,7 +7,7 @@ extends Node
 
 const SCENE := preload("res://scenes/feel/damage_number.tscn")
 ## Sayının isabet noktasının (ayak) ne kadar üstünde başladığı.
-const ABOVE := 64.0
+const ABOVE := 84.0
 
 
 func _ready() -> void:

@@ -95,7 +95,7 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | dört test paketini ekransız çalıştırır |
+| `test.cmd` | beş test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 (`scenes/ui/main_menu.tscn`); kamp `scenes/levels/test_arena.tscn`.
