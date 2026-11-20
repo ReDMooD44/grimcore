@@ -24,6 +24,8 @@ func _ready() -> void:
 	_build_world()
 	await _step(5)
 	await _test_layers()
+	await _test_lights()
+	await _test_real_section()
 
 	finish()
 
@@ -146,6 +148,80 @@ func _test_layers() -> void:
 	_check("yüksek kalitede sis var, 64 parçacık", _parallaxes()[2].visible and Atmosphere.motes().amount == 64)
 	Settings.set_value("quality", "dengeli")
 	await _step(2)
+
+
+# ---------------------------------------------------------------------------
+# Işıklar
+# ---------------------------------------------------------------------------
+
+static func _light_of(node: Node) -> PointLight2D:
+	return node.get_node_or_null(NodePath(Atmosphere.LIGHT_NAME)) as PointLight2D
+
+
+func _place(scene_path: String, x: float) -> Node2D:
+	var node := load(scene_path).instantiate() as Node2D
+	node.position = Vector2(x, 0.0)
+	_world.add_child(node)
+	return node
+
+
+func _test_lights() -> void:
+	section("Işıklar")
+	var look := ZoneLook.load_look("z1")
+	var near_shrine := _place(SHRINE_SCENE, 300.0)
+	var near_portal := _place(PORTAL_SCENE, -320.0)
+	var far_shrine := _place(SHRINE_SCENE, 5200.0)
+	Atmosphere.apply(_world, look)
+	await _step(20)
+	var own := _light_of(_player)
+	_check("oyuncunun etrafında yumuşak ışık, gölgesiz",
+		own != null and own.enabled and not own.shadow_enabled and own.color == look.player_light)
+	var shrine_light := _light_of(near_shrine)
+	var portal_light := _light_of(near_portal)
+	_check("tapınakta ve portalda kendi renginde ışık",
+		shrine_light != null and portal_light != null
+		and shrine_light.color.is_equal_approx(look.shrine_light) and portal_light.color == look.portal_light)
+	_check("bütün ışıklar tek bir küçük dokuyu paylaşıyor",
+		own != null and shrine_light != null and own.texture == shrine_light.texture
+		and own.texture.get_width() <= 128)
+	_check("ekrandaki ışıklar açık", shrine_light != null and shrine_light.enabled and portal_light.enabled)
+	_check("ekran dışındaki ışık kapalı", _light_of(far_shrine) != null and not _light_of(far_shrine).enabled)
+	_player.global_position = Vector2(5100.0, 0.0)
+	var swapped := await _wait_until(func() -> bool:
+		return _light_of(far_shrine).enabled and not shrine_light.enabled, 60)
+	_check("oyuncu ilerleyince yeni ışık açılıyor, geride kalan kapanıyor", swapped)
+	_player.global_position = Vector2(0.0, 0.0)
+	await _step(20)
+	var energies := {}
+	for _i in 8:
+		energies[snappedf(shrine_light.energy, 0.001)] = true
+		await _step(3)
+	_check("tapınak ışığı hafifçe titreşiyor", energies.size() > 2, str(energies.size()))
+
+	Settings.set_value("quality", "pil")
+	await _step(15)
+	_check("pil tasarrufunda yalnızca oyuncunun ışığı", Atmosphere.active_lights() == 1 and own.enabled,
+		str(Atmosphere.active_lights()))
+	Settings.set_value("quality", "dengeli")
+	await _step(15)
+	_check("dengeliye dönünce ekrandaki ışıklar geri geliyor", shrine_light.enabled)
+	for node in [near_shrine, near_portal, far_shrine]:
+		node.queue_free()
+	await _step(5)
+
+
+func _test_real_section() -> void:
+	section("Gerçek kısım")
+	var scene: Node = load("res://scenes/levels/zones/z1_s1.tscn").instantiate()
+	add_child(scene)
+	await _step(5)
+	Atmosphere.apply(scene, ZoneLook.load_look("z1"))
+	await _step(20)
+	var lights: Array[Node] = scene.find_children("*", "PointLight2D", true, false)
+	_check("1-1'de tapınaklara, portallara ve oyuncuya ışık bağlanıyor", lights.size() >= 6, str(lights.size()))
+	_check("aynı anda en fazla 4 ışık açık", Atmosphere.active_lights() <= 4, str(Atmosphere.active_lights()))
+	scene.queue_free()
+	await _step(5)
 
 
 # ---------------------------------------------------------------------------

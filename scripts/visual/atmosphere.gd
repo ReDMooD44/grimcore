@@ -6,10 +6,25 @@ extends Node
 ## tek ortam parçacığı yayıcısı. Görünüş ZoneLook'tan; sahne dosyalarına ve
 ## oyun koduna dokunmuyor. Ana menü ve test sahneleri atmosfersiz.
 ##
+## Işıklar: oyuncunun etrafında sıcak, tapınakta mavi (hafif titreşen),
+## portalda mor PointLight2D. Ağaca sonradan girenler de node_added ile.
+##
 ## FPS için: katmanlar açılışta bir kez üretilen küçük dokular, her karede
-## çizim yok; parçacık sayısı ve sis kalite ayarına bağlı.
+## çizim yok; parçacık sayısı ve sis kalite ayarına bağlı. GL
+## Compatibility'de her ışık menzilindeki her şeyi yeniden çiziyor: gölge
+## yok, bütün ışıklar tek bir 128 px doku, ve saniyede 5 kez kameranın
+## gördüğü alan dışındaki ışıklar kapatılıyor. Pil tasarrufunda yalnızca
+## oyuncunun ışığı.
 
 const ROOT_NAME := &"Atmosphere"
+const LIGHT_NAME := &"AtmosLight"
+const CULL_INTERVAL := 0.2
+## Işık türü: dokunun büyütmesi (128 px x), parlaklık, sahibine göre konum.
+const LIGHTS := {
+	&"player": {"scale": 4.2, "energy": 0.85, "offset": Vector2(0.0, -40.0)},
+	&"shrine": {"scale": 3.2, "energy": 1.1, "offset": Vector2(0.0, -60.0)},
+	&"portal": {"scale": 2.8, "energy": 1.0, "offset": Vector2(0.0, -60.0)},
+}
 const MOTES_NAME := &"AmbientMotes"
 ## Kalite -> ortam parçacığı sayısı.
 const MOTES := {"pil": 24, "dengeli": 40, "yuksek": 64}
@@ -24,22 +39,48 @@ var _scene: Node = null
 var _root: Node2D = null
 var _look: ZoneLook = null
 var _motes: GPUParticles2D = null
+## {light, kind, base}; oyuncunun ışığı hiç kapanmaz.
+var _lights: Array[Dictionary] = []
+var _cull_timer: float = 0.0
+var _clock: float = 0.0
+static var _light_texture: Texture2D = null
 
 
 func _ready() -> void:
 	Settings.changed.connect(func(key: String) -> void:
 		if key == "quality" or key.is_empty():
 			_apply_quality())
+	get_tree().node_added.connect(func(node: Node) -> void:
+		if node is Player or node is Shrine or node is Portal:
+			_attach_light.call_deferred(node))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var scene := get_tree().current_scene
-	if scene == _scene:
+	if scene != _scene:
+		_scene = scene
+		var zone_look := ZoneLook.for_scene(scene.scene_file_path) if scene != null else null
+		if zone_look != null:
+			apply(scene, zone_look)
+	if not is_instance_valid(_root):
 		return
-	_scene = scene
-	var look := ZoneLook.for_scene(scene.scene_file_path) if scene != null else null
-	if look != null:
-		apply(scene, look)
+	_clock += delta
+	_cull_timer -= delta
+	if _cull_timer <= 0.0:
+		_cull_timer = CULL_INTERVAL
+		_cull()
+	for entry in _lights:
+		if entry.kind == &"shrine" and is_instance_valid(entry.light) and entry.light.enabled:
+			entry.light.energy = entry.base + 0.12 * sin(_clock * 2.6 + entry.phase)
+
+
+## Şu an açık ışık sayısı (konsoldaki fps satırı ve testler için).
+func active_lights() -> int:
+	var count := 0
+	for entry in _lights:
+		if is_instance_valid(entry.light) and entry.light.enabled:
+			count += 1
+	return count
 
 
 func look() -> ZoneLook:
@@ -73,6 +114,9 @@ func apply(scene: Node, zone_look: ZoneLook) -> Node2D:
 		_root.add_child(_parallax(zone_look, layer))
 	scene.add_child(_root)
 	scene.move_child(_root, 0)
+	_lights.clear()
+	for node in _owners(scene):
+		_attach_light(node)
 	_motes = _build_motes(zone_look)
 	var camera := _camera(scene)
 	if camera != null:
@@ -86,12 +130,91 @@ func apply(scene: Node, zone_look: ZoneLook) -> Node2D:
 func _apply_quality() -> void:
 	if not is_instance_valid(_root):
 		return
+	_cull()
 	var level := quality()
 	var fog := _root.get_node_or_null(^"Parallax_fog") as CanvasItem
 	if fog != null:
 		fog.visible = level != "pil"
 	if is_instance_valid(_motes):
 		_motes.amount = MOTES.get(level, 40)
+
+
+## Işık alacak düğümler: oyuncu, tapınaklar, portallar.
+static func _owners(scene: Node) -> Array[Node]:
+	var found: Array[Node] = []
+	var stack: Array[Node] = [scene]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is Player or node is Shrine or node is Portal:
+			found.append(node)
+		stack.append_array(node.get_children())
+	return found
+
+
+func _attach_light(node: Node) -> void:
+	if not is_instance_valid(node) or not is_instance_valid(_root) or _look == null:
+		return
+	if not _root.get_parent().is_ancestor_of(node):
+		return
+	var kind := &"player" if node is Player else (&"shrine" if node is Shrine else &"portal")
+	var info: Dictionary = LIGHTS[kind]
+	# Katmanlar yeniden kurulduysa ışık yerinde: yeniden kaydet, rengini güncelle.
+	var light := node.get_node_or_null(NodePath(LIGHT_NAME)) as PointLight2D
+	for entry in _lights:
+		if entry.light == light and light != null:
+			return
+	var fresh := light == null
+	if fresh:
+		light = PointLight2D.new()
+	light.name = LIGHT_NAME
+	light.texture = light_texture()
+	light.texture_scale = info.scale
+	light.energy = info.energy
+	light.position = info.offset
+	light.shadow_enabled = false
+	light.color = {&"player": _look.player_light, &"shrine": _look.shrine_light,
+		&"portal": _look.portal_light}[kind]
+	if fresh:
+		node.add_child(light)
+	_lights.append({"light": light, "kind": kind, "base": info.energy, "phase": randf() * TAU})
+	_cull()
+
+
+## Ekranın (biraz genişletilmiş) dışındaki ışıkları kapatır; pil
+## tasarrufunda oyuncununki dışında hepsi kapalı.
+func _cull() -> void:
+	var viewport := get_viewport()
+	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
+	var others := quality() != "pil"
+	var alive: Array[Dictionary] = []
+	for entry in _lights:
+		if not is_instance_valid(entry.light):
+			continue
+		var light: PointLight2D = entry.light
+		alive.append(entry)
+		if entry.kind == &"player":
+			light.enabled = true
+			continue
+		var reach := 64.0 * light.texture_scale
+		light.enabled = others and view.grow(reach).has_point(light.global_position)
+	_lights = alive
+
+
+## Bütün ışıkların paylaştığı 128 px yumuşak daire.
+static func light_texture() -> Texture2D:
+	if _light_texture == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.width = 128
+		texture.height = 128
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		_light_texture = texture
+	return _light_texture
 
 
 static func _camera(scene: Node) -> Camera2D:
