@@ -10,6 +10,9 @@ const SHRINE_SCENE := "res://scenes/world/shrine.tscn"
 const PORTAL_SCENE := "res://scenes/world/portal.tscn"
 const LOOKS := ["z1", "z2", "z3", "kamp"]
 
+var _world: Node2D = null
+var _player: Player = null
+
 
 func _ready() -> void:
 	isolate_save()
@@ -18,6 +21,9 @@ func _ready() -> void:
 	await _step(5)
 
 	_test_looks()
+	_build_world()
+	await _step(5)
+	await _test_layers()
 
 	finish()
 
@@ -75,8 +81,91 @@ static func _top_of(image: Image, x: int) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Katmanlar
+# ---------------------------------------------------------------------------
+
+func _layer_root() -> Node2D:
+	return _world.get_node_or_null(^"Atmosphere") as Node2D
+
+
+func _parallaxes() -> Array[Parallax2D]:
+	var found: Array[Parallax2D] = []
+	for child in _layer_root().get_children():
+		if child is Parallax2D:
+			found.append(child)
+	return found
+
+
+func _test_layers() -> void:
+	section("Atmosfer katmanları")
+	_check("test sahnesine kendiliğinden atmosfer eklenmiyor",
+		get_tree().current_scene.find_child("Atmosphere", true, false) == null)
+	var look := ZoneLook.load_look("z1")
+	Atmosphere.apply(_world, look)
+	await _step(2)
+	var root := _layer_root()
+	_check("sahneye Atmosphere düğümü ekleniyor", root != null)
+	if root == null:
+		return
+	var modulate := root.find_children("*", "CanvasModulate", false, false)
+	_check("karanlık ortam tonu (CanvasModulate) bölgenin renginde",
+		modulate.size() == 1 and (modulate[0] as CanvasModulate).color == look.tint)
+	var layers := _parallaxes()
+	var behind := layers.all(func(p: Parallax2D) -> bool: return p.z_index < 0)
+	_check("üç paralaks katmanı dünyanın arkasında", layers.size() == 3 and behind, str(layers.size()))
+	var textured := layers.size() == 3
+	for i in layers.size():
+		var sprite := layers[i].get_node_or_null(^"Sprite") as Sprite2D
+		textured = textured and sprite != null and sprite.texture == look.texture_for(ZoneLook.LAYERS[i])
+	_check("katmanların dokusu görünüşten (PNG ya da yer tutucu)", textured)
+	_check("uzak katman yakından yavaş kayıyor",
+		layers.size() == 3 and layers[0].scroll_scale.x < layers[1].scroll_scale.x
+		and layers[1].scroll_scale.x < layers[2].scroll_scale.x)
+	var motes := Atmosphere.motes()
+	var camera := _player.get_node(^"Camera2D")
+	_check("ortam parçacıkları kameraya bağlı tek yayıcı, dünyada süzülüyor",
+		motes != null and motes.get_parent() == camera and not motes.local_coords
+		and motes.visibility_rect.size.x >= 1600.0)
+	_check("dengeli kalitede 40 parçacık", motes != null and motes.amount == 40, str(motes.amount if motes else -1))
+
+	Atmosphere.apply(_world, look)
+	await _step(2)
+	var count := 0
+	for child in _world.get_children():
+		if child.name.begins_with("Atmosphere"):
+			count += 1
+	_check("ikinci kez uygulamak katmanları çoğaltmıyor", count == 1 and Atmosphere.motes() != null
+		and camera.get_children().filter(func(c: Node) -> bool: return c is GPUParticles2D).size() == 1)
+
+	Settings.set_value("quality", "pil")
+	await _step(2)
+	var fog := _parallaxes()[2]
+	_check("pil tasarrufunda sis yok, 24 parçacık", not fog.visible and Atmosphere.motes().amount == 24)
+	Settings.set_value("quality", "yuksek")
+	await _step(2)
+	_check("yüksek kalitede sis var, 64 parçacık", _parallaxes()[2].visible and Atmosphere.motes().amount == 64)
+	Settings.set_value("quality", "dengeli")
+	await _step(2)
+
+
+# ---------------------------------------------------------------------------
 # Yardımcılar
 # ---------------------------------------------------------------------------
+
+func _build_world() -> void:
+	_world = Node2D.new()
+	add_child(_world)
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(6000.0, 40.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, 20.0)
+	body.add_child(shape)
+	_world.add_child(body)
+	_player = load(PLAYER_SCENE).instantiate() as Player
+	_world.add_child(_player)
+
 
 func _step(frames: int = 1) -> void:
 	for _i in frames:
