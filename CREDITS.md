@@ -15,6 +15,33 @@
 | Mahzen Bekçisi | [Boss: Undead Executioner](https://darkpixel-kronovi.itch.io/undead-executioner) | Kronovi- | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (git'e girmiyor) |
 | Kül Lordu | [NightBorne Warrior](https://creativekind.itch.io/nightborne-warrior) | CreativeKind | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (git'e girmiyor) |
 
+| Tapınak kristali | [Free Dark Crystal Shrine](https://frakassets.itch.io/free-dark-crystal-shrine) | **Frakassets** | CC-BY 4.0 (jenerikte ad şart) | `art/world/shrine_crystal.png` |
+| Sandıklar | [Pixel Chest Pack](https://karsiori.itch.io/pixel-art-chest-pack-animated) | karsiori | CC0 | `art/world/chest_*.png` |
+| Portal | [Portals](https://opengameart.org/content/portals) | OpenGameArt | CC0 | `art/world/portal_rings.png` |
+| Diken | [Animated Traps](https://opengameart.org/content/animated-traps) | stealthix | CC0 | `art/traps/spike_trap.png` |
+| Ezici, sarkaç | [Industrial Traps 2D](https://opengameart.org/node/72801) (kesilip küçültüldü) | OpenGameArt | CC0 | `art/traps/` |
+| Ateş heykelinin alevi | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Hell Beast) | Luis Zuno (ansimuz) | CC0 | `art/traps/fire_pillar.png` |
+| Zemin taşı, arka planlar | [GothicVania Church](https://opengameart.org/content/gothicvania-church-pack), [Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) | Luis Zuno (ansimuz) | CC0 | `art/tiles/`, `art/parallax/` |
+| Eşya ikonları, HUD ikonları | [496 pixel art icons](https://opengameart.org/node/39455) | Henrique Lazarini (7Soul1) | CC0 | `art/items/`, `art/ui/` |
+| Arbalet, bıçak, bomba ikonu ve oyuncu mermileri | [Idylwild's Aerial Arsenal](https://opengameart.org/node/172926) | Idylwild | CC0 | `art/items/`, `art/projectiles/` |
+| Dokunmatik tuş ikonları | [Game Icons](https://kenney.nl/assets/game-icons) | Kenney | CC0 | `art/ui/touch_*.png` |
+
+## Yazı tipleri
+
+| Ne | Kaynak | Yapımcı | Lisans |
+|---|---|---|---|
+| Arayüz yazısı | [Pixeloid](https://ggbot.itch.io/pixeloid-font) | GGBotNet | SIL OFL 1.1 (`art/fonts/Pixeloid-OFL.txt`) |
+| Başlıklar | [Vyaz Pixel](https://ggbot.itch.io/vyaz-pixel-font) | GGBotNet | CC0 |
+
+## Müzik
+
+| Ne | Kaynak | Yapımcı | Lisans |
+|---|---|---|---|
+| Unutulmuş Mahzen ve kamp | [Heavy Dungeon](https://opengameart.org/content/heavy-dungeon) | MintoDog | CC0 |
+| Batık Kale | [Bravery Vampire](https://opengameart.org/content/bravery-vampire) | MintoDog | CC0 |
+| Kül Tapınağı | [Bravery Demon](https://opengameart.org/content/bravery-demon) | MintoDog | CC0 |
+| Boss kısımları | [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1) | MintoDog | CC0 |
+
 ## Sesler
 
 | Ne | Kaynak | Yapımcı | Lisans |

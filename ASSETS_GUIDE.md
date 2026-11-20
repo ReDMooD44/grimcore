@@ -7,18 +7,24 @@ boyutu ve oyuna nasıl takılacağını söylüyor.
 
 ## Durum
 
-**Takıldı** (lisanslar ve kaynaklar [CREDITS.md](CREDITS.md)'de):
-oyuncu (Fire Knight), 12 düşmanın ve 3 bossun hepsi, Kül Büyücüsü'nün ateş
-topu ve Zıpkıncı'nın mızrağı, 9 ses (çeşitleriyle). Karakter görselleri
-`scripts/visual/skin_catalog.gd`'deki katalogdan okunuyor; aşağıdaki
-"bağlantı gerekiyor" notları oyuncu, düşman ve mermi için artık geçersiz,
-yeni bir karakter eklemek katalogda bir satır.
+**Takıldı** (lisanslar ve kaynaklar [CREDITS.md](CREDITS.md)'de): oyuncu,
+12 düşman ve 3 boss, düşman ve oyuncu mermileri, tapınak, sandık, portal,
+diken, ezici, sarkaç, ateş heykeli, zemin/duvar/platform taşı, üç bölgenin
+uzak arka planı, 32 eşya ikonu, HUD ve dokunmatik tuş ikonları, yazı
+tipleri, 9 ses ve 4 müzik. Takma yolları:
 
-**Hâlâ yer tutucu:** zemin ve duvar döşemeleri, tuzaklar, tapınak,
-sandık, portal, tezgâh, arena duvarı, Kemik Okçu'nun oku, oyuncunun
-mermileri, eşya ikonları, HUD ve dokunmatik tuş ikonları, menü teması,
-müzik, yazı tipi (denenen Pixel Operator'da ğ, ş, İ yok), kamptaki
-kuklalar.
+- karakter, düşman, mermi, sandık, portal, tapınak: `scripts/visual/skin_catalog.gd`
+- tuzaklar ve oyuncu mermileri: `scripts/visual/trap_skins.gd`
+- eşya ikonları: `art/items/<eşya>.png` (dosyayı koymak yeterli)
+- dokunmatik tuşlar: `art/ui/touch_<eylem>.png`
+- zemin: `art/tiles/stone_fill.png`, `stone_top.png`; ton `data/looks/*.tres` `tile_tint`
+- arka plan: `art/parallax/<bölge>_far.png` (mid ve fog hâlâ kodla)
+- müzik: `audio/music/<parça>.ogg`
+
+**Hâlâ yer tutucu:** dükkân tezgâhı, kamptaki kuklalar, zehirli su,
+düşen/hareketli platformun kendine özel görseli (taş dokusu alıyor),
+ok atar tuzağının gövdesi, Kemik Okçu'nun oku, menü teması (paneller ve
+düğmeler Godot'nun varsayılanı), kamp ve ana menü müziği.
 
 İki tür madde var:
 

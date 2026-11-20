@@ -86,6 +86,10 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   animasyonlu görseli (duruş, yürüme, saldırı, hasar, ölüm), iki düşman
   mermisi ve Kenney sesleri. Kaynaklar ve lisanslar [CREDITS.md](CREDITS.md);
   iki bossun dosyası lisans gereği depoda değil (`art/_ozel/`).
+- **Dünya görselleri ve müzik**: taş zemin ve bölgeye göre Gothicvania arka
+  planları, sandık, portal, tapınak kristali, tuzak görselleri, eşya ve tuş
+  ikonları, Pixeloid ve Vyaz yazı tipleri, bölge ve boss müzikleri
+  (yumuşak geçişli). Hepsi [CREDITS.md](CREDITS.md)'de.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -251,9 +255,9 @@ derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
-- **`tests/skin_test.tscn`** (24 kontrol): **katalog** (dosyalar, kare sayıları, her düşmanın görünüşü, paylaşılan kareler, ekrandaki boy), **oyuncu** (görsel, gizli çokgenler, duruş, saldırının süreye sığması, dash, hasar, dönme), **düşmanlar** (iskelet, tonlu okçu, yürüme, saldırı, ölüm, özel klasörsüz boss, görünüşsüz düşman), **mermiler** (ateş topu).
-- **`tests/visual_test.tscn`** (36 kontrol): **bölge görünüşleri** (sahneden seçim, ton aralığı, dokuların üretimi, hızı, önbelleği, dikişsizliği), **atmosfer katmanları** (ton, arkada ve ışıksız üç paralaks, kaydırma sırası, kameraya bağlı parçacıklar, tekrar uygulama, kalite), **ışıklar** (oyuncu, tapınak, portal, tek doku, ekran dışında kapanma, titreşim, pil tasarrufu), **gerçek kısım** (1-1'de en fazla 4 açık ışık), **efekt katmanı**, **fps göstergesi**.
-- **`tests/feel_test.tscn`** (41 kontrol): **olay kanalı** (düşmana vuruş, kritik ve ağır vuruş, hasar alma, ölüm, dash, zıplama, iniş, savurma; olay hasar hesaplandıktan sonra), **dünya donması** (süreler, bütün dünya donup geri akıyor, çifte donma yok, düşmanın vuruşu ve duraklatılmış oyun dondurmuyor), **kamera sarsıntısı** (sarsılıp yerine dönme, güç sırası), **hasar sayıları** (konum, kritik büyük ve altın, süzülme, silinme), **parçacıklar** (kıvılcım, toz, dağılma, tek atım, silinme), **AudioManager** (yer tutucu sesler, perde aralığı, SFX kanalı, 30 ms kuralı, duraklatılmışken çalma, düğme tıklaması, olay sesleri).
+- **`tests/skin_test.tscn`** (38 kontrol): **katalog** (dosyalar, kare sayıları, her düşmanın görünüşü, paylaşılan kareler, ekrandaki boy), **oyuncu** (görsel, gizli çokgenler, duruş, saldırının süreye sığması, dash, hasar, dönme), **düşmanlar** (iskelet, tonlu okçu, yürüme, saldırı, ölüm, özel klasörsüz boss, görünüşsüz düşman), **mermiler** (ateş topu).
+- **`tests/visual_test.tscn`** (37 kontrol): **bölge görünüşleri** (sahneden seçim, ton aralığı, dokuların üretimi, hızı, önbelleği, dikişsizliği), **atmosfer katmanları** (ton, arkada ve ışıksız üç paralaks, kaydırma sırası, kameraya bağlı parçacıklar, tekrar uygulama, kalite), **ışıklar** (oyuncu, tapınak, portal, tek doku, ekran dışında kapanma, titreşim, pil tasarrufu), **gerçek kısım** (1-1'de en fazla 4 açık ışık), **efekt katmanı**, **fps göstergesi**.
+- **`tests/feel_test.tscn`** (46 kontrol): **olay kanalı** (düşmana vuruş, kritik ve ağır vuruş, hasar alma, ölüm, dash, zıplama, iniş, savurma; olay hasar hesaplandıktan sonra), **dünya donması** (süreler, bütün dünya donup geri akıyor, çifte donma yok, düşmanın vuruşu ve duraklatılmış oyun dondurmuyor), **kamera sarsıntısı** (sarsılıp yerine dönme, güç sırası), **hasar sayıları** (konum, kritik büyük ve altın, süzülme, silinme), **parçacıklar** (kıvılcım, toz, dağılma, tek atım, silinme), **AudioManager** (yer tutucu sesler, perde aralığı, SFX kanalı, 30 ms kuralı, duraklatılmışken çalma, düğme tıklaması, olay sesleri).
 - **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile hemen dinlenme ve ardından menü,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
