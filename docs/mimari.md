@@ -293,6 +293,27 @@ gelen ateşi ve oku karşılıyor.
 - Savaş koduna tek dokunuş: `Player._on_hit_landed` oyuncunun kendi
   donmasını artık başlatmıyor (çifte donma olmasın).
 
+## Atmosfer ve ışık
+
+- `Atmosphere` (autoload) kısım ya da kamp sahnesi yüklenince sahneye
+  `Atmosphere` düğümü ekliyor: `CanvasModulate` (bölgenin tonu), üç
+  `Parallax2D` (z −100…−90, yalnızca yatayda paralaks: `Parallax2D`
+  `position`'ı kendisi yazdığı için yer `scroll_offset` ile) ve kameraya
+  bağlı tek `GPUParticles2D`. Görünüş `ZoneLook`'ta (`data/looks/`);
+  katman dokusu önce `res://art/parallax/<bölge>_<katman>.png`, yoksa
+  `BackdropTextures` (bir kez üretilip saklanıyor, bölge başına ~4 ms).
+- Işıklar `PointLight2D`, gölgesiz, hepsi aynı 128 px doku. Oyuncu,
+  tapınak ve portallara `node_added` ile bağlanıyor. Saniyede 5 kez
+  kameranın gördüğü alan hesaplanıp dışındaki ışıklar kapatılıyor (GL
+  Compatibility'de her ışık menzilindeki her şeyi yeniden çiziyor).
+  Paralaks `light_mask = 0`: ışık arka planı yeniden çizmiyor.
+- Kalite: Pil tasarrufu yalnızca oyuncu ışığı, sis yok, 24 parçacık;
+  Dengeli 40; Yüksek 64.
+- Hasar sayıları ve vuruş parçacıkları `GameFeel`'in dünyayı izleyen
+  CanvasLayer'ında (`follow_viewport`): karanlık tondan etkilenmiyor.
+- Ölçüm: konsolda `fps` (köşede FPS ve açık ışık). Ekran görüntüsü:
+  `tests/preview/atmosphere_shots.tscn` (pencereli, yalıtılmış kayıt).
+
 ## Buradan sonrası
 
 Çekirdeğin üzerine gelecek şeyler için hazır olan yerler:

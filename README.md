@@ -76,6 +76,12 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   zıplama, iniş, ölüm, menü tıklaması. Perde her seferinde 0.9–1.1.
   `audio/sfx/<ad>.ogg` ya da `.wav` konunca o çalıyor; yoksa kodla
   üretilmiş yer tutucu ses.
+- **Atmosfer** (`Atmosphere`): bölgeye göre karanlık ortam tonu, oyuncunun
+  etrafında sıcak ışık, tapınaklarda mavi, portallarda mor ışık; üç
+  katmanlı paralaks (uzak siluet, sütunlar, sis) ve havada süzülen
+  toz/kabarcık/kül. Ekran dışındaki ışıklar kapanıyor; kalite ayarı
+  (Pil tasarrufu) ışığı ve parçacığı azaltıyor. Görünüşler
+  `data/looks/*.tres`'te, gerçek görseller için [ASSETS_GUIDE.md](ASSETS_GUIDE.md).
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -95,7 +101,7 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | beş test paketini ekransız çalıştırır |
+| `test.cmd` | altı test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
 (`scenes/ui/main_menu.tscn`); kamp `scenes/levels/test_arena.tscn`.
@@ -234,13 +240,14 @@ kendi `test_saves\` klasörlerini kullanıyorlar.
 test.cmd
 ```
 
-Beş paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
+Altı paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
 projeyi içe aktarıyor (yeni `class_name`'ler derlensin), her paket için bir
 zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart koşuyor:
 derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
+- **`tests/visual_test.tscn`** (36 kontrol): **bölge görünüşleri** (sahneden seçim, ton aralığı, dokuların üretimi, hızı, önbelleği, dikişsizliği), **atmosfer katmanları** (ton, arkada ve ışıksız üç paralaks, kaydırma sırası, kameraya bağlı parçacıklar, tekrar uygulama, kalite), **ışıklar** (oyuncu, tapınak, portal, tek doku, ekran dışında kapanma, titreşim, pil tasarrufu), **gerçek kısım** (1-1'de en fazla 4 açık ışık), **efekt katmanı**, **fps göstergesi**.
 - **`tests/feel_test.tscn`** (39 kontrol): **olay kanalı** (düşmana vuruş, kritik ve ağır vuruş, hasar alma, ölüm, dash, zıplama, iniş, savurma; olay hasar hesaplandıktan sonra), **dünya donması** (süreler, bütün dünya donup geri akıyor, çifte donma yok, düşmanın vuruşu ve duraklatılmış oyun dondurmuyor), **kamera sarsıntısı** (sarsılıp yerine dönme, güç sırası), **hasar sayıları** (konum, kritik büyük ve altın, süzülme, silinme), **parçacıklar** (kıvılcım, toz, dağılma, tek atım, silinme), **AudioManager** (yer tutucu sesler, perde aralığı, SFX kanalı, 30 ms kuralı, duraklatılmışken çalma, düğme tıklaması, olay sesleri).
 - **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile hemen dinlenme ve ardından menü,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
@@ -338,10 +345,11 @@ scripts/
   feel/               FeelEvents, GameFeel, vuruş donması, sarsıntı, hasar
                       sayıları, parçacıklar, ses bağlantıları
   audio/              AudioManager, yer tutucu sesler
+  visual/             Atmosphere, ZoneLook, paralaks dokuları
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
 scenes/               player, enemies, world, traps, levels (kamp), levels/zones (kısımlar)
-tests/                beş test paketi ve ortak TestKit
+tests/                altı test paketi ve ortak TestKit
 tools/                veri ve sahne üreticileri
 ```
 
