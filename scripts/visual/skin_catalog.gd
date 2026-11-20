@@ -127,6 +127,24 @@ const SKINS := {
 			&"hurt": {"file": "nightborne.png", "start": 69, "n": 5, "fps": 14, "cols": 23},
 			&"death": {"file": "nightborne.png", "start": 92, "n": 23, "fps": 18, "cols": 23},
 		}},
+	# Dünya nesneleri: idle duruş; sandıkta open, portalda locked.
+	&"chest_wood": {"base": "res://art/world/", "frame": Vector2i(48, 36), "height": 30.0, "prop": true,
+		"anims": {
+			&"idle": {"file": "chest_wood.png", "n": 1, "fps": 1},
+			&"open": {"file": "chest_wood.png", "start": 1, "n": 4, "fps": 12},
+		}},
+	&"chest_gold": {"base": "res://art/world/", "frame": Vector2i(40, 25), "height": 26.0, "prop": true,
+		"anims": {
+			&"idle": {"file": "chest_gold.png", "n": 1, "fps": 1},
+			&"open": {"file": "chest_gold.png", "start": 1, "n": 4, "fps": 12},
+		}},
+	&"portal": {"base": "res://art/world/", "frame": Vector2i(32, 32), "height": 112.0, "prop": true,
+		"anims": {
+			&"idle": {"file": "portal_rings.png", "start": 8, "n": 8, "fps": 10, "loop": true, "cols": 4},
+			&"locked": {"file": "portal_rings.png", "start": 16, "n": 1, "fps": 1, "cols": 4},
+		}},
+	&"shrine": {"base": "res://art/world/", "frame": Vector2i(64, 64), "height": 46.0, "prop": true,
+		"anims": {&"idle": {"file": "shrine_crystal.png", "n": 12, "fps": 10, "loop": true}}},
 	# Mermiler
 	&"fireball": {"base": "res://art/enemies/gothicvania/", "frame": Vector2i(26, 26), "height": 16.0, "projectile": true,
 		"anims": {&"idle": {"file": "fireball.png", "n": 3, "fps": 12, "loop": true}}},

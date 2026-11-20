@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _test_player()
 	await _test_enemies()
 	await _test_projectile()
+	await _test_props()
 	await _test_font()
 
 	finish()
@@ -194,6 +195,51 @@ func _test_projectile() -> void:
 	mage.queue_free()
 	if shot != null:
 		shot.queue_free()
+	await _step(3)
+
+
+# ---------------------------------------------------------------------------
+# Dünya nesneleri
+# ---------------------------------------------------------------------------
+
+func _place(path: String, x: float) -> Node2D:
+	var node := load(path).instantiate() as Node2D
+	node.position = Vector2(x, 0.0)
+	return node
+
+
+func _test_props() -> void:
+	section("Dünya nesneleri")
+	var chest := _place("res://scenes/world/chest.tscn", 600.0) as Chest
+	chest.persist_id = "test/skin_chest"
+	var gold_chest := _place("res://scenes/world/chest.tscn", 700.0) as Chest
+	gold_chest.persist_id = "test/skin_chest_item"
+	gold_chest.item_id = &"kan_yuzugu"
+	var portal := _place("res://scenes/world/portal.tscn", 800.0)
+	var shrine := _place("res://scenes/world/shrine.tscn", 1000.0)
+	for node in [chest, gold_chest, portal, shrine]:
+		_world.add_child(node)
+	await _step(3)
+	var chest_rig := chest.get_node_or_null(NodePath(SkinRig.NAME)) as SkinRig
+	_check("sandıkta ahşap sandık görseli, kapalıyken idle",
+		chest_rig != null and chest_rig.skin == &"chest_wood" and chest_rig.current() == &"idle")
+	_check("eşyalı sandık altın", gold_chest.get_node_or_null(NodePath(SkinRig.NAME)) != null
+		and (gold_chest.get_node(NodePath(SkinRig.NAME)) as SkinRig).skin == &"chest_gold")
+	_check("sandığın çokgenleri gizli (açılınca da geri gelmiyor)",
+		not (chest.get_node(^"Closed/Box") as CanvasItem).visible and not (chest.get_node(^"Opened/Box") as CanvasItem).visible)
+	GameState.collect("test/skin_chest", 0, 0, &"")
+	chest._refresh_look()
+	await _step(2)
+	_check("açılınca açılma animasyonu", chest_rig != null and chest_rig.current() == &"open")
+	_check("açık sandığın çokgenleri yine gizli", not (chest.get_node(^"Opened/Box") as CanvasItem).visible)
+	var portal_rig := portal.get_node_or_null(NodePath(SkinRig.NAME)) as SkinRig
+	_check("açık portalda dönen halka", portal_rig != null and portal_rig.current() == &"idle")
+	var shrine_rig := shrine.get_node_or_null(NodePath(SkinRig.NAME)) as SkinRig
+	_check("tapınakta kristal, taş kaide kalıyor",
+		shrine_rig != null and shrine_rig.skin == &"shrine" and (shrine.get_node(^"Visual/Base") as CanvasItem).visible
+		and not (shrine.get_node(^"Visual/Crystal") as CanvasItem).visible)
+	for node in [chest, gold_chest, portal, shrine]:
+		node.queue_free()
 	await _step(3)
 
 

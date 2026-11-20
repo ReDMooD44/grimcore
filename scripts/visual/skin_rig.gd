@@ -14,8 +14,11 @@ extends AnimatedSprite2D
 ##            (uyarı + vuruş + toparlanma süresine yayılmış), Dead -> death,
 ##            can düşünce kısa hurt.
 ##   mermi    tek döngü.
+##   sandık   kapalıyken idle; açılınca open bir kez (yüklenirken açıksa son
+##            karede).
+##   portal   açıkken idle (dönen halka), kapalıyken locked (karanlık kemer).
 
-enum Kind { PLAYER, ENEMY, PROJECTILE }
+enum Kind { PLAYER, ENEMY, PROJECTILE, CHEST, PORTAL, LOOP }
 
 const NAME := &"Skin"
 const HURT_TIME := 0.22
@@ -41,6 +44,9 @@ func setup(owner_node: Node, skin_id: StringName, rig_kind: Kind, tint: Color = 
 	scale = Vector2(size, size)
 	if kind == Kind.ENEMY:
 		(owner_node as Enemy).health_changed.connect(_on_health_changed)
+	if kind == Kind.CHEST and owner_node.is_open():
+		_physics_process(0.0)
+		return
 	_show(&"idle", true)
 
 
@@ -58,6 +64,16 @@ func _physics_process(delta: float) -> void:
 		Kind.ENEMY:
 			_hurt_left = maxf(_hurt_left - delta, 0.0)
 			_update_enemy()
+		Kind.CHEST:
+			var opened: bool = _owner.is_open()
+			if opened and _current != &"open":
+				var already := _current == &""
+				_show(&"open")
+				if already:
+					frame = sprite_frames.get_frame_count(&"open") - 1
+					stop()
+		Kind.PORTAL:
+			_show(&"idle" if _owner.is_open() else &"locked")
 
 
 func _update_player() -> void:

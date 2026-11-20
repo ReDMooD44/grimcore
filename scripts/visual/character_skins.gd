@@ -15,7 +15,7 @@ const KEEP := [&"Telegraph", &"Shield"]
 
 func _ready() -> void:
 	get_tree().node_added.connect(func(node: Node) -> void:
-		if node is Player or node is Enemy or node is EnemyProjectile:
+		if node is Player or node is Enemy or node is EnemyProjectile or node is Chest or node is Portal or node is Shrine:
 			_attach.call_deferred(node))
 
 
@@ -29,6 +29,8 @@ func _attach(node: Node) -> SkinRig:
 		return null
 	if node is EnemyProjectile:
 		return _attach_projectile(node)
+	if node is Chest or node is Portal or node is Shrine:
+		return _attach_prop(node)
 	var visual := node.get_node_or_null(^"Visual") as Node2D
 	if visual == null or visual.has_node(NodePath(SkinRig.NAME)):
 		return null
@@ -46,6 +48,37 @@ func _attach(node: Node) -> SkinRig:
 	visual.add_child(rig)
 	visual.move_child(rig, 0)
 	_hide_placeholders(visual)
+	return rig
+
+
+## Sandık, portal, tapınak. Tapınağın taş kaidesi (Base) kalıyor, kristal
+## sprite onun üstünde.
+func _attach_prop(node: Node2D) -> SkinRig:
+	if node.has_node(NodePath(SkinRig.NAME)):
+		return null
+	var skin := &"shrine"
+	var kind := SkinRig.Kind.LOOP
+	if node is Chest:
+		skin = &"chest_gold" if (node as Chest).item_id != &"" else &"chest_wood"
+		kind = SkinRig.Kind.CHEST
+	elif node is Portal:
+		skin = &"portal"
+		kind = SkinRig.Kind.PORTAL
+	if not SkinCatalog.available(skin):
+		return null
+	var rig := SkinRig.new()
+	rig.setup(node, skin, kind)
+	node.add_child(rig)
+	node.move_child(rig, 0)
+	if node is Shrine:
+		rig.position = Vector2(0.0, -10.0)
+	for child in node.get_children():
+		if child is Polygon2D:
+			child.visible = false
+		elif child.name == &"Visual" or child.name == &"Closed" or child.name == &"Opened":
+			for part in child.get_children():
+				if part is Polygon2D and part.name != &"Base":
+					part.visible = false
 	return rig
 
 
