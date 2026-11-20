@@ -104,8 +104,13 @@ func _test_hit_stop() -> void:
 	_check("oyuncunun vuruşu bütün dünyayı donduruyor", Engine.time_scale < 0.5,
 		"time_scale %.2f" % Engine.time_scale)
 	_check("oyuncunun kendi donması yok (çifte donma olmasın)", _player._hit_stop == 0.0)
+	var started := Time.get_ticks_msec()
 	var back := await _wait_until(func() -> bool: return is_equal_approx(Engine.time_scale, 1.0), 12)
+	var real_ms := Time.get_ticks_msec() - started
 	_check("0.07 sn sonra dünya yeniden akıyor", back, "time_scale %.2f" % Engine.time_scale)
+	# Fizik karesi sayısı zaman ölçeğiyle azalsaydı donma gerçek zamanda
+	# 20 kat uzardı (telefonda 1.4 sn).
+	_check("donma gerçek zamanda da kısa (fizik kareleri yavaşlamıyor)", real_ms < 250, "%d ms" % real_ms)
 
 	await _step(12)
 	_player.hurtbox.take_hit(_packet(3, false, null, enemy))
