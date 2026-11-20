@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _test_hit_stop()
 	await _test_camera_shake()
 	await _test_damage_numbers()
+	await _test_particles()
 
 	finish()
 
@@ -188,6 +189,45 @@ func _test_damage_numbers() -> void:
 	_check("sayı yukarı süzülüyor", crit != null and is_instance_valid(crit) and crit.global_position.y < start_y)
 	var gone := await _wait_until(func() -> bool: return _numbers().is_empty(), 120)
 	_check("sayılar sönüp siliniyor", gone)
+	enemy.queue_free()
+	await _step(5)
+
+
+# ---------------------------------------------------------------------------
+# Parçacıklar
+# ---------------------------------------------------------------------------
+
+func _bursts(kind: StringName) -> Array[ParticleBurst]:
+	var found: Array[ParticleBurst] = []
+	for node in get_tree().current_scene.get_children():
+		if node is ParticleBurst and not node.is_queued_for_deletion() and node.kind == kind:
+			found.append(node)
+	return found
+
+
+func _test_particles() -> void:
+	section("Parçacıklar")
+	var enemy := await _fresh_enemy(200.0)
+	enemy.hurtbox.take_hit(_packet(2, false, ATTACK_1, _player))
+	var sparks := _bursts(&"hit_spark")
+	_check("vuruşta kıvılcım (tek atımlık GPUParticles2D)",
+		sparks.size() == 1 and sparks[0] is GPUParticles2D and sparks[0].one_shot and sparks[0].emitting)
+	FeelEvents.dash.emit(Vector2(10.0, 0.0), -1)
+	var dash_dust := _bursts(&"dust")
+	_check("dash'te toz, dash yönünün tersine savruluyor",
+		dash_dust.size() == 1 and dash_dust[0].scale.x > 0.0)
+	FeelEvents.landed.emit(Vector2(30.0, 0.0))
+	_check("yere inişte toz", _bursts(&"dust").size() == 2)
+	FeelEvents.enemy_died.emit(Vector2(200.0, 0.0))
+	_check("düşman ölünce dağılma efekti", _bursts(&"death_burst").size() == 1)
+	_check("her efekt ayrı sahne, dokusu sonradan sprite ile değiştirilebilir",
+		ResourceLoader.exists("res://scenes/feel/hit_spark.tscn")
+		and ResourceLoader.exists("res://scenes/feel/dust.tscn")
+		and ResourceLoader.exists("res://scenes/feel/death_burst.tscn")
+		and "texture" in sparks[0] if not sparks.is_empty() else false)
+	var gone := await _wait_until(func() -> bool:
+		return _bursts(&"hit_spark").is_empty() and _bursts(&"dust").is_empty() 			and _bursts(&"death_burst").is_empty(), 120)
+	_check("ömrü bitince efektler siliniyor", gone)
 	enemy.queue_free()
 	await _step(5)
 
