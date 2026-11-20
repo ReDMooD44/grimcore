@@ -122,6 +122,9 @@ func _test_layers() -> void:
 		var sprite := layers[i].get_node_or_null(^"Sprite") as Sprite2D
 		textured = textured and sprite != null and sprite.texture == look.texture_for(ZoneLook.LAYERS[i])
 	_check("katmanların dokusu görünüşten (PNG ya da yer tutucu)", textured)
+	var unlit := layers.all(func(p: Parallax2D) -> bool:
+		return (p.get_node(^"Sprite") as Sprite2D).light_mask == 0)
+	_check("arka plan ışık almıyor (ışıklar onu yeniden çizmiyor)", unlit)
 	_check("uzak katman yakından yavaş kayıyor",
 		layers.size() == 3 and layers[0].scroll_scale.x < layers[1].scroll_scale.x
 		and layers[1].scroll_scale.x < layers[2].scroll_scale.x)

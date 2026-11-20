@@ -30,8 +30,8 @@ const MOTES_NAME := &"AmbientMotes"
 const MOTES := {"pil": 24, "dengeli": 40, "yuksek": 64}
 ## Katman: kaydırma oranı, dokunun büyütmesi, z sırası, tabanın dünyadaki y'si.
 const PARALLAX := {
-	&"far": {"scroll": 0.15, "scale": 2.0, "z": -100, "base": 160.0},
-	&"mid": {"scroll": 0.4, "scale": 2.0, "z": -95, "base": 120.0},
+	&"far": {"scroll": 0.15, "scale": 2.0, "z": -100, "base": 30.0},
+	&"mid": {"scroll": 0.4, "scale": 1.6, "z": -95, "base": 14.0},
 	&"fog": {"scroll": 0.7, "scale": 4.0, "z": -90, "base": -40.0},
 }
 
@@ -230,9 +230,12 @@ static func _parallax(zone_look: ZoneLook, layer: StringName) -> Parallax2D:
 	var scale_by: float = info.scale
 	var parallax := Parallax2D.new()
 	parallax.name = "Parallax_%s" % layer
-	parallax.scroll_scale = Vector2(info.scroll, info.scroll)
+	# Yalnızca yatayda paralaks; dikeyde dünyayla birlikte (taban hep zeminin
+	# altında kalsın). Parallax2D position'ı kendisi yazıyor: kaydırma
+	# scroll_offset ile.
+	parallax.scroll_scale = Vector2(info.scroll, 1.0)
 	parallax.z_index = info.z
-	parallax.position = Vector2(0.0, info.base)
+	parallax.scroll_offset = Vector2(0.0, info.base)
 	parallax.repeat_size = Vector2(texture.get_width() * scale_by, 0.0)
 	parallax.repeat_times = 3
 	var sprite := Sprite2D.new()
@@ -241,6 +244,9 @@ static func _parallax(zone_look: ZoneLook, layer: StringName) -> Parallax2D:
 	sprite.centered = false
 	sprite.scale = Vector2(scale_by, scale_by)
 	sprite.position = Vector2(0.0, -texture.get_height() * scale_by)
+	# Arka plan ışık almıyor: uzak dağı oyuncunun feneri aydınlatmasın, ve
+	# her ışık bu büyük dokuları yeniden çizmesin (GL Compatibility'de ucuz).
+	sprite.light_mask = 0
 	parallax.add_child(sprite)
 	if layer != &"fog":
 		# Siluetin altı dolu: kamera aşağı inince boşluk görünmesin.
@@ -248,6 +254,7 @@ static func _parallax(zone_look: ZoneLook, layer: StringName) -> Parallax2D:
 		below.color = zone_look.layer_color(layer)
 		below.size = Vector2(texture.get_width() * scale_by, 2000.0)
 		below.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		below.light_mask = 0
 		parallax.add_child(below)
 	return parallax
 

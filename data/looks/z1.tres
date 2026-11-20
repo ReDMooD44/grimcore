@@ -6,8 +6,8 @@
 script = ExtResource("1_look")
 id = &"z1"
 tint = Color(0.62, 0.62, 0.72, 1)
-far_color = Color(0.14, 0.15, 0.21, 1)
-mid_color = Color(0.095, 0.1, 0.14, 1)
+far_color = Color(0.22, 0.24, 0.33, 1)
+mid_color = Color(0.13, 0.135, 0.19, 1)
 fog_color = Color(0.5, 0.55, 0.66, 0.22)
 player_light = Color(1, 0.85, 0.62, 1)
 shrine_light = Color(0.56, 0.85, 1, 1)
