@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/feel/game_feel.gd" id="1_feel"]
 [ext_resource type="Script" path="res://scripts/feel/hit_stop.gd" id="2_stop"]
 [ext_resource type="Script" path="res://scripts/feel/camera_shake.gd" id="3_shake"]
 [ext_resource type="Script" path="res://scripts/feel/damage_numbers.gd" id="4_numbers"]
 [ext_resource type="Script" path="res://scripts/feel/particle_fx.gd" id="5_particles"]
+[ext_resource type="Script" path="res://scripts/feel/sound_cues.gd" id="6_sounds"]
 
 [node name="GameFeel" type="Node"]
 script = ExtResource("1_feel")
@@ -20,3 +21,6 @@ script = ExtResource("4_numbers")
 
 [node name="ParticleFx" type="Node" parent="."]
 script = ExtResource("5_particles")
+
+[node name="SoundCues" type="Node" parent="."]
+script = ExtResource("6_sounds")

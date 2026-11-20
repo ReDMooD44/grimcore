@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _test_camera_shake()
 	await _test_damage_numbers()
 	await _test_particles()
+	await _test_audio()
 
 	finish()
 
@@ -228,6 +229,74 @@ func _test_particles() -> void:
 	var gone := await _wait_until(func() -> bool:
 		return _bursts(&"hit_spark").is_empty() and _bursts(&"dust").is_empty() 			and _bursts(&"death_burst").is_empty(), 120)
 	_check("ömrü bitince efektler siliniyor", gone)
+	enemy.queue_free()
+	await _step(5)
+
+
+# ---------------------------------------------------------------------------
+# Ses
+# ---------------------------------------------------------------------------
+
+func _test_audio() -> void:
+	section("AudioManager")
+	var heard: Array[StringName] = []
+	AudioManager.played.connect(func(sound: StringName) -> void: heard.append(sound))
+
+	var missing: Array = []
+	for sound in AudioManager.SOUNDS:
+		var stream := AudioManager.stream_for(sound)
+		if not stream is AudioStreamWAV or (stream as AudioStreamWAV).data.size() < 200:
+			missing.append(sound)
+	_check("dosya yokken her ses için kodla üretilmiş yer tutucu var", missing.is_empty(), str(missing))
+
+	var pitches := {}
+	var in_range := true
+	for _i in 200:
+		var pitch := AudioManager.random_pitch()
+		in_range = in_range and pitch >= 0.9 and pitch <= 1.1
+		pitches[snappedf(pitch, 0.001)] = true
+	_check("perde 0.9–1.1 arasında ve her seferinde farklı", in_range and pitches.size() > 20,
+		"%d farklı" % pitches.size())
+
+	await _step(4)
+	var player := AudioManager.play(&"hit")
+	_check("ses SFX kanalında, perdesi aralıkta çalıyor",
+		player != null and player.bus == &"SFX" and player.pitch_scale >= 0.9 and player.pitch_scale <= 1.1)
+	_check("aynı ses 30 ms içinde ikinci kez çalmıyor", AudioManager.play(&"hit") == null)
+	await _step(4)
+
+	get_tree().paused = true
+	var in_pause := AudioManager.play(&"click")
+	var runs := in_pause != null and in_pause.can_process()
+	get_tree().paused = false
+	_check("oyun duraklatılmışken de çalıyor (menü)", runs)
+	await _step(4)
+
+	var button := Button.new()
+	get_tree().current_scene.add_child(button)
+	await _step(2)
+	heard.clear()
+	button.pressed.emit()
+	_check("arayüz düğmesine basınca tıklama sesi", heard.has(&"click"), str(heard))
+	button.queue_free()
+
+	var enemy := await _fresh_enemy(200.0)
+	heard.clear()
+	enemy.hurtbox.take_hit(_packet(2, false, ATTACK_1, _player))
+	await _step(4)
+	enemy.hurtbox.take_hit(_packet(2, true, ATTACK_1, _player))
+	_check("vuruşta darbe, kritikte kritik sesi", heard.has(&"hit") and heard.has(&"crit"), str(heard))
+	await _step(4)
+	heard.clear()
+	FeelEvents.swing.emit(Vector2.ZERO)
+	FeelEvents.dash.emit(Vector2.ZERO, 1)
+	FeelEvents.jumped.emit(Vector2.ZERO)
+	FeelEvents.landed.emit(Vector2.ZERO)
+	FeelEvents.enemy_died.emit(Vector2.ZERO)
+	FeelEvents.player_hurt.emit(Vector2.ZERO, 3)
+	var wanted := [&"swing", &"dash", &"jump", &"land", &"death", &"hurt"]
+	var all_heard := wanted.all(func(sound: StringName) -> bool: return heard.has(sound))
+	_check("savurma, dash, zıplama, iniş, ölüm ve hasar alma sesleri", all_heard, str(heard))
 	enemy.queue_free()
 	await _step(5)
 

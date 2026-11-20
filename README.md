@@ -66,6 +66,16 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   başka bir şey yok.
 - **Siluetli envanter**: karakterin üstünde beş yuva, yuvaya dokununca
   ona uyan eşyalar; yanında bütün statlar.
+- **Vuruş hissi** (`scenes/feel/game_feel.tscn`): oyuncunun vuruşunda bütün
+  dünya kısa süre donuyor (0.04 sn; 3. vuruşta 0.06, kritikte 0.07),
+  kamera sarsılıyor (hasar alınca daha belirgin), düşmanın üstünde yukarı
+  süzülen hasar sayısı (kritik büyük ve altın), vuruşta kıvılcım, dash ve
+  inişte toz, ölen düşmanda dağılma. Hepsi savaş koduna dokunmadan
+  sinyallerden besleniyor.
+- **Ses** (`AudioManager`): savurma, darbe, kritik, hasar alma, dash,
+  zıplama, iniş, ölüm, menü tıklaması. Perde her seferinde 0.9–1.1.
+  `audio/sfx/<ad>.ogg` ya da `.wav` konunca o çalıyor; yoksa kodla
+  üretilmiş yer tutucu ses.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
 
 Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
@@ -224,13 +234,14 @@ kendi `test_saves\` klasörlerini kullanıyorlar.
 test.cmd
 ```
 
-Dört paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
+Beş paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
 projeyi içe aktarıyor (yeni `class_name`'ler derlensin), her paket için bir
 zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart koşuyor:
 derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
+- **`tests/feel_test.tscn`** (38 kontrol): **olay kanalı** (düşmana vuruş, kritik ve ağır vuruş, hasar alma, ölüm, dash, zıplama, iniş, savurma; olay hasar hesaplandıktan sonra), **dünya donması** (süreler, bütün dünya donup geri akıyor, çifte donma yok, düşmanın vuruşu ve duraklatılmış oyun dondurmuyor), **kamera sarsıntısı** (sarsılıp yerine dönme, güç sırası), **hasar sayıları** (konum, kritik büyük ve altın, süzülme, silinme), **parçacıklar** (kıvılcım, toz, dağılma, tek atım, silinme), **AudioManager** (yer tutucu sesler, perde aralığı, SFX kanalı, 30 ms kuralı, duraklatılmışken çalma, düğme tıklaması, olay sesleri).
 - **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile hemen dinlenme ve ardından menü,
   çukura düşüp canın %10'unu kaybederek son sağlam zemine dönmek; **girdi kuyruğunun** pencereden önce basılan saldırıyı
   bağlaması (kuyruk kapalıyken bağlamadığı da kontrol ediliyor), can çalma,
@@ -324,10 +335,13 @@ scripts/
   ui/                 UiEvents, MenuPanel, HUD, Tapınak ve Dükkân menüsü,
                       oyun menüsü (Envanter, Harita, Ayarlar, Oyun), dokunmatik
   levels/             ölüm alanı, kısım saati
+  feel/               FeelEvents, GameFeel, vuruş donması, sarsıntı, hasar
+                      sayıları, parçacıklar, ses bağlantıları
+  audio/              AudioManager, yer tutucu sesler
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
 scenes/               player, enemies, world, traps, levels (kamp), levels/zones (kısımlar)
-tests/                dört test paketi ve ortak TestKit
+tests/                beş test paketi ve ortak TestKit
 tools/                veri ve sahne üreticileri
 ```
 

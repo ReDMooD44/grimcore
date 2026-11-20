@@ -89,10 +89,12 @@ Bu dört şey olmasa mekanik "doğru" ama sert hissedilir:
 Tamponlar artık `Player`'ın içinde değil, durum makinesinin
 `InputQueue`'sunda; durumlar tuşları oradan okuyor. Neden taşındıkları ve
 saldırı hızıyla ilişkileri: [rpg-mimari.md](rpg-mimari.md).
-- **Hit stop** (vuruş başına 40–90 ms): vuruş anında oyuncu ve animasyon
-  kısa süre donuyor. Darbeye ağırlık veren şey bu. `Engine.time_scale`
-  kullanmıyoruz; donma `Player`'ın kendi içinde, çünkü global zaman
-  ölçeği menüleri ve tween'leri de etkiler.
+- **Hit stop**: Aşama 6'dan beri bütün dünya donuyor (`Engine.time_scale`
+  0.05; 0.04 sn, 3. vuruşta 0.06, kritikte 0.07). Eskiden yalnızca oyuncu
+  donuyordu; düşman akmaya devam edince darbe zayıf kalıyordu. Süre fizik
+  karesiyle sayılıyor, menü açıkken (ağaç duraklatılmış) başlamıyor ve en
+  fazla 0.07 sn sürdüğü için tween'leri fark edilir bozmuyor. Ayrıntı:
+  "Vuruş hissi ve ses".
 
 ## Bilerek verilmiş kararlar
 
@@ -274,6 +276,22 @@ gelen ateşi ve oku karşılıyor.
   yok; değerler sinyalle geliyor, can izi, sayma ve solma Tween. Kök
   `PROCESS_MODE_ALWAYS`: menü oyunu durdururken de sayaçlar yürüyor. Statlar
   envanterde.
+
+## Vuruş hissi ve ses
+
+- `FeelEvents` (autoload) olay kanalı; `GameFeel` (autoload sahne)
+  `node_added` ile Hurtbox, Enemy, Player ve düğmeleri bulup ham
+  sinyallerini olaylara çeviriyor. Bağlantı bir kare ertelenerek kuruluyor:
+  sahibinin kendi işleyicisi (`packet.dealt`'ı dolduran) önce çalışsın.
+- Efektler `GameFeel`'in çocukları, yalnızca kanalı dinliyor: `HitStop`,
+  `CameraShake` (etkin kameranın `offset`'i), `DamageNumbers`,
+  `ParticleFx` (`scenes/feel/` altında tek atımlık GPUParticles2D;
+  dokusuz, `texture` verilince sprite), `SoundCues`.
+- `AudioManager` (autoload): 8 sesli havuz, SFX kanalı, perde 0.9–1.1,
+  aynı ses 30 ms içinde bir kez, duraklatılmışken de çalıyor. Önce
+  `res://audio/sfx/<ad>.ogg|.wav`, yoksa `PlaceholderSounds`.
+- Savaş koduna tek dokunuş: `Player._on_hit_landed` oyuncunun kendi
+  donmasını artık başlatmıyor (çifte donma olmasın).
 
 ## Buradan sonrası
 
