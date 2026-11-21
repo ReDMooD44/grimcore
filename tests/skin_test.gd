@@ -131,6 +131,7 @@ func _spawn(id: String, x: float) -> Enemy:
 
 func _test_enemies() -> void:
 	section("Düşmanlar")
+	await _test_attack_motion()
 	var asker := _spawn("z1_kemik_asker", 230.0)
 	var okcu := _spawn("z1_kemik_okcu", 1200.0)
 	await _step(3)
@@ -250,6 +251,25 @@ func _test_props() -> void:
 # Tuzaklar
 # ---------------------------------------------------------------------------
 
+## Saldırı karesi olmayan Kül Muhafızı ve Alev Cini saldırıyı hareketle
+## gösteriyor; bitince yerine dönüyor.
+func _test_attack_motion() -> void:
+	for id in ["z3_kul_muhafizi", "z3_alev_cini"]:
+		var enemy := _spawn(id, 2600.0)
+		await _step(3)
+		var rig := _rig(enemy)
+		enemy.state_machine.transition_to(&"Attack")
+		await _step(int((enemy.data.windup * 0.8) * Engine.physics_ticks_per_second))
+		var moved := rig != null and rig.in_motion() and (absf(rig.position.x) > 1.0
+			or rig.scale.x > SkinCatalog.scale_for(rig.skin) * 1.05)
+		await _step(int((enemy.data.windup + enemy.data.active + enemy.data.recovery + 0.3) * Engine.physics_ticks_per_second))
+		_check("%s saldırırken hareket ediyor, sonra yerine dönüyor" % id,
+			moved and rig != null and not rig.in_motion() and is_zero_approx(rig.position.x),
+			"kayma %.1f" % (rig.position.x if rig else -1.0))
+		enemy.queue_free()
+		await _step(2)
+
+
 func _sprites_in(node: Node) -> int:
 	var count := 0
 	for child in node.get_children():
@@ -265,13 +285,20 @@ func _test_traps() -> void:
 	var crusher := _place("res://scenes/traps/crusher.tscn", 1600.0)
 	var pendulum := _place("res://scenes/traps/pendulum_blade.tscn", 1800.0)
 	var statue := _place("res://scenes/traps/fire_statue.tscn", 2000.0)
+	# Kısım üreticisinin heykelin arkasına koyduğu gri niş.
+	var niche := Polygon2D.new()
+	niche.name = &"Niche"
+	niche.polygon = PackedVector2Array([Vector2(0, 0), Vector2(24, 0), Vector2(24, 70), Vector2(0, 70)])
 	for node in [spikes, crusher, pendulum, statue]:
 		_world.add_child(node)
+	niche.position = statue.position - TrapSkins.NICHE_TO_STATUE
+	_world.add_child(niche)
 	await _step(3)
 	_check("dikenlerde diken karesi, çokgen gizli",
 		_sprites_in(spikes) >= 3 and not (spikes.get_node(^"Visual") as CanvasItem).visible, str(_sprites_in(spikes)))
-	_check("ezicide metal blok, sarkaçta balta bıçağı, heykelde ateş",
-		_sprites_in(crusher) == 1 and _sprites_in(pendulum) == 1 and _sprites_in(statue) == 1,
+	_check("ezicide metal blok, sarkaçta balta bıçağı, heykelde ateş ve kurukafalı taş gövde",
+		_sprites_in(crusher) == 1 and _sprites_in(pendulum) == 1 and _sprites_in(statue) == 2
+			and statue.find_child("StatueBody", true, false) is Sprite2D,
 		"%d / %d / %d" % [_sprites_in(crusher), _sprites_in(pendulum), _sprites_in(statue)])
 	var fire: AnimatedSprite2D = null
 	for child in statue.get_children():
@@ -285,6 +312,16 @@ func _test_traps() -> void:
 			seen_on = seen_on or fire.visible
 			seen_off = seen_off or not fire.visible
 	_check("ateş yalnızca heykel püskürtürken görünüyor", seen_on and seen_off)
+	_check("heykelin arkasındaki gri niş gizli", not niche.visible)
+	# Giydirme anında püskürten heykel de giydiriliyor.
+	var firing := _place("res://scenes/traps/fire_statue.tscn", 2300.0)
+	_world.add_child(firing)
+	(firing.get(&"_flame") as CanvasItem).visible = true
+	await _step(3)
+	_check("püskürtürken ağaca giren heykel de giydiriliyor",
+		firing.find_child("StatueBody", true, false) is Sprite2D and _sprites_in(firing) == 2)
+	firing.queue_free()
+	niche.queue_free()
 	for node in [spikes, crusher, pendulum, statue]:
 		node.queue_free()
 	await _step(3)

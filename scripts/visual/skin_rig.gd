@@ -13,6 +13,10 @@ extends AnimatedSprite2D
 ##   düşman   Idle -> idle, Patrol/Chase/Keep -> walk, Attack/Shoot -> attack
 ##            (uyarı + vuruş + toparlanma süresine yayılmış), Dead -> death,
 ##            can düşünce kısa hurt.
+##            Saldırı karesi olmayan çizimlerde (katalogda "motion") saldırı
+##            hareketle gösteriliyor: lunge geriye eğilip ileri atılma,
+##            pulse şişip parlayıp ileri fırlama; süreler uyarı + vuruş +
+##            toparlanma.
 ##   mermi    tek döngü.
 ##   sandık   kapalıyken idle; açılınca open bir kez (yüklenirken açıksa son
 ##            karede).
@@ -29,6 +33,8 @@ var _owner: Node = null
 var _current: StringName = &""
 var _last_position: float = -1.0
 var _hurt_left: float = 0.0
+var _motion: Tween = null
+var _base_scale: Vector2 = Vector2.ONE
 
 
 func setup(owner_node: Node, skin_id: StringName, rig_kind: Kind, tint: Color = Color.WHITE) -> void:
@@ -42,6 +48,7 @@ func setup(owner_node: Node, skin_id: StringName, rig_kind: Kind, tint: Color = 
 	self_modulate = Color(SkinCatalog.info(skin_id).get("tint", Color.WHITE)) * tint
 	var size := SkinCatalog.scale_for(skin_id)
 	scale = Vector2(size, size)
+	_base_scale = scale
 	if kind == Kind.ENEMY:
 		(owner_node as Enemy).health_changed.connect(_on_health_changed)
 	if kind == Kind.CHEST and owner_node.is_open():
@@ -115,6 +122,7 @@ func _update_enemy() -> void:
 				var anim := &"shoot" if state == &"Shoot" and sprite_frames.has_animation(&"shoot") else &"attack"
 				_show(anim)
 				_fit(enemy.data.windup + enemy.data.active + enemy.data.recovery)
+				_play_motion(enemy.data)
 		_:
 			if _hurt_left > 0.0 and sprite_frames.has_animation(&"hurt"):
 				_show(&"hurt")
@@ -128,6 +136,8 @@ func _show(anim: StringName, restart: bool = false) -> void:
 		anim = &"idle"
 	if anim == _current and not restart:
 		return
+	if anim != &"attack" and anim != &"shoot":
+		_stop_motion()
 	_current = anim
 	speed_scale = 1.0
 	offset = SkinCatalog.anchor(skin, anim)
@@ -141,6 +151,52 @@ func _fit(seconds: float) -> void:
 		return
 	var natural := sprite_frames.get_frame_count(_current) / maxf(sprite_frames.get_animation_speed(_current), 0.01)
 	speed_scale = clampf(natural / seconds, 0.25, 6.0)
+
+
+## Saldırı karesi olmayan çizimde saldırıyı hareketle göster.
+func _play_motion(data: EnemyData) -> void:
+	var kind_name: String = SkinCatalog.info(skin).get("motion", "")
+	if kind_name.is_empty():
+		return
+	_stop_motion()
+	var windup := maxf(data.windup, 0.05)
+	var active := clampf(data.active, 0.05, 0.12)
+	var recovery := maxf(data.recovery, 0.1)
+	_motion = create_tween()
+	if kind_name == "pulse":
+		_motion.set_parallel(true)
+		_motion.tween_property(self, ^"scale", _base_scale * 1.25, windup)
+		_motion.tween_property(self, ^"modulate", Color(2.0, 1.4, 0.8), windup)
+		_motion.set_parallel(false)
+		_motion.tween_property(self, ^"position:x", 22.0, active)
+	else:
+		_motion.set_parallel(true)
+		_motion.tween_property(self, ^"position:x", -6.0, windup)
+		_motion.tween_property(self, ^"rotation", -0.14, windup)
+		_motion.tween_property(self, ^"modulate", Color(1.7, 1.35, 1.0), windup)
+		_motion.set_parallel(false)
+		_motion.tween_property(self, ^"position:x", 16.0, active)
+		_motion.parallel().tween_property(self, ^"rotation", 0.22, active)
+	_motion.set_parallel(true)
+	_motion.chain().tween_property(self, ^"position:x", 0.0, recovery)
+	_motion.tween_property(self, ^"rotation", 0.0, recovery)
+	_motion.tween_property(self, ^"scale", _base_scale, recovery)
+	_motion.tween_property(self, ^"modulate", Color.WHITE, recovery)
+
+
+func _stop_motion() -> void:
+	if _motion != null and _motion.is_valid():
+		_motion.kill()
+	_motion = null
+	position.x = 0.0
+	rotation = 0.0
+	scale = _base_scale
+	modulate = Color.WHITE
+
+
+## Saldırı hareketi sürüyor mu (testler için).
+func in_motion() -> bool:
+	return _motion != null and _motion.is_valid() and _motion.is_running()
 
 
 func _on_health_changed(current_health: int, _maximum: int) -> void:

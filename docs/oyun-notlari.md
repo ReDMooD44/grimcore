@@ -43,3 +43,17 @@ Oyunu oynarken bulunan eksikler. Düzelen maddenin başına `[x]` konur.
 - [x] Düşmanların saldırı öncesi turuncu oku kaldırıldı (saydam).
 - [x] Hile konsoluna ışınlanma: Kamp, Eğitim, 1-1 … 3-4 düğmeleri;
   ◀/▶ 1500 px atlama ve Boss'a git.
+
+## Kullanıcı (3. tur)
+
+- [x] Lav püskürtücünün (ateş heykeli) gövdesi hâlâ gri/turuncu çokgen.
+- [x] Batık Kale: evler ile yeşil iç mekân arka planı alakasız.
+- [x] Kül Tapınağı: arka plan ile kızıl ağaçlık uyuşmuyor.
+- [x] Kılıcın vuruş menzili biraz artsın, ucuyla da vurabilsin.
+- [x] Kül Tapınağı yaratıklarının vuruş animasyonu yok.
+
+Nasıl: ateş heykeli kurukafalı sütun parçasından (ağzından alev çıkıyor, arkadaki
+gri niş gizli); Batık Kale orta katmanı aynı setten yosunlu yıkık sütunlar;
+Kül Tapınağı orta katmanı kor tonlu kurukafalı sütunlar; kılıç vuruş kutusu
+46→62 piksel (ucu 51→67 piksel önde); saldırı karesi olmayan Kül Muhafızı
+geriye eğilip ileri atılıyor, Alev Cini şişip parlayıp ileri fırlıyor.

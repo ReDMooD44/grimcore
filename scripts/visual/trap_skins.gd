@@ -26,6 +26,12 @@ const BLADE := "res://art/traps/axe_blade.png"
 const ROD := "res://art/traps/pendulum_rod.png"
 const FIRE := "res://art/traps/fire_pillar.png"
 const LAUNCHER := "res://art/traps/launcher.png"
+const STATUE := "res://art/traps/fire_statue.png"
+## Heykel görselinde ağzın konumu (piksel) ve kısım üreticisinin nişi
+## heykele göre nereye koyduğu (gen_sections.py: niş (sx-34, y-70), heykel
+## (sx, y-20)).
+const STATUE_MOUTH := Vector2(41.0, 38.0)
+const NICHE_TO_STATUE := Vector2(34.0, 50.0)
 const COUNTER := "res://art/world/shop_counter.png"
 const DUMMY := "res://art/world/dummy.png"
 const WATER_SHADER := "res://scripts/visual/poison_water.gdshader"
@@ -175,10 +181,9 @@ func _pendulum(node: PendulumBlade) -> bool:
 
 func _fire_statue(node: FireStatue) -> bool:
 	var texture := _texture(FIRE)
-	var flame: Polygon2D = null
-	for child in node.get_children():
-		if child is Polygon2D and not (child as Polygon2D).visible:
-			flame = child
+	# Alev ve baş heykelin kendi alanları; görünürlüğe bakmak yanılıyordu
+	# (giydirme anında heykel püskürtüyorsa alev de görünür).
+	var flame := node.get(&"_flame") as Polygon2D
 	if texture == null or flame == null:
 		return false
 	var frames := SpriteFrames.new()
@@ -196,12 +201,43 @@ func _fire_statue(node: FireStatue) -> bool:
 	sprite.rotation = PI * 0.5 * node.direction
 	sprite.position = Vector2(12.0 * node.direction, 0.0)
 	sprite.scale = Vector2(0.45, node.flame_length / 150.0)
-	sprite.visible = false
+	sprite.visible = flame.visible
 	sprite.play()
 	node.add_child(sprite)
 	flame.self_modulate.a = 0.0
 	_fires.append([flame, sprite])
+	_statue_body(node)
 	return true
+
+
+## Heykelin gövdesi: kurukafalı taş sütun; ağzı alevin çıktığı yerde. Baş
+## çokgeni saydamlaşıp kalıyor (uyarı parlaması modulate ile ona yazılıyor,
+## sütuna da geçsin). Kısım üreticisinin arkaya koyduğu gri niş gizleniyor.
+func _statue_body(node: FireStatue) -> void:
+	var texture := _texture(STATUE)
+	var head := node.get(&"_head") as Polygon2D
+	if texture == null or head == null:
+		return
+	head.color = Color(0.0, 0.0, 0.0, 0.0)
+	var sprite := Sprite2D.new()
+	sprite.name = &"StatueBody"
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.flip_h = node.direction < 0
+	var mouth := STATUE_MOUTH if node.direction >= 0 else Vector2(texture.get_width() - STATUE_MOUTH.x, STATUE_MOUTH.y)
+	sprite.position = Vector2(4.0 * node.direction, 0.0) - mouth
+	var zone_look := ZoneLook.for_scene(node.owner.scene_file_path if node.owner != null else "")
+	if zone_look != null:
+		sprite.self_modulate = zone_look.tile_tint
+	head.add_child(sprite)
+	var parent := node.get_parent()
+	if parent == null:
+		return
+	for other in parent.get_children():
+		if not (other is Polygon2D and String(other.name).begins_with("Niche")):
+			continue
+		if ((other as Node2D).position + NICHE_TO_STATUE).distance_to(node.position) < 4.0:
+			(other as Polygon2D).visible = false
 
 
 func _shot(node: Node2D, file: String, own_angle: float) -> bool:

@@ -31,6 +31,9 @@ func _ready() -> void:
 		targets.append(["archer", archer])
 	if not launcher.is_empty():
 		targets.append(["launcher", launcher[0]])
+	var statue := scene.find_children("*", "FireStatue", true, false)
+	if not statue.is_empty():
+		targets.append(["statue", statue[0]])
 	for target in targets:
 		var at: Vector2 = (target[1] as Node2D).global_position
 		player.global_position = at + Vector2(-260.0, -4.0)

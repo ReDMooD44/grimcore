@@ -135,15 +135,19 @@ night.alpha_composite(far_town, (0, night.height - far_town.height))
 night.save(out("art/parallax/kamp_far.png"))
 column = Image.open(CHURCH / "ENVIRONMENT/column.png").convert("RGBA")
 tile_wide(column, 512, gap=90).save(out("art/parallax/z1_mid.png"))
-houses = Image.open(GV / "night-town-background-files/layers/night-town-background-town.png")
-tile_wide(houses, 512).save(out("art/parallax/z2_mid.png"))
-forest = tile_wide(Image.open(GV / "night-town-background-files/layers/night-town-background-forest.png"), 512)
-# Kul Tapinagi kizil: orman siluetinin parlakligi korunup tonu kor rengine.
+# Batik Kale: uzak katmanla ayni setten (Old Dark Castle) yosunlu yikik
+# sutunlar. Onceki kasaba evleri yesil kale ic mekaniyla uyusmuyordu.
+pillar = tiles.crop((320, 152, 352, 224))
+tile_wide(pillar, 512, gap=140).save(out("art/parallax/z2_mid.png"))
+# Kul Tapinagi: uzak katman kilise ic mekani (avize, heykel); orta katman
+# Mahzen'in kurukafali sutunlarinin kor tonlusu. Onceki kizil orman
+# siluetiyle uyusmuyordu.
 ember = (0.95, 0.42, 0.3)
-r, g, b, a = forest.split()
-lum = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: min(255, int(v * 2.4)))
-forest = Image.merge("RGBA", tuple(lum.point(lambda v, k=k: int(v * k)) for k in ember) + (a,))
-forest.save(out("art/parallax/z3_mid.png"))
+embered = tile_wide(column, 512, gap=90)
+r, g, b, a = embered.split()
+lum = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: min(255, int(v * 0.95)))
+embered = Image.merge("RGBA", tuple(lum.point(lambda v, k=k: int(v * k)) for k in ember) + (a,))
+embered.save(out("art/parallax/z3_mid.png"))
 clouds = fade(Image.open(GV / "night-town-background-files/layers/night-town-background-clouds.png"), 0.45)
 for zone in ["kamp", "z1", "z2", "z3"]:
     clouds.save(out(f"art/parallax/{zone}_fog.png"))
@@ -253,3 +257,11 @@ if ARCHER.exists():
             sheet.paste(px, (max(i * FRAME[0], x), FRAME[1] - px.height), px)
         sheet.save(out(f"art/enemies/skeleton_archer/{name}.png"))
     print("okcu hazir")
+
+
+# --- Ates heykeli: kurukafali sutunun ust parcasi (GothicVania Church,
+# CC0). Sagdaki profil kurukafanin agzi alevin ciktigi yer; sola atan
+# heykelde kod cevirir. Agiz noktasi (STATUE_MOUTH) trap_skins.gd'de.
+column_src = Image.open(CHURCH / "ENVIRONMENT/column.png").convert("RGBA")
+column_src.crop((44, 48, 90, 104)).save(out("art/traps/fire_statue.png"))
+print("heykel hazir")

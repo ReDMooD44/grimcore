@@ -92,6 +92,7 @@ const SKINS := {
 			&"death": {"file": "death.png", "n": 11, "fps": 12},
 		}},
 	&"ghoul": {"base": "res://art/enemies/gothicvania/", "frame": Vector2i(57, 60), "height": 54.0, "flip": true,
+		"motion": "lunge",
 		"anims": {
 			&"idle": {"file": "burning_ghoul.png", "n": 16, "fps": 6, "loop": true},
 			&"walk": {"file": "burning_ghoul.png", "n": 16, "fps": 14, "loop": true},
@@ -114,6 +115,7 @@ const SKINS := {
 			&"death": {"file": "ghost_vanish.png", "n": 7, "fps": 12, "frame": Vector2i(64, 64)},
 		}},
 	&"fire_skull": {"base": "res://art/enemies/gothicvania/", "frame": Vector2i(96, 112), "height": 44.0, "flip": true,
+		"motion": "pulse",
 		"anims": {
 			&"idle": {"file": "fire_skull.png", "n": 8, "fps": 10, "loop": true},
 			&"walk": {"file": "fire_skull.png", "n": 8, "fps": 12, "loop": true},
