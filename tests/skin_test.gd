@@ -90,6 +90,14 @@ func _test_player() -> void:
 	_check("oyuncuya Fire Knight görseli takılıyor", rig != null and rig.skin == &"player")
 	if rig == null:
 		return
+	# Kılıcın ucu (atk1/atk2 karelerinden ölçüldü) ayağın ~93 px önünde, yere
+	# yakın: vuruş kutusu oraya kadar uzansın.
+	var hit_shape := _player.get_node(^"Hitbox/CollisionShape2D") as CollisionShape2D
+	var hit_rect := (hit_shape.shape as RectangleShape2D).size
+	var reach := hit_shape.position.x + hit_rect.x * 0.5
+	var low := hit_shape.position.y + hit_rect.y * 0.5
+	_check("kılıç vuruş alanı bıçağın ucuna kadar uzanıyor (≥ 90 px, yere yakın)",
+		reach >= 90.0 and low >= -2.0, "uç %.0f px, alt kenar %.0f" % [reach, low])
 	var body := _player.get_node(^"Visual/Body") as CanvasItem
 	var blade := _player.get_node(^"Visual/SwordPivot/Blade") as CanvasItem
 	_check("yer tutucu gövde ve kılıç gizli ama silinmemiş", not body.visible and not blade.visible)

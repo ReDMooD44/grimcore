@@ -57,3 +57,5 @@ gri niş gizli); Batık Kale orta katmanı aynı setten yosunlu yıkık sütunla
 Kül Tapınağı orta katmanı kor tonlu kurukafalı sütunlar; kılıç vuruş kutusu
 46→62 piksel (ucu 51→67 piksel önde); saldırı karesi olmayan Kül Muhafızı
 geriye eğilip ileri atılıyor, Alev Cini şişip parlayıp ileri fırlıyor.
+
+- [x] Kılıç menzili bir kez daha: bıçağın ucu karelerden ölçüldü (atk1/atk2, ayaktan ~93 px, yere yakın); vuruş kutusu 86x40, ucu 91 px önde.
