@@ -51,6 +51,7 @@ func _ready() -> void:
 	await _test_antidote_in_water()
 	await _test_falling_platform()
 	await _test_safe_ground_ignores_falling_platform()
+	await _test_safe_ground_skips_edges()
 	await _test_arena_gate()
 	await _test_arena_portal()
 	await _test_small_fixes()
@@ -1631,6 +1632,47 @@ func _test_safe_ground_ignores_falling_platform() -> void:
 	_check("düşen platformda durmak güvenli konumu değiştirmiyor (sabit zeminde kalıyor)",
 		on_platform.distance_to(ground_safe) < 1.0,
 		"zemin %s, platformdayken %s" % [ground_safe, on_platform])
+	platform.queue_free()
+	await _place(0.0)
+
+
+## Kenarda (ayağın ortası boşlukta) durmak güvenli konum sayılmıyor:
+## oraya geri doğan oyuncu hemen yine düşüyordu. Düşen platformun ucu da
+## sayılmıyor.
+func _test_safe_ground_skips_edges() -> void:
+	await _place(-600.0)
+	var ledge := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(200.0, 20.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, 10.0)
+	ledge.add_child(shape)
+	ledge.position = Vector2(1000.0, -100.0)
+	_world.add_child(ledge)
+	_player.velocity = Vector2.ZERO
+	_player.global_position = Vector2(1000.0, -101.0)
+	await _step(30)
+	var middle: Vector2 = _player._safe_position
+	_player.velocity = Vector2.ZERO
+	_player.global_position = Vector2(1102.0, -101.0)
+	await _step(30)
+	var at_edge: Vector2 = _player._safe_position
+	_check("çıkıntının ortası güvenli, ucu değil",
+		absf(middle.x - 1000.0) < 2.0 and at_edge.distance_to(middle) < 1.0,
+		"orta %s, uçtayken %s" % [middle, at_edge])
+	ledge.queue_free()
+
+	await _place(-600.0)
+	await _step(30)
+	var ground_safe: Vector2 = _player._safe_position
+	var platform := _add_falling(400.0, -100.0)
+	_player.velocity = Vector2.ZERO
+	_player.global_position = Vector2(462.0, -101.0)
+	await _step(24)
+	_check("düşen platformun ucunda durmak güvenli konumu değiştirmiyor",
+		_player._safe_position.distance_to(ground_safe) < 1.0,
+		"zemin %s, uçtayken %s" % [ground_safe, _player._safe_position])
 	platform.queue_free()
 	await _place(0.0)
 

@@ -86,6 +86,8 @@ extends CharacterBody2D
 ## Klavyeden okunup kuyruğa itilen eylemler.
 const QUEUED_ACTIONS: Array[StringName] = [&"jump", &"attack", &"dash", &"shoot", &"heal"]
 const PROJECTILE_SCENE: PackedScene = preload("res://scenes/combat/projectile.tscn")
+## Güvenli konum için ayağın iki yanında da zemin aranan uzaklık.
+const SAFE_MARGIN := 24.0
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var hitbox: Hitbox = $Hitbox
@@ -182,18 +184,23 @@ func _physics_process(delta: float) -> void:
 
 ## Bastığımız gövde sabit mi: düşen platform, hareketli platform ya da
 ## unsafe_ground grubundaki bir şey değil. Dururken kaydırma çarpışması
-## olmayabiliyor (zemine yapışma), bu yüzden ayağın altına kısa bir ışın.
+## olmayabiliyor (zemine yapışma), bu yüzden ayağın altına kısa ışınlar:
+## ortada ve iki yanda SAFE_MARGIN uzakta. Hepsi sabit zemine değmeli;
+## biri boşa giderse kenardayız ve oraya geri doğan oyuncu hemen yine
+## düşerdi.
 func _on_stable_ground() -> bool:
-	var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(0.0, -4.0),
-		global_position + Vector2(0.0, 10.0), collision_mask, [get_rid()])
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return true
-	var body := hit.collider as Node
-	while body != null and not (body is Window):
-		if body is FallingPlatform or body is MovingPlatform or body.is_in_group(&"unsafe_ground"):
+	var space := get_world_2d().direct_space_state
+	for dx in [-SAFE_MARGIN, 0.0, SAFE_MARGIN]:
+		var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(dx, -4.0),
+			global_position + Vector2(dx, 10.0), collision_mask, [get_rid()])
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
 			return false
-		body = body.get_parent()
+		var body := hit.collider as Node
+		while body != null and not (body is Window):
+			if body is FallingPlatform or body is MovingPlatform or body.is_in_group(&"unsafe_ground"):
+				return false
+			body = body.get_parent()
 	return true
 
 
