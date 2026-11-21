@@ -5,8 +5,12 @@ extends Control
 ## Devam et: oyunu yükler (açılışla aynı sonuç: can ve iksir dolu, geçici
 ## düşmanlar ve boss'lar yerinde) ve son tapınağın kısmına gider. Kayıt
 ## yoksa sönük. Yeni oyun: kayıt varsa önce onay ister; eski kaydı silmez,
-## tarihli bir yedeğe taşır (SaveManager.backup_and_clear) ve kampta
-## başlangıç kılıcıyla başlar.
+## tarihli bir yedeğe taşır (SaveManager.backup_and_clear), hikayenin
+## giriş kartlarını ve eğitim bölümünü açar; eğitim bitince kamp. Jenerik:
+## yapımcılar ve lisanslar.
+
+const INTRO_SCENE := "res://scenes/ui/intro.tscn"
+const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
 
 var _main: VBoxContainer = null
 var _confirm: VBoxContainer = null
@@ -40,7 +44,12 @@ func new_game() -> void:
 		return
 	SaveManager.backup_and_clear()
 	GameState.load_game()
-	SceneFader.change_scene(GameState.DEFAULT_SCENE)
+	SceneFader.change_scene(new_game_target())
+
+
+## Yeni oyunun ilk sahnesi: giriş kartları (sonra eğitim, sonra kamp).
+func new_game_target() -> String:
+	return INTRO_SCENE
 
 
 func _cancel_new_game() -> void:
@@ -68,6 +77,7 @@ func _build() -> void:
 	column.add_child(title)
 
 	_main = _button_column(column, [["Devam et", continue_game], ["Yeni oyun", new_game],
+		["Jenerik", func() -> void: SceneFader.change_scene(CREDITS_SCENE)],
 		["Çıkış", func() -> void: get_tree().quit()]])
 	_continue = _main.get_child(0) as Button
 

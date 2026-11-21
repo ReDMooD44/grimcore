@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/tutorial.gd" id="1_tutorial"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="4_game_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="5_touch_controls"]
+
+[node name="Tutorial" type="Node2D"]
+script = ExtResource("1_tutorial")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(-200, -10)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="UI" instance=ExtResource("3_hud")]
+
+[node name="GameMenu" parent="." instance=ExtResource("4_game_menu")]
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("5_touch_controls")

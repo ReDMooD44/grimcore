@@ -25,6 +25,13 @@
 | Eşya ikonları, HUD ikonları | [496 pixel art icons](https://opengameart.org/node/39455) | Henrique Lazarini (7Soul1) | CC0 | `art/items/`, `art/ui/` |
 | Arbalet, bıçak, bomba ikonu ve oyuncu mermileri | [Idylwild's Aerial Arsenal](https://opengameart.org/node/172926) | Idylwild | CC0 | `art/items/`, `art/projectiles/` |
 | Dokunmatik tuş ikonları | [Game Icons](https://kenney.nl/assets/game-icons) | Kenney | CC0 | `art/ui/touch_*.png` |
+| Dükkân tüccarı | [Shopkeeper](https://opengameart.org/node/172413) | OpenGameArt | CC0 | `art/world/shop_counter.png` |
+| Tezgâh tahtası, ok atar taşı | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Old Dark Castle) | Luis Zuno (ansimuz) | CC0 | `art/world/shop_counter.png`, `art/traps/launcher.png` |
+| Kamp kuklası | [Dummy pixel art](https://opengameart.org/content/dummy-pixel-art) | OpenGameArt (Sir Blastalot) | CC0 | `art/world/dummy.png` |
+| Arka plan orta katman ve sis | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Gothic Horror, Night Town), [GothicVania Church](https://opengameart.org/content/gothicvania-church-pack) (sütun) | Luis Zuno (ansimuz) | CC0 | `art/parallax/*_mid.png`, `*_fog.png` |
+| Vuruş kıvılcımı | [Gothicvania Magic Pack 9](https://ansimuz.itch.io/gothicvania-magic-pack-9) | Luis Zuno (ansimuz) | CC0 | `art/fx/spark.png` |
+| Menü teması | [Pixel UI Pack](https://kenney.nl/assets/pixel-ui-pack) | Kenney | CC0 | `art/ui/theme/` |
+| Kemik Okçu'nun oku | bu projede çizildi | | | `art/projectiles/bone_arrow.png` |
 
 ## Yazı tipleri
 
@@ -37,7 +44,8 @@
 
 | Ne | Kaynak | Yapımcı | Lisans |
 |---|---|---|---|
-| Unutulmuş Mahzen ve kamp | [Heavy Dungeon](https://opengameart.org/content/heavy-dungeon) | MintoDog | CC0 |
+| Ana menü, eğitim ve kamp | [Cathedral in the Forest](https://opengameart.org/content/cathedral-in-the-forest-ambient-loop) | OpenGameArt | CC0 |
+| Unutulmuş Mahzen | [Heavy Dungeon](https://opengameart.org/content/heavy-dungeon) | MintoDog | CC0 |
 | Batık Kale | [Bravery Vampire](https://opengameart.org/content/bravery-vampire) | MintoDog | CC0 |
 | Kül Tapınağı | [Bravery Demon](https://opengameart.org/content/bravery-demon) | MintoDog | CC0 |
 | Boss kısımları | [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1) | MintoDog | CC0 |
@@ -48,7 +56,15 @@
 |---|---|---|---|
 | darbe, kritik, hasar, iniş, ölüm | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | savurma, dash, zıplama | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
-| menü tıklaması | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+| menü tıklaması, portal, yükseltme | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+| kalkan, mükemmel kalkan, oyuncu ölümü | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| atış, iksir, sandık, dinlenme, arena kapısı, tuzak, satın alma | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
+| boss kükremesi | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | CC0 |
+
+Bu turun dosyaları `tools/prepare_extra_assets.py` ile indirilen
+paketlerden hazırlandı (kesme, saydamlaştırma, döşeme, ses kısaltma).
+
+Oyunun içindeki jenerik: ana menü › Jenerik (`scenes/ui/credits.tscn`).
 
 ## `art/_ozel/` hakkında
 

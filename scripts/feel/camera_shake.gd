@@ -61,6 +61,8 @@ func _process(delta: float) -> void:
 	_camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * power if _left > 0.0 else Vector2.ZERO
 
 
-static func _reset(camera: Camera2D) -> void:
-	if camera != null and is_instance_valid(camera):
-		camera.offset = Vector2.ZERO
+## Türsüz: sahne değişince eski kamera silinmiş olabilir; silinmiş nesneyi
+## Camera2D türlü bir parametreye vermek hata veriyor.
+static func _reset(camera: Variant) -> void:
+	if is_instance_valid(camera):
+		(camera as Camera2D).offset = Vector2.ZERO

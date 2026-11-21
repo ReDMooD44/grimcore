@@ -257,7 +257,8 @@ func _test_audio() -> void:
 	var from_files: Array = []
 	for sound in AudioManager.SOUNDS:
 		var variants := AudioManager.variants_for(sound)
-		if variants.is_empty() or variants[0] is AudioStreamWAV:
+		# Kodla üretilen yer tutucunun dosya yolu yok; .wav dosyası da sayılır.
+		if variants.is_empty() or variants[0].resource_path.is_empty():
 			from_files.append(sound)
 	_check("ses dosyaları (audio/sfx) yer tutucunun önüne geçiyor", from_files.is_empty(), str(from_files))
 	_check("çeşidi olan ses her çalışta çeşitlerinden birini seçiyor",
@@ -322,18 +323,20 @@ func _test_audio() -> void:
 func _test_music() -> void:
 	section("Müzik")
 	var expect := {
-		"res://scenes/levels/test_arena.tscn": &"mahzen",
+		"res://scenes/levels/test_arena.tscn": &"kor_ocagi",
+		"res://scenes/levels/tutorial.tscn": &"kor_ocagi",
 		"res://scenes/levels/zones/z1_s2.tscn": &"mahzen",
 		"res://scenes/levels/zones/z2_s1.tscn": &"batik_kale",
 		"res://scenes/levels/zones/z3_s3.tscn": &"kul_tapinagi",
 		"res://scenes/levels/zones/z2_s4.tscn": &"boss",
-		"res://scenes/ui/main_menu.tscn": &"",
+		"res://scenes/ui/main_menu.tscn": &"kor_ocagi",
+		"res://scenes/ui/credits.tscn": &"",
 	}
 	var wrong: Array = []
 	for path in expect:
 		if Music.track_for(path) != expect[path]:
 			wrong.append(path)
-	_check("her yerin parçası doğru (boss kısımlarında boss, ana menüde sessiz)", wrong.is_empty(), str(wrong))
+	_check("her yerin parçası doğru (boss kısımlarında boss, kamp ve ana menüde Kor Ocağı)", wrong.is_empty(), str(wrong))
 	Music.play(&"mahzen")
 	var first := Music.player()
 	_check("parça Music kanalında döngüyle çalıyor",

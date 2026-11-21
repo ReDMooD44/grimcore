@@ -4,15 +4,21 @@ extends Node
 ## kanalında döngüyle çalar; parça değişirken bir saniyede geçiş yapar.
 ## Aynı parça sürüyorsa baştan başlatmaz (kısımlar arası geçişte kesilmez).
 ##
-##   kamp ve Unutulmuş Mahzen   mahzen.ogg
+##   ana menü, giriş, eğitim,   kor_ocagi.ogg
+##   kamp
+##   Unutulmuş Mahzen           mahzen.ogg
 ##   Batık Kale                 batik_kale.ogg
 ##   Kül Tapınağı               kul_tapinagi.ogg
 ##   boss kısımları (zN_s4)     boss.ogg
-##   ana menü ve diğerleri      sessiz
+##   diğerleri                  sessiz
 ##
-## Parçalar res://audio/music/ altında (MintoDog, CC0; CREDITS.md).
+## Parçalar res://audio/music/ altında (MintoDog ve OpenGameArt, CC0;
+## CREDITS.md).
 
 const DIR := "res://audio/music/"
+const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+const TUTORIAL := "res://scenes/levels/tutorial.tscn"
+const INTRO := "res://scenes/ui/intro.tscn"
 const BUS := &"Music"
 const FADE := 1.0
 const SILENT_DB := -40.0
@@ -42,8 +48,8 @@ func _process(_delta: float) -> void:
 
 
 static func track_for(path: String) -> StringName:
-	if path == ZoneLook.CAMP_SCENE:
-		return &"mahzen"
+	if path in [ZoneLook.CAMP_SCENE, MAIN_MENU, TUTORIAL, INTRO]:
+		return &"kor_ocagi"
 	if not path.contains("/zones/z"):
 		return &""
 	var file := path.get_file()

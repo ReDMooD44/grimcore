@@ -13,6 +13,7 @@ extends Resource
 const LAYERS: Array[StringName] = [&"far", &"mid", &"fog"]
 const ART_DIR := "res://art/parallax/"
 const LOOK_DIR := "res://data/looks/"
+const TUTORIAL_SCENE := "res://scenes/levels/tutorial.tscn"
 const CAMP_SCENE := "res://scenes/levels/test_arena.tscn"
 
 @export var id: StringName = &""
@@ -48,6 +49,9 @@ static func for_scene(path: String) -> ZoneLook:
 		return load_look(path.get_file().substr(0, 2))
 	if path == CAMP_SCENE:
 		return load_look("kamp")
+	# Eğitim bölümü kampın altında, mahzenin girişi.
+	if path == TUTORIAL_SCENE:
+		return load_look("z1")
 	return null
 
 

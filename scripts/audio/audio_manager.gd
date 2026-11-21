@@ -14,7 +14,9 @@ extends Node
 signal played(sound: StringName)
 
 const SOUNDS: Array[StringName] = [&"swing", &"hit", &"crit", &"hurt", &"dash", &"jump",
-	&"land", &"death", &"click"]
+	&"land", &"death", &"click", &"block", &"perfect_block", &"shoot", &"drink", &"chest_open",
+	&"rest", &"portal", &"arena_close", &"arena_open", &"trap", &"boss_roar", &"player_death",
+	&"buy", &"upgrade"]
 const DIR := "res://audio/sfx/"
 const EXTENSIONS := ["ogg", "wav"]
 const BUS := &"SFX"

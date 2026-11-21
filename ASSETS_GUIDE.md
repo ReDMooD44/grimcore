@@ -8,23 +8,28 @@ boyutu ve oyuna nasıl takılacağını söylüyor.
 ## Durum
 
 **Takıldı** (lisanslar ve kaynaklar [CREDITS.md](CREDITS.md)'de): oyuncu,
-12 düşman ve 3 boss, düşman ve oyuncu mermileri, tapınak, sandık, portal,
-diken, ezici, sarkaç, ateş heykeli, zemin/duvar/platform taşı, üç bölgenin
-uzak arka planı, 32 eşya ikonu, HUD ve dokunmatik tuş ikonları, yazı
-tipleri, 9 ses ve 4 müzik. Takma yolları:
+12 düşman ve 3 boss, düşman ve oyuncu mermileri (Kemik Okçu'nun kemik oku
+dahil), tapınak, sandık, portal, dükkân tezgâhı (tüccar), kamp kuklaları,
+diken, ezici, sarkaç, ateş heykeli, ok atar gövdesi, zehirli su
+(gölgelendirici), zemin/duvar/platform taşı, üç bölgenin ve kampın uzak,
+orta ve sis arka planı, vuruş kıvılcımı, 32 eşya ikonu, HUD ve dokunmatik
+tuş ikonları, menü teması (düğme ve panel), yazı tipleri, 23 ses ve 5
+müzik. Takma yolları:
 
 - karakter, düşman, mermi, sandık, portal, tapınak: `scripts/visual/skin_catalog.gd`
-- tuzaklar ve oyuncu mermileri: `scripts/visual/trap_skins.gd`
+- tuzaklar, tezgâh, kukla, zehirli su, oyuncu mermileri: `scripts/visual/trap_skins.gd`
 - eşya ikonları: `art/items/<eşya>.png` (dosyayı koymak yeterli)
 - dokunmatik tuşlar: `art/ui/touch_<eylem>.png`
+- menü teması: `art/ui/theme/grimcore_theme.tres` (proje ayarı `gui/theme/custom`)
 - zemin: `art/tiles/stone_fill.png`, `stone_top.png`; ton `data/looks/*.tres` `tile_tint`
-- arka plan: `art/parallax/<bölge>_far.png` (mid ve fog hâlâ kodla)
+- arka plan: `art/parallax/<bölge>_far.png`, `_mid.png`, `_fog.png`
+- vuruş kıvılcımı: `art/fx/spark.png` (32x32 kareler yan yana)
+- sesler: `audio/sfx/<ad>_N.ogg` (adlar `AudioManager.SOUNDS`)
 - müzik: `audio/music/<parça>.ogg`
+- ikinci turun hazırlanışı: `tools/prepare_extra_assets.py`
 
-**Hâlâ yer tutucu:** dükkân tezgâhı, kamptaki kuklalar, zehirli su,
-düşen/hareketli platformun kendine özel görseli (taş dokusu alıyor),
-ok atar tuzağının gövdesi, Kemik Okçu'nun oku, menü teması (paneller ve
-düğmeler Godot'nun varsayılanı), kamp ve ana menü müziği.
+**Hâlâ yer tutucu:** düşen ve hareketli platformun kendine özel görseli
+(taş dokusu alıyor).
 
 İki tür madde var:
 

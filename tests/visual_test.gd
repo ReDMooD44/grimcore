@@ -64,9 +64,12 @@ func _test_looks() -> void:
 		textures.append(z3.texture_for(layer))
 	var ms := (Time.get_ticks_usec() - started) / 1000.0
 	var ok := textures.all(func(t: Texture2D) -> bool: return t != null and t.get_width() >= 128 and t.get_height() >= 32)
+	var bare := ZoneLook.new()
+	bare.id = "png_yok"
 	_check("PNG'si olan katman PNG'den, olmayan kodla üretiliyor",
-		ok and not textures[0] is ImageTexture and textures[1] is ImageTexture
-		and textures[0].resource_path == "res://art/parallax/z3_far.png")
+		ok and textures[0].resource_path == "res://art/parallax/z3_far.png"
+		and textures[1].resource_path == "res://art/parallax/z3_mid.png"
+		and bare.texture_for(&"mid") is ImageTexture)
 	_check("bir bölgenin dokuları hızlı üretiliyor", ms < 150.0, "%.0f ms" % ms)
 	_check("dokular bellekte saklanıyor (ikinci istekte aynısı)", z3.texture_for(&"far") == textures[0])
 	_check("bölgelerin uzak katmanları farklı renkte",

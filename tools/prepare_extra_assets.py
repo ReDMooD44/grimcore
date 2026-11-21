@@ -1,0 +1,181 @@
+"""Ikinci asset turunu indirilen paketlerden oyunun klasorlerine hazirlar.
+
+Kullanim:  python -I tools/prepare_extra_assets.py <kaynak_klasoru>
+
+<kaynak_klasoru> icinde beklenenler (kaynaklar ve lisanslar CREDITS.md'de):
+  dl3/keeper.png, dl3/dummy_2.png, dl3/monster_roar.wav, dl3/forest_2_0.ogg
+  ext/gv_patreon/..., ext/gv_church/..., ext/gv_magic9/..., ext2/kenney_pixel_ui/...
+  ext/kenney_rpg, ext/kenney_impact, ext/kenney_interface
+
+Pillow gerekiyor. Ciktilar art/ ve audio/ altina yaziliyor; Godot bir sonraki
+acilista ice aktariyor. Butun kaynaklar CC0.
+"""
+import array
+import shutil
+import sys
+import wave
+from collections import deque
+from pathlib import Path
+
+from PIL import Image
+
+SRC = Path(sys.argv[1])
+ROOT = Path(__file__).resolve().parent.parent
+GV = SRC / "ext/gv_patreon/gothicvania patreon collection"
+CHURCH = SRC / "ext/gv_church/gothicvania church files"
+
+
+def out(rel: str) -> Path:
+    path = ROOT / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def key_out_border_black(im: Image.Image) -> Image.Image:
+    """Kenara bitisik saf siyahi saydam yapar (ic siyahlar kalir)."""
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+    seen = set()
+    queue = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+    while queue:
+        x, y = queue.popleft()
+        if (x, y) in seen or not (0 <= x < w and 0 <= y < h):
+            continue
+        seen.add((x, y))
+        if px[x, y][:3] != (0, 0, 0):
+            continue
+        px[x, y] = (0, 0, 0, 0)
+        queue.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+    return im.crop(im.getbbox())
+
+
+def tile_wide(im: Image.Image, width: int, gap: int = 0) -> Image.Image:
+    im = im.convert("RGBA")
+    step = im.width + gap
+    count = max(1, round(width / step))
+    canvas = Image.new("RGBA", (step * count, im.height), (0, 0, 0, 0))
+    for i in range(count):
+        canvas.paste(im, (i * step + gap // 2, 0), im)
+    return canvas
+
+
+def fade(im: Image.Image, alpha: float) -> Image.Image:
+    im = im.convert("RGBA")
+    r, g, b, a = im.split()
+    a = a.point(lambda v: int(v * alpha))
+    return Image.merge("RGBA", (r, g, b, a))
+
+
+# --- Dukkan tezgahi: tuccar (OpenGameArt "Shopkeeper", CC0) arkada, onde yana
+# yatirilmis kapi tahtasi (Gothicvania Old Dark Castle, CC0).
+keeper = key_out_border_black(Image.open(SRC / "dl3/keeper.png"))
+tiles = Image.open(GV / "Old-dark-Castle-tileset-Files/PNG/old-dark-castle-interior-tileset.png").convert("RGBA")
+board = tiles.crop((667, 57, 694, 111)).rotate(90, expand=True)
+counter_w = max(keeper.width, board.width)
+counter = Image.new("RGBA", (counter_w, keeper.height + 6), (0, 0, 0, 0))
+counter.paste(keeper, ((counter_w - keeper.width) // 2, 0), keeper)
+counter.paste(board, ((counter_w - board.width) // 2, counter.height - board.height), board)
+counter.save(out("art/world/shop_counter.png"))
+
+# --- Kukla (OpenGameArt "Dummy pixel art", CC0).
+dummy = Image.open(SRC / "dl3/dummy_2.png").convert("RGBA")
+dummy.crop(dummy.getbbox()).save(out("art/world/dummy.png"))
+
+# --- Ok atar govdesi: oyulmus tas blok (Old Dark Castle).
+tiles.crop((576, 80, 608, 112)).save(out("art/traps/launcher.png"))
+
+# --- Kemik Okcu'nun oku: kemik renginde kisa ok, yatay (cizildi).
+arrow = Image.new("RGBA", (18, 5), (0, 0, 0, 0))
+bone, dark, tip = (226, 214, 186, 255), (120, 108, 92, 255), (200, 196, 190, 255)
+for x in range(3, 14):
+    arrow.putpixel((x, 2), bone)
+for x, y in [(14, 1), (14, 2), (14, 3), (15, 2), (16, 2), (15, 1), (15, 3), (17, 2)]:
+    arrow.putpixel((x, y), tip)
+for x, y in [(0, 0), (1, 1), (2, 2), (1, 3), (0, 4), (2, 1), (2, 3), (3, 1), (3, 3)]:
+    arrow.putpixel((x, y), dark)
+arrow.save(out("art/projectiles/bone_arrow.png"))
+
+# --- Arka plan orta katmanlari ve sis.
+town = Image.open(GV / "Gothic-Horror-Files/PNG/layers/town.png")
+tile_wide(town, 512).save(out("art/parallax/kamp_mid.png"))
+column = Image.open(CHURCH / "ENVIRONMENT/column.png").convert("RGBA")
+tile_wide(column, 512, gap=90).save(out("art/parallax/z1_mid.png"))
+houses = Image.open(GV / "night-town-background-files/layers/night-town-background-town.png")
+tile_wide(houses, 512).save(out("art/parallax/z2_mid.png"))
+forest = tile_wide(Image.open(GV / "night-town-background-files/layers/night-town-background-forest.png"), 512)
+# Kul Tapinagi kizil: orman siluetinin parlakligi korunup tonu kor rengine.
+ember = (0.95, 0.42, 0.3)
+r, g, b, a = forest.split()
+lum = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: min(255, int(v * 2.4)))
+forest = Image.merge("RGBA", tuple(lum.point(lambda v, k=k: int(v * k)) for k in ember) + (a,))
+forest.save(out("art/parallax/z3_mid.png"))
+clouds = fade(Image.open(GV / "night-town-background-files/layers/night-town-background-clouds.png"), 0.45)
+for zone in ["kamp", "z1", "z2", "z3"]:
+    clouds.save(out(f"art/parallax/{zone}_fog.png"))
+
+# --- Vurus kivilcimi: 8 kare yan yana (Gothicvania Magic Pack 9, CC0).
+sparks = [Image.open(SRC / f"ext/gv_magic9/Magic Pack 9 files/sprites/spark/spark{i}.png").convert("RGBA")
+          for i in range(1, 9)]
+sheet = Image.new("RGBA", (32 * len(sparks), 32), (0, 0, 0, 0))
+for i, frame in enumerate(sparks):
+    sheet.paste(frame, (i * 32, 0), frame)
+sheet.save(out("art/fx/spark.png"))
+
+# --- Menu temasi: Kenney Pixel UI Pack (CC0), 9-slice paneller.
+UI = SRC / "ext2/kenney_pixel_ui/9-Slice/Ancient"
+for name, target in [("grey.png", "panel.png"), ("brown.png", "button.png"),
+                     ("brown_pressed.png", "button_pressed.png"), ("grey_inlay.png", "inlay.png")]:
+    shutil.copy(UI / name, out(f"art/ui/theme/{target}"))
+
+# --- Muzik: kamp ve ana menu (OpenGameArt "Cathedral in the Forest", CC0).
+shutil.copy(SRC / "dl3/forest_2_0.ogg", out("audio/music/kor_ocagi.ogg"))
+
+
+# --- Boss kukremesi (OpenGameArt "CC0 Deep Monster Roar"): mono, 22 kHz.
+def shrink_wav(source: Path, target: Path, seconds: float) -> None:
+    with wave.open(str(source)) as src:
+        channels, width, rate = src.getnchannels(), src.getsampwidth(), src.getframerate()
+        frames = src.readframes(min(src.getnframes(), int(rate * seconds)))
+    samples = array.array("h", frames)
+    mono = samples[::channels][::2]
+    with wave.open(str(target), "wb") as dst:
+        dst.setnchannels(1)
+        dst.setsampwidth(width)
+        dst.setframerate(rate // 2)
+        dst.writeframes(mono.tobytes())
+
+
+shrink_wav(SRC / "dl3/monster_roar.wav", out("audio/sfx/boss_roar.wav"), 3.0)
+
+# --- Eksik efekt sesleri: Kenney RPG / Impact / Interface (CC0).
+RPG, IMPACT, FACE = SRC / "ext/kenney_rpg", SRC / "ext/kenney_impact", SRC / "ext/kenney_interface"
+
+
+def find(folder: Path, name: str) -> Path:
+    hits = list(folder.rglob(name))
+    if not hits:
+        raise SystemExit(f"bulunamadi: {folder}/{name}")
+    return hits[0]
+
+
+SFX = {
+    "block": [(IMPACT, "impactPlate_heavy_00%d.ogg" % i) for i in range(3)],
+    "perfect_block": [(IMPACT, "impactBell_heavy_00%d.ogg" % i) for i in range(2)],
+    "shoot": [(RPG, "drawKnife%d.ogg" % i) for i in range(1, 4)],
+    "drink": [(RPG, "metalPot%d.ogg" % i) for i in range(1, 3)],
+    "chest_open": [(RPG, "doorOpen_1.ogg"), (RPG, "metalLatch.ogg")],
+    "rest": [(RPG, "bookOpen.ogg")],
+    "portal": [(FACE, "maximize_006.ogg")],
+    "arena_close": [(RPG, "doorClose_4.ogg")],
+    "arena_open": [(RPG, "doorOpen_2.ogg")],
+    "trap": [(RPG, "metalClick.ogg"), (RPG, "creak1.ogg")],
+    "player_death": [(IMPACT, "impactMetal_heavy_003.ogg")],
+    "buy": [(RPG, "handleCoins.ogg"), (RPG, "handleCoins2.ogg")],
+    "upgrade": [(FACE, "confirmation_003.ogg")],
+}
+for name, sources in SFX.items():
+    for i, (folder, file) in enumerate(sources, 1):
+        shutil.copy(find(folder, file), out(f"audio/sfx/{name}_{i}.ogg"))
+
+print("tamam")

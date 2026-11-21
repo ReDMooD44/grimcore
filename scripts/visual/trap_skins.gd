@@ -12,6 +12,11 @@ extends Node
 ##                   (Gothicvania Hell Beast, CC0)
 ##   tuzak oku, oyuncunun ok, arbalet oku, bıçak ve bombası
 ##                   (Idylwild's Aerial Arsenal, CC0)
+##   ok atar         oyulmuş taş blok; uyarı parlaması bloğa geçiyor
+##                   (Gothicvania Old Dark Castle, CC0)
+##   zehirli su      dalgalanan yüzey çizgisi ve derinleşen yeşil (gölgelendirici)
+##   dükkân tezgâhı  kukuletalı tüccar ve tahta tezgâh (OpenGameArt, CC0)
+##   kukla           saman hedef kuklası (OpenGameArt, CC0); zırhlısı gri
 
 const ART := "res://art/"
 const SPIKE_SHEET := "res://art/traps/spike_trap.png"
@@ -20,6 +25,14 @@ const CRUSHER := "res://art/traps/crusher_block.png"
 const BLADE := "res://art/traps/axe_blade.png"
 const ROD := "res://art/traps/pendulum_rod.png"
 const FIRE := "res://art/traps/fire_pillar.png"
+const LAUNCHER := "res://art/traps/launcher.png"
+const COUNTER := "res://art/world/shop_counter.png"
+const DUMMY := "res://art/world/dummy.png"
+const WATER_SHADER := "res://scripts/visual/poison_water.gdshader"
+## Tezgâh ve kuklanın dünyadaki yüksekliği (piksel).
+const COUNTER_HEIGHT := 70.0
+const DUMMY_HEIGHT := 58.0
+const ARMORED_TINT := Color(0.62, 0.68, 0.8)
 const MARK := &"_trap_skin"
 ## Silah (eşya kimliği) -> mermi görseli ve görselin kendi açısı.
 const SHOTS := {
@@ -34,7 +47,8 @@ var _fires: Array = []   # [alev çokgeni, sprite]
 func _ready() -> void:
 	get_tree().node_added.connect(func(node: Node) -> void:
 		if node is FireStatue or node is Crusher or node is PendulumBlade or node is TrapArrow \
-				or node is Projectile or node.name.begins_with("Spikes"):
+				or node is Projectile or node.name.begins_with("Spikes") or node is ArrowLauncher \
+				or node is PoisonWater or node is ShopCounter or node is Dummy:
 			_attach.call_deferred(node))
 
 
@@ -67,6 +81,14 @@ func _attach(node: Node) -> bool:
 		var id := _weapon_of(node)
 		if SHOTS.has(id):
 			done = _shot(node, SHOTS[id][0], SHOTS[id][1])
+	elif node is ArrowLauncher:
+		done = _launcher(node)
+	elif node is PoisonWater:
+		done = _water(node)
+	elif node is ShopCounter:
+		done = _counter(node)
+	elif node is Dummy:
+		done = _dummy(node)
 	elif node is Area2D and node.has_node(^"Visual"):
 		done = _spikes(node)
 	if done:
@@ -188,6 +210,82 @@ func _shot(node: Node2D, file: String, own_angle: float) -> bool:
 	sprite.texture = texture
 	sprite.rotation = own_angle
 	node.add_child(sprite)
+	return true
+
+
+## Gövde çokgeni saydamlaşıyor ama kalıyor: uyarı parlaması (modulate) onun
+## çocuğu olan bloğa da geçsin.
+func _launcher(node: ArrowLauncher) -> bool:
+	var texture := _texture(LAUNCHER)
+	var body: Polygon2D = null
+	for child in node.get_children():
+		if child is Polygon2D:
+			body = child
+	if texture == null or body == null:
+		return false
+	body.color = Color(0.0, 0.0, 0.0, 0.0)
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.flip_h = node.direction < 0
+	body.add_child(sprite)
+	return true
+
+
+func _water(node: PoisonWater) -> bool:
+	if not ResourceLoader.exists(WATER_SHADER):
+		return false
+	var surface: Polygon2D = null
+	for child in node.get_children():
+		if child is Polygon2D and (child as Polygon2D).polygon.size() == 4 and surface == null:
+			surface = child
+		elif child is Polygon2D:
+			(child as Polygon2D).color = Color(0.7, 1.0, 0.45, 0.8)
+	if surface == null:
+		return false
+	var material := ShaderMaterial.new()
+	material.shader = load(WATER_SHADER)
+	material.set_shader_parameter(&"depth", node.size.y)
+	surface.material = material
+	surface.color = Color.WHITE
+	return true
+
+
+func _counter(node: ShopCounter) -> bool:
+	var texture := _texture(COUNTER)
+	var visual := node.get_node_or_null(^"Visual") as Node2D
+	if texture == null or visual == null:
+		return false
+	for child in visual.get_children():
+		if child is Polygon2D:
+			child.visible = false
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	var size := COUNTER_HEIGHT / texture.get_height()
+	sprite.scale = Vector2(size, size)
+	sprite.position = Vector2(-texture.get_width() * size * 0.5, -COUNTER_HEIGHT)
+	visual.add_child(sprite)
+	return true
+
+
+## Sprite Visual'ın içinde: vuruş parlaması ve ezilme kendiliğinden geçerli.
+func _dummy(node: Dummy) -> bool:
+	var texture := _texture(DUMMY)
+	var visual := node.get_node_or_null(^"Visual") as Node2D
+	if texture == null or visual == null:
+		return false
+	for child in visual.get_children():
+		if child is Polygon2D:
+			child.visible = false
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	var size := DUMMY_HEIGHT / texture.get_height()
+	sprite.scale = Vector2(size, size)
+	sprite.position = Vector2(-texture.get_width() * size * 0.5, -DUMMY_HEIGHT)
+	if node.data != null and node.data.armor > 0.0:
+		sprite.self_modulate = ARMORED_TINT
+	visual.add_child(sprite)
 	return true
 
 

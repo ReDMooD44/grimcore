@@ -38,6 +38,12 @@ static func make(sound: StringName) -> AudioStreamWAV:
 		&"click":
 			return _build(0.035, sound, func(t: float, _d: float, _noise: float) -> float:
 				return sin(TAU * 1250.0 * t) * 0.3 * exp(-t * 90.0))
+	# Sonradan eklenen sesler (kalkan, iksir, sandık...): ses adından
+	# türeyen perdeyle kısa bir çınlama; dosyası olduğu sürece duyulmaz.
+	if AudioManager.SOUNDS.has(sound):
+		var pitch := 180.0 + float(absi(hash(String(sound))) % 700)
+		return _build(0.16, sound, func(t: float, d: float, noise: float) -> float:
+			return (sin(TAU * pitch * t) * 0.35 + noise * 0.15) * (1.0 - t / d))
 	return null
 
 
