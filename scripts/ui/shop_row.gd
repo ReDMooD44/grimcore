@@ -16,6 +16,8 @@ signal focused(item_id: StringName)
 
 var item_id: StringName = &""
 var mode: StringName = &"buy"
+## Dar ekranda yuva sütunu gizli.
+var compact: bool = false
 
 @onready var _slot: Label = %Slot
 @onready var _name: Label = %ItemName
@@ -28,8 +30,13 @@ var _icon: TextureRect = null
 func _ready() -> void:
 	# Satırın herhangi bir yerine dokunmak eşyayı seçer (ayrıntı paneli);
 	# parası yetmeyen eşyanın düğmesi kapalı olduğu için telefonda tek yol bu.
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# PASS: dokunuş satırda ve düğmede kalmıyor, listeye (ScrollContainer)
+	# de ulaşıyor; parmakla sürükleyince liste kayıyor. Kaydırma başlayınca
+	# Godot düğmenin basılışını iptal ediyor, sürüklerken satın alınmıyor.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	gui_input.connect(_on_row_input)
+	_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	_slot.visible = not compact
 	_button.pressed.connect(_on_pressed)
 	_button.focus_entered.connect(func() -> void: focused.emit(item_id))
 	_icon = TextureRect.new()

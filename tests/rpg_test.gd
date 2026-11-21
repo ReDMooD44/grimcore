@@ -58,6 +58,7 @@ func _ready() -> void:
 	await _test_inventory_menu()
 	await _test_shrine_menu()
 	await _test_shop_menu()
+	await _test_shop_menu_fits()
 	_test_paper_doll()
 	await _test_shop()
 	await _test_collect()
@@ -629,6 +630,51 @@ func _test_shop_menu() -> void:
 		menu.details_text())
 	menu.close()
 	_check("kapanınca oyun devam ediyor", not get_tree().paused)
+	GameState.exit_shop(&"test")
+	menu.queue_free()
+
+
+## Telefonda (büyük menü yazısı) uzun stok ve uzun açıklama: pencere
+## ekrandan taşmıyor, liste kayıyor, parmakla sürüklemek satırdan ve
+## düğmeden de listeye ulaşıyor.
+func _test_shop_menu_fits() -> void:
+	section("Dükkân menüsü ekrana sığıyor")
+	GameState.new_game()
+	GameState.enter_shop(&"test")
+	Settings.set_value("ui_scale", 1.5)
+	# Telefonun ekran oranı (ekran görüntüsündeki 2000×923).
+	var window_size := get_window().size
+	get_window().size = Vector2i(2000, 923)
+	await get_tree().process_frame
+	var menu: ShopMenu = load("res://scenes/ui/shop_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	var stock: Array[StringName] = []
+	var longest: StringName = &""
+	for item in GameState.ITEM_CATALOG.items:
+		stock.append(item.id)
+		if longest == &"" or item.description.length() > GameState.ITEM_CATALOG.find(longest).description.length():
+			longest = item.id
+	UiEvents.shop_requested.emit(&"test", stock)
+	menu.select(longest)
+	for _i in 3:
+		await get_tree().process_frame
+	var view := menu.get_viewport().get_visible_rect().size / menu.scale.x
+	var panel := menu.get_node(^"Center/Panel") as Control
+	var rect := panel.get_global_rect()
+	_check("uzun açıklamayla bile pencere görünür alanın içinde",
+		Rect2(Vector2.ZERO, view).encloses(rect), "pencere %s, alan %s" % [rect, view])
+	var scroll := menu.get_node(^"%Scroll") as ScrollContainer
+	var bar := scroll.get_v_scroll_bar()
+	_check("uzun stok kaydırılabiliyor", bar.max_value > bar.page + 1.0,
+		"içerik %.0f, görünen %.0f" % [bar.max_value, bar.page])
+	var row := menu.rows()[0]
+	_check("satır ve düğmesi sürüklemeyi listeye geçiriyor (dokunmatik kaydırma)",
+		row.mouse_filter == Control.MOUSE_FILTER_PASS
+			and row.button().mouse_filter == Control.MOUSE_FILTER_PASS)
+	menu.close()
+	get_window().size = window_size
+	Settings.set_value("ui_scale", 0.0)
 	GameState.exit_shop(&"test")
 	menu.queue_free()
 

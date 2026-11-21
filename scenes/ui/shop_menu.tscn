@@ -105,6 +105,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+scroll_deadzone = 12
 
 [node name="List" type="VBoxContainer" parent="Center/Panel/Margin/Column/Body/Scroll"]
 layout_mode = 2
@@ -129,10 +130,16 @@ custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_details")
 
-[node name="Details" type="Label" parent="Center/Panel/Margin/Column/Body/DetailsBox"]
+[node name="DetailsScroll" type="ScrollContainer" parent="Center/Panel/Margin/Column/Body/DetailsBox"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Details" type="Label" parent="Center/Panel/Margin/Column/Body/DetailsBox/DetailsScroll"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3

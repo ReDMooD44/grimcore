@@ -16,6 +16,12 @@ extends MenuPanel
 ## içinde silinmesin diye).
 
 const ROW_SCENE := preload("res://scenes/ui/shop_row.tscn")
+## Pencerenin en büyük boyutu ve görünür alanın kenarından bırakılan pay.
+const MAX_SIZE := Vector2(880.0, 620.0)
+const EDGE := 24.0
+## Bundan dar görünür alanda satırlarda yuva sütunu gizleniyor (yuva
+## ayrıntıda da yazıyor) ve ayrıntı kutusu daralıyor.
+const COMPACT_WIDTH := 1060.0
 
 @onready var _rows_box: VBoxContainer = %Rows
 @onready var _details: Label = %Details
@@ -31,6 +37,7 @@ var _tab: StringName = &"buy"
 var _rows: Array[ShopRow] = []
 var _selected: StringName = &""
 var _rebuild_queued: bool = false
+var _compact: bool = false
 
 
 func _ready() -> void:
@@ -81,6 +88,7 @@ func _on_requested(shrine_id: StringName, stock: Array[StringName]) -> void:
 
 
 func _on_open() -> void:
+	_fit_panel()
 	show_tab(&"buy")
 	_focus_first_enabled()
 
@@ -97,6 +105,21 @@ func _focus_first_enabled() -> void:
 			(%Scroll as ScrollContainer).ensure_control_visible(row)
 			return
 	_close.grab_focus()
+
+
+## Pencere görünür alana (menü yazı boyutuna bölünmüş) göre boyutlanıyor.
+## Liste ve ayrıntı kendi kaydırma kutularında: içerik ne kadar uzun olursa
+## olsun pencere büyümüyor, ekrandan taşmıyor.
+func _fit_panel() -> void:
+	var view := get_viewport().get_visible_rect().size / maxf(scale.x, 0.01)
+	var panel := $Center/Panel as Control
+	panel.custom_minimum_size = Vector2(minf(MAX_SIZE.x, view.x - EDGE), minf(MAX_SIZE.y, view.y - EDGE))
+	_compact = view.x < COMPACT_WIDTH
+	(%Details.get_parent().get_parent() as Control).custom_minimum_size.x = 220.0 if _compact else 280.0
+	_details.custom_minimum_size.x = 196.0 if _compact else 256.0
+	# Taban (_apply_ui_scale) Center'ı eski en küçük boyutla kurmuş olabilir;
+	# yeni sınırla yeniden görünür alana oturt.
+	($Center as Control).size = view
 
 
 func _on_close() -> void:
@@ -138,6 +161,7 @@ func _build_rows() -> void:
 		var row: ShopRow = ROW_SCENE.instantiate()
 		row.item_id = id
 		row.mode = _tab
+		row.compact = _compact
 		row.focused.connect(select)
 		_rows_box.add_child(row)
 		_rows.append(row)
