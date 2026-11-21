@@ -12,6 +12,7 @@ Ateş Şövalyesi: chierit (CC-BY 4.0)
 Tapınak kristali: Frakassets (CC-BY 4.0)
 Gothicvania serisi: Luis Zuno (ansimuz) (CC0)
 Düşmanlar: LuizMelo (CC0)
+Kemik Okçu: sonild (CC0)
 Mahzen Bekçisi: Kronovi-
 Kül Lordu: CreativeKind
 Sandıklar: karsiori (CC0)

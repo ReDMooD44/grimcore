@@ -31,3 +31,15 @@ Oyunu oynarken bulunan eksikler. Düzelen maddenin başına `[x]` konur.
 - Bosslar (Mahzen Bekçisi, Boğulmuş Kral, Kül Lordu) uyanıp yürüyor, saldırı
   uyarısı görünüyor, vuruyor; kısımlarda kırık duvar ya da görünmez zemin
   görülmedi. Otomatik testler (659 kontrol) de geçiyor.
+
+## Kullanıcı (2. tur)
+
+- [x] Ok atar görüntüsü kötü: zeminle aynı taştan, ok yuvalı ve bronz uçlu
+  yeni blok; bölgenin zemin tonunu alıyor.
+- [x] Çukur diplerindeki dikenler kaldırıldı (gen_sections.py, kısımlar
+  yeniden üretildi; düşmek zaten can götürüyor).
+- [x] Okçular kılıçlı iskelet görselindeydi: OpenGameArt "Skeleton Archer"
+  (sonild, CC0) küçültülüp takıldı.
+- [x] Düşmanların saldırı öncesi turuncu oku kaldırıldı (saydam).
+- [x] Hile konsoluna ışınlanma: Kamp, Eğitim, 1-1 … 3-4 düğmeleri;
+  ◀/▶ 1500 px atlama ve Boss'a git.

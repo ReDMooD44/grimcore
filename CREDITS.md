@@ -26,12 +26,13 @@
 | Arbalet, bıçak, bomba ikonu ve oyuncu mermileri | [Idylwild's Aerial Arsenal](https://opengameart.org/node/172926) | Idylwild | CC0 | `art/items/`, `art/projectiles/` |
 | Dokunmatik tuş ikonları | [Game Icons](https://kenney.nl/assets/game-icons) | Kenney | CC0 | `art/ui/touch_*.png` |
 | Dükkân tüccarı | [Shopkeeper](https://opengameart.org/node/172413) | OpenGameArt | CC0 | `art/world/shop_counter.png` |
-| Tezgâh tahtası, ok atar taşı | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Old Dark Castle) | Luis Zuno (ansimuz) | CC0 | `art/world/shop_counter.png`, `art/traps/launcher.png` |
+| Tezgâh tahtası | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Old Dark Castle) | Luis Zuno (ansimuz) | CC0 | `art/world/shop_counter.png`, `art/traps/launcher.png` |
+| Kemik Okçu | [Skeleton Archer](https://opengameart.org/content/skeleton-archer-0) (küçültülüp renkleri azaltıldı) | sonild | CC0 | `art/enemies/skeleton_archer/` |
 | Kamp kuklası | [Dummy pixel art](https://opengameart.org/content/dummy-pixel-art) | OpenGameArt (Sir Blastalot) | CC0 | `art/world/dummy.png` |
 | Arka plan orta katman ve sis | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) (Gothic Horror, Night Town), [GothicVania Church](https://opengameart.org/content/gothicvania-church-pack) (sütun) | Luis Zuno (ansimuz) | CC0 | `art/parallax/*_mid.png`, `*_fog.png` |
 | Vuruş kıvılcımı | [Gothicvania Magic Pack 9](https://ansimuz.itch.io/gothicvania-magic-pack-9) | Luis Zuno (ansimuz) | CC0 | `art/fx/spark.png` |
 | Menü teması | [Pixel UI Pack](https://kenney.nl/assets/pixel-ui-pack) | Kenney | CC0 | `art/ui/theme/` |
-| Kemik Okçu'nun oku | bu projede çizildi | | | `art/projectiles/bone_arrow.png` |
+| Kemik Okçu'nun oku, ok atar bloğu | bu projede çizildi (ok atar zemin taşından) | | | `art/projectiles/bone_arrow.png`, `art/traps/launcher.png` |
 
 ## Yazı tipleri
 

@@ -1,31 +1,30 @@
-[gd_scene load_steps=63 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
 [ext_resource type="PackedScene" path="res://scenes/traps/fire_statue.tscn" id="3_fire_statue"]
-[ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="4_spikes"]
-[ext_resource type="PackedScene" path="res://scenes/traps/falling_platform.tscn" id="5_falling_platform"]
-[ext_resource type="Resource" path="res://data/enemies/z1_kemik_okcu.tres" id="6_z1_kemik_okcu"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="7_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/traps/poison_water.tscn" id="8_poison_water"]
-[ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="9_z1_magara_sicani"]
-[ext_resource type="PackedScene" path="res://scenes/traps/arrow_launcher.tscn" id="10_arrow_launcher"]
-[ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="11_z1_kemik_asker"]
-[ext_resource type="PackedScene" path="res://scenes/world/chest.tscn" id="12_chest"]
-[ext_resource type="PackedScene" path="res://scenes/traps/crusher.tscn" id="13_crusher"]
-[ext_resource type="PackedScene" path="res://scenes/traps/pendulum_blade.tscn" id="14_pendulum_blade"]
-[ext_resource type="PackedScene" path="res://scenes/world/arena_gate.tscn" id="15_arena_gate"]
-[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="16_moving_platform"]
-[ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="17_respawn_zone"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="18_player"]
-[ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="19_section_clock"]
-[ext_resource type="Script" path="res://scripts/levels/enemy_culler.gd" id="20_enemy_culler"]
-[ext_resource type="Script" path="res://scripts/levels/explore_tracker.gd" id="21_explore_tracker"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="22_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="23_shrine_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="24_shop_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="25_game_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="26_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/traps/falling_platform.tscn" id="4_falling_platform"]
+[ext_resource type="Resource" path="res://data/enemies/z1_kemik_okcu.tres" id="5_z1_kemik_okcu"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="6_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/traps/poison_water.tscn" id="7_poison_water"]
+[ext_resource type="Resource" path="res://data/enemies/z1_magara_sicani.tres" id="8_z1_magara_sicani"]
+[ext_resource type="PackedScene" path="res://scenes/traps/arrow_launcher.tscn" id="9_arrow_launcher"]
+[ext_resource type="Resource" path="res://data/enemies/z1_kemik_asker.tres" id="10_z1_kemik_asker"]
+[ext_resource type="PackedScene" path="res://scenes/world/chest.tscn" id="11_chest"]
+[ext_resource type="PackedScene" path="res://scenes/traps/crusher.tscn" id="12_crusher"]
+[ext_resource type="PackedScene" path="res://scenes/traps/pendulum_blade.tscn" id="13_pendulum_blade"]
+[ext_resource type="PackedScene" path="res://scenes/world/arena_gate.tscn" id="14_arena_gate"]
+[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="15_moving_platform"]
+[ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="16_respawn_zone"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="17_player"]
+[ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="18_section_clock"]
+[ext_resource type="Script" path="res://scripts/levels/enemy_culler.gd" id="19_enemy_culler"]
+[ext_resource type="Script" path="res://scripts/levels/explore_tracker.gd" id="20_explore_tracker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="21_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="22_shrine_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="23_shop_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="24_game_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="25_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(260, 400)
@@ -276,17 +275,11 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="PitSpikes" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(2770, 300)
-
-[node name="Falling" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(2900, 0)
 shake_time = 0.45
 
-[node name="PitSpikes2" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(3030, 300)
-
-[node name="Falling2" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling2" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(3160, 0)
 shake_time = 0.45
 
@@ -301,9 +294,9 @@ polygon = PackedVector2Array(0, 0, 480, 0, 480, 400, 0, 400)
 position = Vector2(240.0, 200.0)
 shape = SubResource("RectangleShape2D_7")
 
-[node name="Enemy" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(3760, 0)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/dikenli_kopru5_1"
 
 [node name="Floor7" type="StaticBody2D" parent="World"]
@@ -328,12 +321,12 @@ polygon = PackedVector2Array(0, 0, 580, 0, 580, 330, 0, 330)
 position = Vector2(290.0, 165.0)
 shape = SubResource("RectangleShape2D_8")
 
-[node name="Water" parent="World" instance=ExtResource("8_poison_water")]
+[node name="Water" parent="World" instance=ExtResource("7_poison_water")]
 position = Vector2(4165, 10)
 size = Vector2(170, 60)
 poison_per_tick = 3.0
 
-[node name="Water2" parent="World" instance=ExtResource("8_poison_water")]
+[node name="Water2" parent="World" instance=ExtResource("7_poison_water")]
 position = Vector2(4575, 10)
 size = Vector2(170, 60)
 poison_per_tick = 3.0
@@ -404,15 +397,15 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_10")
 
-[node name="Enemy2" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy2" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(5320, -190)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/platform_kulesi7_1"
 patrol_range = 60.0
 
-[node name="Enemy3" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy3" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(5520, -285)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/platform_kulesi7_2"
 patrol_range = 60.0
 
@@ -427,7 +420,7 @@ polygon = PackedVector2Array(0, 0, 1700, 0, 1700, 400, 0, 400)
 position = Vector2(850.0, 200.0)
 shape = SubResource("RectangleShape2D_11")
 
-[node name="Launcher" parent="World" instance=ExtResource("10_arrow_launcher")]
+[node name="Launcher" parent="World" instance=ExtResource("9_arrow_launcher")]
 position = Vector2(5690, -20)
 direction = 1
 damage = 12
@@ -435,7 +428,7 @@ max_distance = 1640
 period = 2.0
 phase = 1.06
 
-[node name="Launcher2" parent="World" instance=ExtResource("10_arrow_launcher")]
+[node name="Launcher2" parent="World" instance=ExtResource("9_arrow_launcher")]
 position = Vector2(7330, -28)
 direction = -1
 damage = 12
@@ -443,21 +436,21 @@ max_distance = 1640
 phase = 0.35
 period = 2.4
 
-[node name="Enemy4" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy4" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(6235, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/ok_yolu8_1"
 patrol_range = 123.0
 
-[node name="Enemy5" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy5" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(6510, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/ok_yolu8_2"
 patrol_range = 123.0
 
-[node name="Enemy6" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy6" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(6785, 0)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/ok_yolu8_3"
 
 [node name="Floor12" type="StaticBody2D" parent="World"]
@@ -504,21 +497,21 @@ polygon = PackedVector2Array(-70, 0, 70, 0, 70, 24, -70, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_14")
 
-[node name="Enemy7" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy7" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(7620, -140)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/okcu_kulesi9_1"
 patrol_range = 70.0
 
-[node name="Enemy8" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy8" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(8060, -140)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/okcu_kulesi9_2"
 patrol_range = 70.0
 
-[node name="Enemy9" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy9" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(7860, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/okcu_kulesi9_3"
 
 [node name="Floor13" type="StaticBody2D" parent="World"]
@@ -576,13 +569,13 @@ polygon = PackedVector2Array(-180, 0, 180, 0, 180, 24, -180, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_16")
 
-[node name="Enemy10" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy10" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(9140, -300)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/yukari_sapak10_1"
 patrol_range = 150.0
 
-[node name="Chest" parent="World" instance=ExtResource("12_chest")]
+[node name="Chest" parent="World" instance=ExtResource("11_chest")]
 position = Vector2(9280, -300)
 persist_id = "z1_s2/sapak_1"
 souls = 0
@@ -600,9 +593,9 @@ polygon = PackedVector2Array(0, 0, 1480, 0, 1480, 400, 0, 400)
 position = Vector2(740.0, 200.0)
 shape = SubResource("RectangleShape2D_17")
 
-[node name="Enemy11" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy11" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(9780, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/devriye_koridoru11_1"
 patrol_range = 128.0
 
@@ -613,9 +606,9 @@ damage = 12
 phase = 1.65
 period = 2.4
 
-[node name="Enemy12" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy12" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(10100, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/devriye_koridoru11_2"
 patrol_range = 128.0
 
@@ -626,9 +619,9 @@ damage = 12
 phase = 1.03
 period = 2.4
 
-[node name="Enemy13" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy13" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(10420, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/devriye_koridoru11_3"
 patrol_range = 128.0
 
@@ -654,21 +647,21 @@ polygon = PackedVector2Array(0, 0, 1020, 0, 1020, 40, 0, 40)
 position = Vector2(510.0, 20.0)
 shape = SubResource("RectangleShape2D_19")
 
-[node name="Crusher" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(11040, -160)
 drop = 120
 damage = 18
 phase = 0.4
 period = 3.0
 
-[node name="Crusher2" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher2" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(11280, -160)
 drop = 120
 damage = 18
 phase = 2.41
 period = 3.0
 
-[node name="Crusher3" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher3" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(11520, -160)
 drop = 120
 damage = 18
@@ -686,7 +679,7 @@ polygon = PackedVector2Array(0, 0, 1100, 0, 1100, 400, 0, 400)
 position = Vector2(550.0, 200.0)
 shape = SubResource("RectangleShape2D_20")
 
-[node name="Blade" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(12120, -200)
 damage = 12
 phase = 0.17
@@ -703,21 +696,21 @@ polygon = PackedVector2Array(0, 0, 160, 0, 160, 40, 0, 40)
 position = Vector2(80.0, 20.0)
 shape = SubResource("RectangleShape2D_21")
 
-[node name="Crusher4" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher4" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(12460, -160)
 drop = 120
 damage = 18
 phase = 0.71
 period = 3.0
 
-[node name="Enemy14" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy14" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(12280, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/karma_salon13_1"
 
-[node name="Enemy15" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy15" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(12760, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/karma_salon13_2"
 patrol_range = 120.0
 
@@ -776,15 +769,15 @@ polygon = PackedVector2Array(0, 0, 50, 0, 50, 280, 0, 280)
 position = Vector2(25.0, 140.0)
 shape = SubResource("RectangleShape2D_22")
 
-[node name="Enemy16" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy16" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(13340, -200)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/tirmanis14_1"
 patrol_range = 50.0
 
-[node name="Enemy17" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy17" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(13810, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/tirmanis14_2"
 patrol_range = 120.0
 
@@ -799,27 +792,27 @@ polygon = PackedVector2Array(0, 0, 900, 0, 900, 400, 0, 400)
 position = Vector2(450.0, 200.0)
 shape = SubResource("RectangleShape2D_23")
 
-[node name="Enemy18" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy18" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(14110, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/arena_1_1"
 
-[node name="Enemy19" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy19" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(14310, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/arena_1_2"
 
-[node name="Enemy20" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy20" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(14510, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/arena_1_3"
 
-[node name="Enemy21" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy21" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(14710, 0)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/arena_1_4"
 
-[node name="ArenaGate_1" parent="World" instance=ExtResource("15_arena_gate")]
+[node name="ArenaGate_1" parent="World" instance=ExtResource("14_arena_gate")]
 position = Vector2(14410, 0)
 arena_id = "z1_s2/arena_1"
 enemy_ids = PackedStringArray("z1_s2/arena_1_1", "z1_s2/arena_1_2", "z1_s2/arena_1_3", "z1_s2/arena_1_4")
@@ -836,9 +829,6 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="PitSpikes3" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(15190, 300)
-
 [node name="Floor20" type="StaticBody2D" parent="World"]
 position = Vector2(15280, 0)
 
@@ -850,9 +840,6 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="PitSpikes4" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(15605, 300)
-
 [node name="Floor21" type="StaticBody2D" parent="World"]
 position = Vector2(15690, 0)
 
@@ -863,9 +850,6 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor21"]
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
-
-[node name="PitSpikes5" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(16015, 300)
 
 [node name="Floor22" type="StaticBody2D" parent="World"]
 position = Vector2(16100, 0)
@@ -922,13 +906,13 @@ polygon = PackedVector2Array(0, 0, 400, 0, 400, 100, 0, 100)
 position = Vector2(200.0, 50.0)
 shape = SubResource("RectangleShape2D_26")
 
-[node name="Enemy22" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy22" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(16780, 300)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/asagi_sapak17_1"
 patrol_range = 90.0
 
-[node name="Chest2" parent="World" instance=ExtResource("12_chest")]
+[node name="Chest2" parent="World" instance=ExtResource("11_chest")]
 position = Vector2(16680, 300)
 persist_id = "z1_s2/sapak_2"
 souls = 0
@@ -968,19 +952,19 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="Falling3" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling3" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(17790, 0)
 shake_time = 0.5
 
-[node name="Falling4" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling4" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(18060, 0)
 shake_time = 0.5
 
-[node name="Falling5" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling5" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(18310, 0)
 shake_time = 0.5
 
-[node name="Falling6" parent="World" instance=ExtResource("5_falling_platform")]
+[node name="Falling6" parent="World" instance=ExtResource("4_falling_platform")]
 position = Vector2(18580, 0)
 shake_time = 0.5
 
@@ -1044,21 +1028,21 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_13")
 
-[node name="Enemy23" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy23" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(19780, -110)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/pusu20_1"
 patrol_range = 70.0
 
-[node name="Enemy24" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy24" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(20100, -110)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/pusu20_2"
 patrol_range = 70.0
 
-[node name="Enemy25" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy25" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(20310, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/pusu20_3"
 
 [node name="Floor30" type="StaticBody2D" parent="World"]
@@ -1072,7 +1056,7 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="Mover" parent="World" instance=ExtResource("16_moving_platform")]
+[node name="Mover" parent="World" instance=ExtResource("15_moving_platform")]
 position = Vector2(20810, 0)
 travel = Vector2(340, 0)
 period = 4.5
@@ -1099,27 +1083,27 @@ polygon = PackedVector2Array(0, 0, 1380, 0, 1380, 400, 0, 400)
 position = Vector2(690.0, 200.0)
 shape = SubResource("RectangleShape2D_28")
 
-[node name="Enemy26" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy26" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(21772, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/duz_yol22_1"
 patrol_range = 104.0
 
-[node name="Enemy27" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy27" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(22004, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/duz_yol22_2"
 patrol_range = 104.0
 
-[node name="Enemy28" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy28" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(22236, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/duz_yol22_3"
 patrol_range = 104.0
 
-[node name="Enemy29" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy29" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(22468, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/duz_yol22_4"
 patrol_range = 104.0
 
@@ -1134,13 +1118,13 @@ polygon = PackedVector2Array(0, 0, 820, 0, 820, 400, 0, 400)
 position = Vector2(410.0, 200.0)
 shape = SubResource("RectangleShape2D_29")
 
-[node name="Blade2" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade2" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(23060, -200)
 damage = 12
 phase = 0.26
 period = 2.2
 
-[node name="Blade3" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade3" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(23320, -200)
 damage = 12
 phase = 1.04
@@ -1157,9 +1141,6 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="PitSpikes6" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(24000, 300)
-
 [node name="Floor35" type="StaticBody2D" parent="World"]
 position = Vector2(24080, 0)
 
@@ -1170,9 +1151,6 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor35"]
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
-
-[node name="PitSpikes7" parent="World" instance=ExtResource("4_spikes")]
-position = Vector2(24400, 300)
 
 [node name="Floor36" type="StaticBody2D" parent="World"]
 position = Vector2(24480, 0)
@@ -1207,12 +1185,12 @@ polygon = PackedVector2Array(0, 0, 500, 0, 500, 330, 0, 330)
 position = Vector2(250.0, 165.0)
 shape = SubResource("RectangleShape2D_30")
 
-[node name="Water3" parent="World" instance=ExtResource("8_poison_water")]
+[node name="Water3" parent="World" instance=ExtResource("7_poison_water")]
 position = Vector2(25035, 10)
 size = Vector2(150, 60)
 poison_per_tick = 3.0
 
-[node name="Water4" parent="World" instance=ExtResource("8_poison_water")]
+[node name="Water4" parent="World" instance=ExtResource("7_poison_water")]
 position = Vector2(25385, 10)
 size = Vector2(150, 60)
 poison_per_tick = 3.0
@@ -1250,7 +1228,7 @@ polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 position = Vector2(750.0, 200.0)
 shape = SubResource("RectangleShape2D_32")
 
-[node name="Launcher3" parent="World" instance=ExtResource("10_arrow_launcher")]
+[node name="Launcher3" parent="World" instance=ExtResource("9_arrow_launcher")]
 position = Vector2(25730, -20)
 direction = 1
 damage = 12
@@ -1258,7 +1236,7 @@ max_distance = 1440
 period = 2.0
 phase = 0.64
 
-[node name="Launcher4" parent="World" instance=ExtResource("10_arrow_launcher")]
+[node name="Launcher4" parent="World" instance=ExtResource("9_arrow_launcher")]
 position = Vector2(27170, -28)
 direction = -1
 damage = 12
@@ -1266,21 +1244,21 @@ max_distance = 1440
 phase = 1.75
 period = 2.4
 
-[node name="Enemy30" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy30" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(26225, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/ok_yolu26_1"
 patrol_range = 101.0
 
-[node name="Enemy31" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy31" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(26450, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/ok_yolu26_2"
 patrol_range = 101.0
 
-[node name="Enemy32" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy32" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(26675, 0)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/ok_yolu26_3"
 
 [node name="Floor41" type="StaticBody2D" parent="World"]
@@ -1294,32 +1272,32 @@ polygon = PackedVector2Array(0, 0, 900, 0, 900, 400, 0, 400)
 position = Vector2(450.0, 200.0)
 shape = SubResource("RectangleShape2D_23")
 
-[node name="Enemy33" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy33" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(27350, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/arena_2_1"
 
-[node name="Enemy34" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy34" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(27500, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/arena_2_2"
 
-[node name="Enemy35" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy35" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(27650, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/arena_2_3"
 
-[node name="Enemy36" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy36" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(27800, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/arena_2_4"
 
-[node name="Enemy37" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy37" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(27950, 0)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/arena_2_5"
 
-[node name="ArenaGate_2" parent="World" instance=ExtResource("15_arena_gate")]
+[node name="ArenaGate_2" parent="World" instance=ExtResource("14_arena_gate")]
 position = Vector2(27650, 0)
 arena_id = "z1_s2/arena_2"
 enemy_ids = PackedStringArray("z1_s2/arena_2_1", "z1_s2/arena_2_2", "z1_s2/arena_2_3", "z1_s2/arena_2_4", "z1_s2/arena_2_5")
@@ -1380,13 +1358,13 @@ polygon = PackedVector2Array(-180, 0, 180, 0, 180, 24, -180, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_16")
 
-[node name="Enemy38" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy38" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(28880, -300)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/yukari_sapak28_1"
 patrol_range = 150.0
 
-[node name="Chest3" parent="World" instance=ExtResource("12_chest")]
+[node name="Chest3" parent="World" instance=ExtResource("11_chest")]
 position = Vector2(29020, -300)
 persist_id = "z1_s2/sapak_3"
 souls = 0
@@ -1415,28 +1393,28 @@ polygon = PackedVector2Array(0, 0, 1260, 0, 1260, 40, 0, 40)
 position = Vector2(630.0, 20.0)
 shape = SubResource("RectangleShape2D_34")
 
-[node name="Crusher5" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher5" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(29300, -160)
 drop = 120
 damage = 18
 phase = 0.69
 period = 3.4
 
-[node name="Crusher6" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher6" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(29540, -160)
 drop = 120
 damage = 18
 phase = 1.58
 period = 3.4
 
-[node name="Crusher7" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher7" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(29780, -160)
 drop = 120
 damage = 18
 phase = 2.74
 period = 3.4
 
-[node name="Crusher8" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher8" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(30020, -160)
 drop = 120
 damage = 18
@@ -1487,15 +1465,15 @@ polygon = PackedVector2Array(-90, 0, 90, 0, 90, 24, -90, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_10")
 
-[node name="Enemy39" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy39" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(30780, -200)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/platform_kulesi30_1"
 patrol_range = 60.0
 
-[node name="Enemy40" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy40" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(30980, -300)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/platform_kulesi30_2"
 patrol_range = 60.0
 
@@ -1585,7 +1563,7 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_6")
 
-[node name="Mover2" parent="World" instance=ExtResource("16_moving_platform")]
+[node name="Mover2" parent="World" instance=ExtResource("15_moving_platform")]
 position = Vector2(33170, 0)
 travel = Vector2(340, 0)
 period = 4.0
@@ -1612,7 +1590,7 @@ polygon = PackedVector2Array(0, 0, 1100, 0, 1100, 400, 0, 400)
 position = Vector2(550.0, 200.0)
 shape = SubResource("RectangleShape2D_20")
 
-[node name="Blade4" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade4" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(34100, -200)
 damage = 12
 phase = 1.61
@@ -1629,21 +1607,21 @@ polygon = PackedVector2Array(0, 0, 160, 0, 160, 40, 0, 40)
 position = Vector2(80.0, 20.0)
 shape = SubResource("RectangleShape2D_21")
 
-[node name="Crusher9" parent="World" instance=ExtResource("13_crusher")]
+[node name="Crusher9" parent="World" instance=ExtResource("12_crusher")]
 position = Vector2(34440, -160)
 drop = 120
 damage = 18
 phase = 2.29
 period = 3.0
 
-[node name="Enemy41" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy41" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(34260, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/karma_salon34_1"
 
-[node name="Enemy42" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy42" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(34740, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/karma_salon34_2"
 patrol_range = 120.0
 
@@ -1658,25 +1636,25 @@ polygon = PackedVector2Array(0, 0, 1340, 0, 1340, 400, 0, 400)
 position = Vector2(670.0, 200.0)
 shape = SubResource("RectangleShape2D_5")
 
-[node name="Blade5" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade5" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(35140, -200)
 damage = 12
 phase = 0.31
 period = 2.2
 
-[node name="Blade6" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade6" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(35400, -200)
 damage = 12
 phase = 0.56
 period = 2.2
 
-[node name="Blade7" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade7" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(35660, -200)
 damage = 12
 phase = 0.89
 period = 2.2
 
-[node name="Blade8" parent="World" instance=ExtResource("14_pendulum_blade")]
+[node name="Blade8" parent="World" instance=ExtResource("13_pendulum_blade")]
 position = Vector2(35920, -200)
 damage = 12
 phase = 0.41
@@ -1715,26 +1693,26 @@ polygon = PackedVector2Array(-100, 0, 100, 0, 100, 24, -100, 24)
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_13")
 
-[node name="Enemy43" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy43" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(36580, -110)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/pusu36_1"
 patrol_range = 70.0
 
-[node name="Enemy44" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy44" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(36900, -110)
-data = ExtResource("6_z1_kemik_okcu")
+data = ExtResource("5_z1_kemik_okcu")
 spawn_id = "z1_s2/pusu36_2"
 patrol_range = 70.0
 
-[node name="Enemy45" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy45" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37067, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/pusu36_3"
 
-[node name="Enemy46" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy46" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37153, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/pusu36_4"
 
 [node name="Floor52" type="StaticBody2D" parent="World"]
@@ -1748,9 +1726,9 @@ polygon = PackedVector2Array(0, 0, 1120, 0, 1120, 400, 0, 400)
 position = Vector2(560.0, 200.0)
 shape = SubResource("RectangleShape2D_35")
 
-[node name="Enemy47" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy47" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37687, 0)
-data = ExtResource("9_z1_magara_sicani")
+data = ExtResource("8_z1_magara_sicani")
 spawn_id = "z1_s2/devriye_koridoru37_1"
 patrol_range = 122.0
 
@@ -1761,9 +1739,9 @@ damage = 12
 phase = 1.53
 period = 2.4
 
-[node name="Enemy48" parent="." instance=ExtResource("7_enemy")]
+[node name="Enemy48" parent="." instance=ExtResource("6_enemy")]
 position = Vector2(37993, 0)
-data = ExtResource("11_z1_kemik_asker")
+data = ExtResource("10_z1_kemik_asker")
 spawn_id = "z1_s2/devriye_koridoru37_2"
 patrol_range = 122.0
 
@@ -1814,34 +1792,34 @@ section_id = "z1_s2"
 position = Vector2(19530, 820)
 collision_layer = 0
 collision_mask = 6
-script = ExtResource("17_respawn_zone")
+script = ExtResource("16_respawn_zone")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/KillZone"]
 shape = SubResource("RectangleShape2D_36")
 
-[node name="Player" parent="." instance=ExtResource("18_player")]
+[node name="Player" parent="." instance=ExtResource("17_player")]
 position = Vector2(210, -2)
 
 [node name="SectionClock" type="Node" parent="."]
-script = ExtResource("19_section_clock")
+script = ExtResource("18_section_clock")
 section_id = "1-2"
 
 [node name="EnemyCuller" type="Node" parent="."]
-script = ExtResource("20_enemy_culler")
+script = ExtResource("19_enemy_culler")
 
 [node name="ExploreTracker" type="Node" parent="."]
-script = ExtResource("21_explore_tracker")
+script = ExtResource("20_explore_tracker")
 section_id = "1-2"
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Hud" parent="UI" instance=ExtResource("22_hud")]
+[node name="Hud" parent="UI" instance=ExtResource("21_hud")]
 
-[node name="ShrineMenu" parent="." instance=ExtResource("23_shrine_menu")]
+[node name="ShrineMenu" parent="." instance=ExtResource("22_shrine_menu")]
 
-[node name="ShopMenu" parent="." instance=ExtResource("24_shop_menu")]
+[node name="ShopMenu" parent="." instance=ExtResource("23_shop_menu")]
 
-[node name="GameMenu" parent="." instance=ExtResource("25_game_menu")]
+[node name="GameMenu" parent="." instance=ExtResource("24_game_menu")]
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("26_touch_controls")
+script = ExtResource("25_touch_controls")

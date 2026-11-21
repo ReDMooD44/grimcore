@@ -843,6 +843,25 @@ func _test_dev_console() -> void:
 	console.run("potions")
 	console.run("heal")
 	_check("heal canı dolduruyor", GameState.health() == GameState.max_health())
+	var places := console.find_child("Places", true, false) as GridContainer
+	_check("ışınlanma düğmeleri: kamp, eğitim ve 12 kısım",
+		places != null and places.get_child_count() == 14, str(places.get_child_count() if places else -1))
+	var x_before := _player.global_position.x
+	var skipped: String = console.run("ileri")
+	_check("ileri komutu oyuncuyu 1500 piksel ileriye ya da zemin yoksa yerinde bırakıyor",
+		(skipped.begins_with("Işınlandı") and absf(_player.global_position.x - x_before - 1500.0) < 1.0)
+			or (skipped == "Orada zemin yok" and is_equal_approx(_player.global_position.x, x_before)),
+		"%s (x %.0f -> %.0f)" % [skipped, x_before, _player.global_position.x])
+	if skipped.begins_with("Işınlandı"):
+		console.run("geri")
+	var no_boss: String = console.run("boss")
+	_check("boss'suz kısımda boss komutu açıklama yazıyor", no_boss.contains("boss yok"), no_boss)
+	await get_tree().process_frame
+	var scroll := console.find_child("CommandsScroll", true, false) as Control
+	var root_panel := scroll.get_parent().get_parent().get_parent() as Control
+	_check("konsol paneli ekrana sığıyor",
+		root_panel.size.y <= get_viewport().get_visible_rect().size.y,
+		"panel %.0f, ekran %.0f" % [root_panel.size.y, get_viewport().get_visible_rect().size.y])
 	var unknown: String = console.run("uç")
 	_check("bilinmeyen komut hata yazıyor", unknown.begins_with("Bilinmeyen komut"), unknown)
 	console.close()

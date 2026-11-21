@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=52 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/shrine.tscn" id="2_shrine"]
@@ -12,19 +12,18 @@
 [ext_resource type="PackedScene" path="res://scenes/world/arena_gate.tscn" id="10_arena_gate"]
 [ext_resource type="PackedScene" path="res://scenes/traps/fire_statue.tscn" id="11_fire_statue"]
 [ext_resource type="PackedScene" path="res://scenes/traps/falling_platform.tscn" id="12_falling_platform"]
-[ext_resource type="PackedScene" path="res://scenes/world/spikes.tscn" id="13_spikes"]
-[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="14_moving_platform"]
-[ext_resource type="PackedScene" path="res://scenes/traps/arrow_launcher.tscn" id="15_arrow_launcher"]
-[ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="16_respawn_zone"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="17_player"]
-[ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="18_section_clock"]
-[ext_resource type="Script" path="res://scripts/levels/enemy_culler.gd" id="19_enemy_culler"]
-[ext_resource type="Script" path="res://scripts/levels/explore_tracker.gd" id="20_explore_tracker"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="21_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="22_shrine_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="23_shop_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="24_game_menu"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="25_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="13_moving_platform"]
+[ext_resource type="PackedScene" path="res://scenes/traps/arrow_launcher.tscn" id="14_arrow_launcher"]
+[ext_resource type="Script" path="res://scripts/levels/respawn_zone.gd" id="15_respawn_zone"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="16_player"]
+[ext_resource type="Script" path="res://scripts/levels/section_clock.gd" id="17_section_clock"]
+[ext_resource type="Script" path="res://scripts/levels/enemy_culler.gd" id="18_enemy_culler"]
+[ext_resource type="Script" path="res://scripts/levels/explore_tracker.gd" id="19_explore_tracker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="20_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shrine_menu.tscn" id="21_shrine_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="22_shop_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="23_game_menu"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="24_touch_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(260, 400)
@@ -915,22 +914,13 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_23")
 
-[node name="PitSpikes" parent="World" instance=ExtResource("13_spikes")]
-position = Vector2(17850, 140)
-
 [node name="Falling3" parent="World" instance=ExtResource("12_falling_platform")]
 position = Vector2(17980, -160)
 shake_time = 0.41
 
-[node name="PitSpikes2" parent="World" instance=ExtResource("13_spikes")]
-position = Vector2(18110, 140)
-
 [node name="Falling4" parent="World" instance=ExtResource("12_falling_platform")]
 position = Vector2(18240, -160)
 shake_time = 0.41
-
-[node name="PitSpikes3" parent="World" instance=ExtResource("13_spikes")]
-position = Vector2(18370, 140)
 
 [node name="Falling5" parent="World" instance=ExtResource("12_falling_platform")]
 position = Vector2(18500, -160)
@@ -1094,7 +1084,7 @@ polygon = PackedVector2Array(0, 0, 240, 0, 240, 400, 0, 400)
 position = Vector2(120.0, 200.0)
 shape = SubResource("RectangleShape2D_23")
 
-[node name="Mover" parent="World" instance=ExtResource("14_moving_platform")]
+[node name="Mover" parent="World" instance=ExtResource("13_moving_platform")]
 position = Vector2(21870, -160)
 travel = Vector2(260, 0)
 period = 4.05
@@ -1121,7 +1111,7 @@ polygon = PackedVector2Array(0, 0, 1500, 0, 1500, 400, 0, 400)
 position = Vector2(750.0, 200.0)
 shape = SubResource("RectangleShape2D_25")
 
-[node name="Launcher" parent="World" instance=ExtResource("15_arrow_launcher")]
+[node name="Launcher" parent="World" instance=ExtResource("14_arrow_launcher")]
 position = Vector2(22490, -180)
 direction = 1
 damage = 22
@@ -1129,7 +1119,7 @@ max_distance = 1440
 period = 1.8
 phase = 0.68
 
-[node name="Launcher2" parent="World" instance=ExtResource("15_arrow_launcher")]
+[node name="Launcher2" parent="World" instance=ExtResource("14_arrow_launcher")]
 position = Vector2(23930, -188)
 direction = -1
 damage = 22
@@ -1320,34 +1310,34 @@ section_id = "z2_s1"
 position = Vector2(13920, 580)
 collision_layer = 0
 collision_mask = 6
-script = ExtResource("16_respawn_zone")
+script = ExtResource("15_respawn_zone")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/KillZone"]
 shape = SubResource("RectangleShape2D_27")
 
-[node name="Player" parent="." instance=ExtResource("17_player")]
+[node name="Player" parent="." instance=ExtResource("16_player")]
 position = Vector2(210, -2)
 
 [node name="SectionClock" type="Node" parent="."]
-script = ExtResource("18_section_clock")
+script = ExtResource("17_section_clock")
 section_id = "2-1"
 
 [node name="EnemyCuller" type="Node" parent="."]
-script = ExtResource("19_enemy_culler")
+script = ExtResource("18_enemy_culler")
 
 [node name="ExploreTracker" type="Node" parent="."]
-script = ExtResource("20_explore_tracker")
+script = ExtResource("19_explore_tracker")
 section_id = "2-1"
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Hud" parent="UI" instance=ExtResource("21_hud")]
+[node name="Hud" parent="UI" instance=ExtResource("20_hud")]
 
-[node name="ShrineMenu" parent="." instance=ExtResource("22_shrine_menu")]
+[node name="ShrineMenu" parent="." instance=ExtResource("21_shrine_menu")]
 
-[node name="ShopMenu" parent="." instance=ExtResource("23_shop_menu")]
+[node name="ShopMenu" parent="." instance=ExtResource("22_shop_menu")]
 
-[node name="GameMenu" parent="." instance=ExtResource("24_game_menu")]
+[node name="GameMenu" parent="." instance=ExtResource("23_game_menu")]
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
-script = ExtResource("25_touch_controls")
+script = ExtResource("24_touch_controls")

@@ -83,7 +83,30 @@ dummy = Image.open(SRC / "dl3/dummy_2.png").convert("RGBA")
 dummy.crop(dummy.getbbox()).save(out("art/world/dummy.png"))
 
 # --- Ok atar govdesi: oyulmus tas blok (Old Dark Castle).
-tiles.crop((576, 80, 608, 112)).save(out("art/traps/launcher.png"))
+# Zeminle ayni tas (art/tiles/stone_fill.png, GothicVania Church) uzerine koyu
+# cerceve, ok yuvasi ve yuvadan gorunen bronz ok ucu. Sag tarafa bakar
+# (kod sola atandan cevirir). Eski yosunlu yesil blok bolgeye uymuyordu.
+stone = Image.open(ROOT / "art/tiles/stone_fill.png").convert("RGBA").resize((28, 28), Image.NEAREST)
+launcher = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+launcher.paste(stone, (2, 2))
+frame_dark, rim, slot, bronze, bronze_hi = (28, 24, 36, 255), (150, 140, 170, 255), (8, 6, 10, 255), \
+    (176, 120, 52, 255), (232, 180, 96, 255)
+for i in range(32):
+    for j in (0, 1, 30, 31):
+        launcher.putpixel((i, j), frame_dark)
+        launcher.putpixel((j, i), frame_dark)
+for i in range(2, 30):
+    launcher.putpixel((i, 2), rim)
+for x in range(14, 30):
+    for y in range(13, 19):
+        launcher.putpixel((x, y), slot)
+for x, y in [(27, 15), (27, 16), (28, 14), (28, 15), (28, 16), (28, 17), (29, 15), (29, 16)]:
+    launcher.putpixel((x, y), bronze)
+for x, y in [(28, 15), (29, 15)]:
+    launcher.putpixel((x, y), bronze_hi)
+for x in range(16, 27):
+    launcher.putpixel((x, 16), (120, 90, 60, 255))
+launcher.save(out("art/traps/launcher.png"))
 
 # --- Kemik Okcu'nun oku: kemik renginde kisa ok, yatay (cizildi).
 arrow = Image.new("RGBA", (18, 5), (0, 0, 0, 0))
@@ -190,3 +213,43 @@ for name, sources in SFX.items():
         shutil.copy(find(folder, file), out(f"audio/sfx/{name}_{i}.ogg"))
 
 print("tamam")
+
+
+# --- Kemik Okcu (OpenGameArt "Skeleton Archer", sonild, CC0). Kaynak buyuk
+# vektor cizimi; kucultulup renkleri azaltilarak piksel gorunusune
+# yaklastiriliyor. Her animasyon tek satir, kareler esit (FRAME), ayaklar
+# karenin altinda ortada. Kaynak sola bakiyor (katalogda flip).
+ARCHER = SRC / "ext3/archer/Archer Skeleton  Animations"
+if ARCHER.exists():
+    FRAME = (80, 72)
+    SCALE = 0.12
+
+    def archer_frames(folder: str) -> list:
+        files = sorted((ARCHER / folder / "Separate sp").glob("*.png"),
+                       key=lambda p: int(p.stem.split("(")[1].rstrip(")")))
+        return [Image.open(f).convert("RGBA") for f in files]
+
+    def pixelate(im: Image.Image) -> Image.Image:
+        small = im.resize((max(1, round(im.width * SCALE)), max(1, round(im.height * SCALE))), Image.LANCZOS)
+        r, g, b, a = small.split()
+        a = a.point(lambda v: 255 if v > 110 else 0)
+        rgb = Image.merge("RGB", (r, g, b)).quantize(colors=20, method=Image.Quantize.MEDIANCUT).convert("RGB")
+        out_im = rgb.convert("RGBA")
+        out_im.putalpha(a)
+        return out_im
+
+    for name, folder in [("idle", "Idle"), ("walk", "Walk"), ("attack", "Attack"), ("death", "Dead")]:
+        frames = archer_frames(folder)
+        # Butun karelerin ortak siniri: animasyon icinde karakter kaymasin.
+        box = frames[0].getbbox()
+        for f in frames[1:]:
+            b = f.getbbox()
+            box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+        sheet = Image.new("RGBA", (FRAME[0] * len(frames), FRAME[1]), (0, 0, 0, 0))
+        for i, f in enumerate(frames):
+            px = pixelate(f.crop(box))
+            # Sag kenara (sirtina) hizali: yay one uzanirken govde yerinde kalsin.
+            x = i * FRAME[0] + FRAME[0] - px.width - 8
+            sheet.paste(px, (max(i * FRAME[0], x), FRAME[1] - px.height), px)
+        sheet.save(out(f"art/enemies/skeleton_archer/{name}.png"))
+    print("okcu hazir")

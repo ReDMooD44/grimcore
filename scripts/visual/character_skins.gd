@@ -4,13 +4,17 @@ extends Node
 ## düşmanlara ve düşman mermilerine SkinCatalog'daki görselini takar:
 ## Visual'ın içine bir SkinRig ekler, yer tutucu çokgenleri gizler (silmez;
 ## kod ve animasyonlar onlara yazmaya devam ediyor, gizliyken zararsız).
-## Saldırı uyarısı (Telegraph) ve kalkan görünür kalıyor: oynanış işareti.
+## Kalkan görünür kalıyor (oynanış işareti). Saldırı uyarısı (Telegraph,
+## turuncu ok) saydam: kullanıcı istemedi, uyarıyı görselin saldırı
+## hazırlığı veriyor. Düşman kodu onu aç/kapa yaptığı için gizlemek yetmez,
+## modulate ile siliniyor.
 ##
 ## Görünüşün dosyası yoksa (ör. git'e girmeyen art/_ozel/) hiçbir şey
 ## değişmez, karakter çokgeniyle kalır.
 
 ## Gizlenmeyen çokgenler.
-const KEEP := [&"Telegraph", &"Shield"]
+const KEEP := [&"Shield"]
+const TELEGRAPH := &"Telegraph"
 
 
 func _ready() -> void:
@@ -119,6 +123,9 @@ func _nearest_enemy(projectile: Node2D) -> Enemy:
 static func _hide_placeholders(node: Node) -> void:
 	for child in node.get_children():
 		if child is SkinRig or child.name in KEEP:
+			continue
+		if child.name == TELEGRAPH and child is CanvasItem:
+			(child as CanvasItem).modulate.a = 0.0
 			continue
 		if child is Polygon2D:
 			(child as Polygon2D).visible = false

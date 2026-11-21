@@ -234,7 +234,11 @@ func _launcher(node: ArrowLauncher) -> bool:
 	sprite.texture = texture
 	sprite.flip_h = node.direction < 0
 	sprite.scale = Vector2(LAUNCHER_SCALE, LAUNCHER_SCALE)
-	sprite.self_modulate = LAUNCHER_GLOW
+	# Taş zeminle aynı: bölgenin zemin tonunu alıyor (kızıl Kül Tapınağı'nda
+	# mor kalmasın).
+	var zone_look := ZoneLook.for_scene(node.owner.scene_file_path if node.owner != null else "")
+	var tint := zone_look.tile_tint if zone_look != null else Color.WHITE
+	sprite.self_modulate = LAUNCHER_GLOW * tint
 	body.add_child(sprite)
 	return true
 

@@ -458,14 +458,14 @@ def cukur_atlama(ctx, x, y):
 
 @chunk
 def dikenli_ucurum(ctx, x, y):
-    """Dibinde diken olan uçurumlar."""
+    """Uçurumlar. (Diplerindeki dikenler kaldırıldı: düşmek zaten can
+    götürüyor, dikenler yalnızca dipte gri bir şerit gibi görünüyordu.)"""
     seg = 240
     cx = x
     ctx.floor(cx, cx + seg, y)
     cx += seg
     for _ in range(ctx.rng.randint(2, 3)):
         gap = ctx.rng.randint(16, 18) * 10
-        ctx.scene.node("PitSpikes", instance=kit.SPIKES, props={"position": (cx + gap // 2, y + 300)})
         cx += gap
         ctx.floor(cx, cx + seg, y)
         cx += seg
@@ -712,14 +712,13 @@ def devriye_koridoru(ctx, x, y):
 
 @chunk
 def dikenli_kopru(ctx, x, y):
-    """Dikenli uçurumun üstünde düşen platformlar; karşıda bir okçu bekliyor."""
+    """Uçurumun üstünde düşen platformlar; karşıda bir okçu bekliyor."""
     seg = 240
     ctx.floor(x, x + seg, y)
     cx = x + seg
     count = ctx.rng.randint(2, 3)
     for _ in range(count):
         cx += 140
-        ctx.scene.node("PitSpikes", instance=kit.SPIKES, props={"position": (cx - 70, y + 300)})
         ctx.instance("Falling", FALLING, {"position": (cx + 60, y), "shake_time": ctx.tempo(0.45)})
         cx += 120
         ctx.info["parkour"] += 1

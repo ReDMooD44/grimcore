@@ -48,6 +48,14 @@ const SKINS := {
 			&"hurt": {"file": "take_hit.png", "n": 4, "fps": 14},
 			&"death": {"file": "death.png", "n": 4, "fps": 8},
 		}},
+	&"skeleton_archer": {"base": "res://art/enemies/skeleton_archer/", "frame": Vector2i(80, 72), "height": 58.0,
+		"flip": true,
+		"anims": {
+			&"idle": {"file": "idle.png", "n": 10, "fps": 8, "loop": true},
+			&"walk": {"file": "walk.png", "n": 10, "fps": 12, "loop": true},
+			&"attack": {"file": "attack.png", "n": 10, "fps": 14},
+			&"death": {"file": "death.png", "n": 6, "fps": 8},
+		}},
 	&"rat": {"base": "res://art/enemies/rat/", "frame": Vector2i(70, 70), "height": 36.0,
 		"anims": {
 			&"idle": {"file": "idle.png", "n": 10, "fps": 10, "loop": true},
@@ -157,7 +165,7 @@ const SKINS := {
 ## Düşman verisinin dosya adı -> görünüş.
 const ENEMIES := {
 	&"z1_kemik_asker": &"skeleton",
-	&"z1_kemik_okcu": &"skeleton",
+	&"z1_kemik_okcu": &"skeleton_archer",
 	&"z1_magara_sicani": &"rat",
 	&"z1_mahzen_bekcisi": &"executioner",
 	&"z2_pasli_sovalye": &"warrior",
@@ -170,7 +178,7 @@ const ENEMIES := {
 	&"z3_kul_lordu": &"nightborne",
 }
 ## Aynı görünüşü paylaşan düşmanı ayırmak için ek ton.
-const ENEMY_TINTS := {&"z1_kemik_okcu": Color(0.7, 0.86, 1.0)}
+const ENEMY_TINTS := {}
 ## Atan düşman -> mermi görünüşü (yoksa mermi çokgen kalır).
 const PROJECTILES := {&"z3_kul_buyucusu": &"fireball", &"z2_zipkinci": &"spear",
 	&"z1_kemik_okcu": &"bone_arrow"}

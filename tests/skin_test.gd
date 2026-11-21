@@ -138,13 +138,15 @@ func _test_enemies() -> void:
 	_check("Kemik Asker'e iskelet görseli", rig != null and rig.skin == &"skeleton")
 	if rig == null:
 		return
-	_check("gövde ve göz gizli, saldırı uyarısı gizlenmiyor",
+	asker.set_telegraph(true)
+	_check("gövde ve göz gizli, turuncu saldırı uyarısı açılsa da görünmüyor",
 		not (asker.get_node(^"Visual/Body") as CanvasItem).visible
 		and not (asker.get_node(^"Visual/Eye") as CanvasItem).visible
-		and SkinRig.NAME != &"Telegraph" and &"Telegraph" in CharacterSkins.KEEP)
-	_check("Kemik Okçu aynı iskeletin soğuk tonlusu, kareler paylaşılıyor",
-		_rig(okcu) != null and _rig(okcu).sprite_frames == rig.sprite_frames
-		and _rig(okcu).self_modulate != rig.self_modulate)
+		and is_zero_approx(asker.telegraph.modulate.a))
+	asker.set_telegraph(false)
+	_check("Kemik Okçu'nun kendi okçu iskelet görseli var (kılıçlı iskelet değil)",
+		_rig(okcu) != null and _rig(okcu).skin == &"skeleton_archer"
+		and _rig(okcu).sprite_frames.has_animation(&"attack"))
 	asker.state_machine.transition_to(&"Chase")
 	await _step(2)
 	_check("kovalarken yürüme", rig.current() == &"walk", String(rig.current()))
