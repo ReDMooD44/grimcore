@@ -33,6 +33,11 @@ const WATER_SHADER := "res://scripts/visual/poison_water.gdshader"
 const COUNTER_HEIGHT := 70.0
 const DUMMY_HEIGHT := 58.0
 const ARMORED_TINT := Color(0.62, 0.68, 0.8)
+## Oklar ve atılan silahlar çizimin 1x boyunda küçük kalıyordu.
+const SHOT_SCALE := 1.6
+## Ok atarın taşı karanlıkta kayboluyordu: büyük ve aydınlık.
+const LAUNCHER_SCALE := 1.5
+const LAUNCHER_GLOW := Color(1.7, 1.6, 1.45)
 const MARK := &"_trap_skin"
 ## Silah (eşya kimliği) -> mermi görseli ve görselin kendi açısı.
 const SHOTS := {
@@ -209,6 +214,7 @@ func _shot(node: Node2D, file: String, own_angle: float) -> bool:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
 	sprite.rotation = own_angle
+	sprite.scale = Vector2(SHOT_SCALE, SHOT_SCALE)
 	node.add_child(sprite)
 	return true
 
@@ -227,6 +233,8 @@ func _launcher(node: ArrowLauncher) -> bool:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
 	sprite.flip_h = node.direction < 0
+	sprite.scale = Vector2(LAUNCHER_SCALE, LAUNCHER_SCALE)
+	sprite.self_modulate = LAUNCHER_GLOW
 	body.add_child(sprite)
 	return true
 

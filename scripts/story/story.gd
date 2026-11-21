@@ -186,6 +186,16 @@ func _next_banner() -> void:
 	_showing = true
 	_title.text = entry[0]
 	_title.visible = not String(entry[0]).is_empty()
+	# Başlık üstte; başlıksız söz (boss) altyazı gibi altta, sahnedeki
+	# tabelalarla ve boss başlığıyla çakışmasın.
+	var box_place := _title.get_parent() as Control
+	if _title.visible:
+		box_place.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		box_place.offset_top = 96.0
+	else:
+		box_place.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		box_place.offset_top = -250.0
+		box_place.offset_bottom = -190.0
 	_line.text = entry[1]
 	_banner.visible = true
 	var box := _title.get_parent() as Control

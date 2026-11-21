@@ -19,15 +19,18 @@ const DONE_FLAG := "tutorial/done"
 const DUMMY_SCENE := preload("res://scenes/enemies/dummy.tscn")
 const TRAINING_DUMMY := preload("res://data/enemies/training_dummy.tres")
 const LAUNCHER_SCENE := preload("res://scenes/traps/arrow_launcher.tscn")
-const GROUND_DEPTH := 600.0
+## Bütün zemin parçalarının dibi: duvarın alt kenarı havada görünmesin.
+const GROUND_BOTTOM := 1400.0
 const FLOOR_COLOR := Color(0.36, 0.33, 0.42)
+## Bölgenin karanlık tonu (CanvasModulate) tabelayı da karartıyor; telafi.
+const SIGN_GLOW := Color(1.45, 1.45, 1.45)
 
 ## Zemin parçaları: [sol x, sağ x, üst y].
 const GROUND := [
 	[-700.0, -400.0, -420.0],
 	[-400.0, 1500.0, 0.0],
 	[450.0, 650.0, -60.0],
-	[900.0, 1100.0, -140.0],
+	[900.0, 1100.0, -125.0],
 	[1720.0, 4200.0, 0.0],
 	[4200.0, 4500.0, -420.0],
 ]
@@ -39,8 +42,10 @@ const EXIT_X := 3950.0
 ## [x, klavye yazısı, telefon yazısı]
 const SIGNS := [
 	[-120.0, "A / D ya da ← →  ile yürü", "Sol çubukla yürü"],
-	[420.0, "Boşluk ya da K  ile zıpla", "Zıpla tuşuyla basamağa çık"],
-	[860.0, "Havadayken bir daha zıpla:\nçift zıplama", "Havadayken zıpla tuşuna\nbir daha bas: çift zıplama"],
+	[420.0, "Boşluk ya da K  ile zıpla.\nBasılı tutarsan daha yükseğe.",
+		"Zıpla tuşuyla basamağa çık.\nBasılı tutarsan daha yükseğe."],
+	[860.0, "Havadayken bir daha zıpla: çift zıplama.\nİkisinde de tuşu basılı tut.",
+		"Havadayken zıpla tuşuna bir daha bas:\nçift zıplama. İkisinde de basılı tut."],
 	[1380.0, "Zıpla, havada Shift ya da L  ile dash at.\nDüşersen biraz can kaybedip geri dönersin.",
 		"Zıpla, havada dash tuşuna bas.\nDüşersen biraz can kaybedip geri dönersin."],
 	[1960.0, "J ya da X  ile saldır.\nArt arda bas: üç vuruşluk kombo.",
@@ -81,7 +86,8 @@ func _ready() -> void:
 	var launcher := LAUNCHER_SCENE.instantiate() as ArrowLauncher
 	launcher.direction = -1
 	launcher.damage = 8
-	launcher.max_distance = 900.0
+	# Ok ekranın dışından gelmesin: oyuncu ok atarı görünce menzile girer.
+	launcher.max_distance = 480.0
 	launcher.position = Vector2(LAUNCHER_X, -20.0)
 	world.add_child(launcher)
 	world.add_child(_exit())
@@ -106,15 +112,15 @@ static func _ground(left: float, right: float, top: float) -> StaticBody2D:
 	body.name = &"Ground"
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(right - left, GROUND_DEPTH)
+	rect.size = Vector2(right - left, GROUND_BOTTOM - top)
 	shape.shape = rect
-	shape.position = Vector2((left + right) * 0.5, top + GROUND_DEPTH * 0.5)
+	shape.position = Vector2((left + right) * 0.5, (top + GROUND_BOTTOM) * 0.5)
 	body.add_child(shape)
 	var visual := Polygon2D.new()
 	visual.name = &"Visual"
 	visual.color = FLOOR_COLOR
 	visual.polygon = PackedVector2Array([Vector2(left, top), Vector2(right, top),
-		Vector2(right, top + GROUND_DEPTH), Vector2(left, top + GROUND_DEPTH)])
+		Vector2(right, GROUND_BOTTOM), Vector2(left, GROUND_BOTTOM)])
 	body.add_child(visual)
 	return body
 
@@ -143,8 +149,9 @@ static func _sign(x: float, text: String) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size = Vector2(400.0, 110.0)
 	label.position = Vector2(x - 200.0, -215.0)
-	label.add_theme_font_size_override(&"font_size", 20)
-	label.add_theme_color_override(&"font_color", Color(0.92, 0.86, 0.7, 0.95))
+	label.add_theme_font_size_override(&"font_size", 22)
+	label.add_theme_color_override(&"font_color", Color(1.0, 0.94, 0.78))
+	label.modulate = SIGN_GLOW
 	label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
 	label.add_theme_constant_override(&"outline_size", 4)
 	return label

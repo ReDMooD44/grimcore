@@ -123,6 +123,9 @@ func _test_story_triggers() -> void:
 	boss.defeated.emit(boss.data)
 	var line := Story.banner_text()
 	_check("boss düşünce sözü görünüyor", line.contains("Kül Lordu"), line)
+	var line_box := Story._line.get_parent() as Control
+	_check("başlıksız söz altyazı gibi altta (boss tabelasıyla çakışmıyor)",
+		is_equal_approx(line_box.anchor_top, 1.0), "çapa %.1f" % line_box.anchor_top)
 	await get_tree().create_timer(Story.ENDING_DELAY + 0.3, true).timeout
 	var cards := Story.cards()
 	_check("son boss düşünce son kartları açılıyor, oyun duruyor",
@@ -164,6 +167,14 @@ func _test_tutorial() -> void:
 			and tutorial.has_node(^"World/Exit"))
 	var pit := Tutorial.PIT.y - Tutorial.PIT.x
 	_check("çukur tek zıplamayla geçilmiyor", pit > SINGLE_JUMP_REACH, "%.0f piksel" % pit)
+	var bottoms := {}
+	for node in tutorial.find_children("Visual", "Polygon2D", true, false):
+		if node.get_parent() is StaticBody2D:
+			bottoms[(node as Polygon2D).polygon[2].y] = true
+	var launcher := tutorial.find_children("*", "ArrowLauncher", true, false)[0] as ArrowLauncher
+	_check("zemin ve duvarların dibi aynı (duvar havada durmuyor), ok ekran dışından gelmiyor",
+		bottoms.keys() == [Tutorial.GROUND_BOTTOM] and launcher.max_distance <= 500.0,
+		"dipler %s, menzil %.0f" % [bottoms.keys(), launcher.max_distance])
 
 	# Zıpla + havada dash ile çukuru geçmek.
 	player.global_position = Vector2(Tutorial.PIT.x - 160.0, -2.0)
@@ -239,7 +250,15 @@ func _test_props() -> void:
 		dummy_sprite != null and dummy_sprite.get_parent() == dummy.visual
 			and dummy_sprite.self_modulate == TrapSkins.ARMORED_TINT)
 	var launcher_sprite := _sprite_with(launcher, "launcher.png")
-	_check("ok atarda taş gövde, sola bakıyor", launcher_sprite != null and launcher_sprite.flip_h)
+	_check("ok atarda büyük ve aydınlık taş gövde, sola bakıyor",
+		launcher_sprite != null and launcher_sprite.flip_h
+			and launcher_sprite.scale.x >= TrapSkins.LAUNCHER_SCALE - 0.01)
+	var arrow := load("res://scenes/traps/trap_arrow.tscn").instantiate() as TrapArrow
+	add_child(arrow)
+	await _step(2)
+	var arrow_sprite := _sprite_with(arrow, "arrow.png")
+	_check("tuzak oku büyütülmüş", arrow_sprite != null and arrow_sprite.scale.x >= TrapSkins.SHOT_SCALE - 0.01)
+	arrow.queue_free()
 	var shaded := water.get_children().any(func(child: Node) -> bool:
 		return child is Polygon2D and (child as Polygon2D).material is ShaderMaterial)
 	_check("zehirli su gölgelendiriciyle çiziliyor", shaded)

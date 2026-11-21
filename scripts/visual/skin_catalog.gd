@@ -148,7 +148,7 @@ const SKINS := {
 	# Mermiler
 	&"fireball": {"base": "res://art/enemies/gothicvania/", "frame": Vector2i(26, 26), "height": 16.0, "projectile": true,
 		"anims": {&"idle": {"file": "fireball.png", "n": 3, "fps": 12, "loop": true}}},
-	&"bone_arrow": {"base": "res://art/projectiles/", "frame": Vector2i(18, 5), "height": 5.0, "projectile": true,
+	&"bone_arrow": {"base": "res://art/projectiles/", "frame": Vector2i(18, 5), "height": 8.0, "projectile": true,
 		"anims": {&"idle": {"file": "bone_arrow.png", "n": 1, "fps": 1, "loop": true}}},
 	&"spear": {"base": "res://art/enemies/huntress/", "frame": Vector2i(60, 20), "height": 6.0, "projectile": true,
 		"anims": {&"idle": {"file": "spear_move.png", "n": 4, "fps": 14, "loop": true}}},

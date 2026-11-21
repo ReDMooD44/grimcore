@@ -35,7 +35,7 @@ metadata/camera_limits = Rect2i(-1300, -800, 2700, 1300)
 
 [node name="Visual" type="Polygon2D" parent="World/Floor"]
 color = Color(0.164706, 0.180392, 0.247059, 1)
-polygon = PackedVector2Array(-900, 0, 1300, 0, 1300, 400, -900, 400)
+polygon = PackedVector2Array(-900, 0, 1300, 0, 1300, 1400, -900, 1400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Floor"]
 position = Vector2(200.0, 60)

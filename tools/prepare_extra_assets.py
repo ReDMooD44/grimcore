@@ -99,6 +99,17 @@ arrow.save(out("art/projectiles/bone_arrow.png"))
 # --- Arka plan orta katmanlari ve sis.
 town = Image.open(GV / "Gothic-Horror-Files/PNG/layers/town.png")
 tile_wide(town, 512).save(out("art/parallax/kamp_mid.png"))
+# Kampin uzak katmani acik hava: gece gogu, daglar ve uzak evler (Night Town).
+# Kilise ic mekani (kurukafali sutunlar) koy siluetiyle ic ice gecip
+# karisik duruyordu.
+NIGHT = GV / "night-town-background-files/layers"
+sky = tile_wide(Image.open(NIGHT / "night-town-background-sky.png"), 960)
+mountains = tile_wide(Image.open(NIGHT / "night-town-background-mountains.png"), 960)
+far_town = tile_wide(Image.open(NIGHT / "night-town-background-far-buildings.png"), 960)
+night = sky.copy()
+night.alpha_composite(mountains)
+night.alpha_composite(far_town, (0, night.height - far_town.height))
+night.save(out("art/parallax/kamp_far.png"))
 column = Image.open(CHURCH / "ENVIRONMENT/column.png").convert("RGBA")
 tile_wide(column, 512, gap=90).save(out("art/parallax/z1_mid.png"))
 houses = Image.open(GV / "night-town-background-files/layers/night-town-background-town.png")

@@ -48,8 +48,8 @@ func _ready() -> void:
 	_hint.offset_top = -90.0
 	_hint.offset_bottom = -50.0
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_font_size_override(&"font_size", 16)
-	_hint.add_theme_color_override(&"font_color", Color(0.6, 0.56, 0.5))
+	_hint.add_theme_font_size_override(&"font_size", 22)
+	_hint.add_theme_color_override(&"font_color", Color(0.82, 0.76, 0.66))
 	_hint.text = "dokun" if TouchControls.is_touch_device() else "devam için bir tuşa bas"
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hint)
