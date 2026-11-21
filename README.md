@@ -1,7 +1,24 @@
 # Grimcore
 
-Grimvalor / Swordigo tarzı bir aksiyon-platform oyununun çekirdeği:
-hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
+Godot 4.7 ile yapılmış, telefon ve tarayıcı için 2D piksel aksiyon-platform
+oyunu. Üç bölge, 12 kısım, 3 boss; kısa bir hikaye, eğitim bölümü,
+tapınaklarda gelişme, eşya ve ganimet.
+
+**Hikaye (Kara Çekirdek):** Kor tarikatı yüz yıl karanlığı yaktı. Sonra
+krallığın altında Kara Çekirdek uyandı: ölüleri kemiğe, yananları küle
+çeviren lanetli bir taş. Tarikatın son şövalyesi iner; Mahzen Bekçisi
+kapıyı tutar, Boğulmuş Kral şehrini çekirdeği saklamak için suya gömmüştür,
+Kül Lordu onu besler.
+
+- **Yeni oyun akışı:** beş hikaye kartı (atlanabilir), ardından **eğitim
+  bölümü** (yürü, zıpla, çift zıplama, zıplama + dash ile çukur, kuklaya
+  kombo, ok atardan kaçma, iksir; telefonda dokunmatik, bilgisayarda
+  klavye tabelaları; "Eğitimi atla"), sonra kamp.
+- **Hikaye anlatımı** (`Story` autoload, metin `scripts/story/story_text.gd`):
+  her bölgeye ilk girişte başlık, boss uyanınca ve düşünce altyazı gibi
+  bir söz, son boss'tan sonra kapanış kartları. Her biri bir kez.
+- **Jenerik** (ana menü › Jenerik): bütün yapımcılar; ayrıntı
+  [CREDITS.md](CREDITS.md).
 
 - Akıcı koşma, zıplama, **çift zıplama**, **dash** (bas: kısa, basılı tut: uzun)
 - Peş peşe **3 vuruşluk kılıç kombosu**. Hitbox animasyonun doğru karesinde
@@ -48,12 +65,12 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
 - **Devriye ve menzilli düşmanlar**: bazı düşmanlar kendi alanında gezip
   duruyor; her bölgede bir menzilli tür (Kemik Okçu, Zıpkıncı, Kül
   Büyücüsü) mesafe koruyup uyararak atıyor, mermisi kalkanla karşılanıyor.
-- **Tuzaklar**: duvardan ateş püskürten heykeller, kısmı boydan boya geçen
-  oklar, zehirli su, dikenli uçurumlar, düşen ve hareketli platformlar,
+- **Tuzaklar**: kurukafalı heykellerden püsküren alev, kısmı boydan boya
+  geçen oklar, zehirli su, uçurumlar, düşen ve hareketli platformlar,
   sallanan bıçaklar (kalkan durdurmuyor), ezen tavanlar. Hepsinin önceden
-  bir uyarısı var.
+  bir uyarısı var (heykelin ağzı ve ok atar parlıyor, tavan titriyor).
 - **Ana menü ve oyun menüsü**: Devam et, Yeni oyun (eski kayıt yedeğe
-  taşınır). Oyun içinde tek menü: Envanter, Harita, Ayarlar, Oyun (Devam,
+  taşınır), Jenerik. Oyun içinde tek menü: Envanter, Harita, Ayarlar, Oyun (Devam,
   Ana menü, Çıkış) başlıkları, yana kaydırarak ya da ‹ › ile.
 - **Ayarlar**: joystick ya da yön tuşu, tuş boyutu ve saydamlığı, tuşları
   sürükleyerek yer değiştirme, ses, kalite (30 / 60 FPS / sınırsız), menü
@@ -73,7 +90,9 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   inişte toz, ölen düşmanda dağılma. Hepsi savaş koduna dokunmadan
   sinyallerden besleniyor.
 - **Ses** (`AudioManager`): savurma, darbe, kritik, hasar alma, dash,
-  zıplama, iniş, ölüm, menü tıklaması. Perde her seferinde 0.9–1.1.
+  zıplama, iniş, ölüm, menü tıklaması; kalkan, mükemmel kalkan, atış, iksir,
+  sandık, dinlenme, portal, arena kapısı, tuzak, boss kükremesi, oyuncu
+  ölümü, satın alma, yükseltme. Perde her seferinde 0.9–1.1.
   `audio/sfx/<ad>.ogg` ya da `.wav` konunca o çalıyor; yoksa kodla
   üretilmiş yer tutucu ses.
 - **Atmosfer** (`Atmosphere`): bölgeye göre karanlık ortam tonu, oyuncunun
@@ -83,16 +102,17 @@ hareketin ve kılıcın hissi, üzerine de Grimvalor'daki ilerleme sistemi.
   (Pil tasarrufu) ışığı ve parçacığı azaltıyor. Görünüşler
   `data/looks/*.tres`'te, gerçek görseller için [ASSETS_GUIDE.md](ASSETS_GUIDE.md).
 - **Piksel karakterler**: oyuncu Fire Knight, her düşmanın ve bossun kendi
-  animasyonlu görseli (duruş, yürüme, saldırı, hasar, ölüm), iki düşman
-  mermisi ve Kenney sesleri. Kaynaklar ve lisanslar [CREDITS.md](CREDITS.md);
-  iki bossun dosyası lisans gereği depoda değil (`art/_ozel/`).
+  animasyonlu görseli (duruş, yürüme, saldırı, hasar, ölüm; saldırı karesi
+  olmayan iki yaratıkta saldırı hareketle gösteriliyor), düşman mermileri ve
+  Kenney sesleri. Kaynaklar ve lisanslar [CREDITS.md](CREDITS.md). İki
+  bossun görselleri `art/_ozel/` klasöründe; lisansları yeniden dağıtımı
+  yasaklıyor, depoyu paylaşmadan önce CREDITS.md'deki nota bakın.
 - **Dünya görselleri ve müzik**: taş zemin ve bölgeye göre Gothicvania arka
-  planları, sandık, portal, tapınak kristali, tuzak görselleri, eşya ve tuş
-  ikonları, Pixeloid ve Vyaz yazı tipleri, bölge ve boss müzikleri
-  (yumuşak geçişli). Hepsi [CREDITS.md](CREDITS.md)'de.
+  planları (uzak, orta, sis), sandık, portal, tapınak kristali, tüccarlı
+  tezgâh, kamp kuklaları, tuzak görselleri, vuruş kıvılcımı, eşya ve tuş
+  ikonları, Kenney menü teması, Pixeloid ve Vyaz yazı tipleri; kamp/menü,
+  bölge ve boss müzikleri (yumuşak geçişli). Hepsi [CREDITS.md](CREDITS.md)'de.
 - Hepsi spagetti değil, **girdi kuyruklu bir durum makinesi** üzerinde.
-
-Godot 4.x (4.4+). Görseller yer tutucu renkli şekiller.
 
 ## Çalıştırma
 
@@ -109,10 +129,11 @@ ekler, `winget uninstall GodotEngine.GodotEngine` ile tamamen kalkar.
 |---|---|
 | `run.cmd` | oyunu doğrudan oynatır |
 | `editor.cmd` | projeyi editörde açar |
-| `test.cmd` | yedi test paketini ekransız çalıştırır |
+| `test.cmd` | sekiz test paketini ekransız çalıştırır |
 
 Editörden oynamak için `project.godot`'ı aç ve F5. Ana sahne ana menü
-(`scenes/ui/main_menu.tscn`); kamp `scenes/levels/test_arena.tscn`.
+(`scenes/ui/main_menu.tscn`); kamp `scenes/levels/test_arena.tscn`, eğitim
+`scenes/levels/tutorial.tscn`.
 
 | Tuş | İş |
 |---|---|
@@ -157,8 +178,8 @@ Kısmın iki ucunda portal var: içine yürüyünce ekran kararıyor ve sonraki
 dinlendiğin tapınağa dönersin. Boss kısmının çıkış portalı boss kesilene
 kadar kapalı. 2. kısımlar tuzak ağırlıklı.
 
-Boss'lar savrulmaz; turuncu pençe çıkınca kaç (ya da kalkanı kaldır), vuruştan
-sonra vur. Bölüm sonu boss'u ölünce bölüm tamamlanır; dinlenince dönmez,
+Boss'lar savrulmaz; saldırı hazırlığını (geriye çekilme, kılıç kaldırma)
+görünce kaç ya da kalkanı kaldır, vuruştan sonra vur. Bölüm sonu boss'u ölünce bölüm tamamlanır; dinlenince dönmez,
 oyunu yeniden açınca döner.
 
 Çukura düşersen canının %10'unu kaybedip son sağlam zemine dönersin. Zehirli
@@ -212,7 +233,12 @@ Geliştirme sürecinde denemek için şifreli bir hile konsolu var
   bilgisayarda ` ya da F12. Şifre sorulur; doğru şifre o açılış boyunca
   hatırlanır. Açıkken oyun durur.
 - **Komutlar** (düğme ya da yazı): `god` ölümsüzlük, `potions` sınırsız
-  iksir, `heal` tam can, `souls N`, `gold N`, `go 1-2` / `go kamp` kısma git.
+  iksir, `heal` tam can, `souls N`, `gold N`, `go 1-2` / `go kamp` /
+  `go egitim` oraya git, `ileri` / `geri` kısımda 1500 piksel atla, `boss`
+  boss'un önüne ışınlan, `fps` göstergesi. Işınlanma için her kısmın ayrı
+  düğmesi var.
+- Şifre şimdilik `1123` (kodda yalnızca SHA-256 karması var). Konsol final
+  sürümden önce kaldırılacak.
 - Hileyle alınan ruh ve altın kayda yazılır (kalıcıdır).
 
 ### Yayından önce
@@ -248,14 +274,15 @@ kendi `test_saves\` klasörlerini kullanıyorlar.
 test.cmd
 ```
 
-Yedi paket var, hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
+Sekiz paket var (668 kontrol), hepsi ekransız çalışıyor. Çalıştırıcı (`test.ps1`) önce
 projeyi içe aktarıyor (yeni `class_name`'ler derlensin), her paket için bir
 zaman aşımı tutuyor ve çıktıda "N kontrol, 0 kaldı" satırını şart koşuyor:
 derlenemeyen bir test dosyası takılmak yerine "kaldı" sayılıyor. Çalışma
 anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
 `powershell -File test.ps1 -Only world_test`.
 
-- **`tests/skin_test.tscn`** (38 kontrol): **katalog** (dosyalar, kare sayıları, her düşmanın görünüşü, paylaşılan kareler, ekrandaki boy), **oyuncu** (görsel, gizli çokgenler, duruş, saldırının süreye sığması, dash, hasar, dönme), **düşmanlar** (iskelet, tonlu okçu, yürüme, saldırı, ölüm, özel klasörsüz boss, görünüşsüz düşman), **mermiler** (ateş topu).
+- **`tests/story_test.tscn`** (38 kontrol): **hikaye kartları** (dokunuşla geçme, yazı belirirken atlanmama, Atla, tam ekran), **yeni oyun akışı** (giriş › eğitim › kamp, müzik), **bölge başlığı ve boss sözleri** (bir kez, altyazı konumu, son kartları oyunu durdurup devam ettiriyor), **eğitim bölümü** (tabelalar, kukla, ok atar, çıkış; koşup zıplayıp havada dash ile çukuru gerçekten geçmek), **jenerik** (CC-BY yapımcıları), **ikinci asset turu** (tezgâh, kukla, ok atar, zehirli su, kemik ok, menü teması) ve **yeni sesler**.
+- **`tests/skin_test.tscn`** (43 kontrol): **katalog** (dosyalar, kare sayıları, her düşmanın görünüşü, paylaşılan kareler, ekrandaki boy), **oyuncu** (görsel, gizli çokgenler, duruş, saldırının süreye sığması, dash, hasar, dönme), **düşmanlar** (iskelet, tonlu okçu, yürüme, saldırı, ölüm, özel klasörsüz boss, görünüşsüz düşman), **mermiler** (ateş topu).
 - **`tests/visual_test.tscn`** (37 kontrol): **bölge görünüşleri** (sahneden seçim, ton aralığı, dokuların üretimi, hızı, önbelleği, dikişsizliği), **atmosfer katmanları** (ton, arkada ve ışıksız üç paralaks, kaydırma sırası, kameraya bağlı parçacıklar, tekrar uygulama, kalite), **ışıklar** (oyuncu, tapınak, portal, tek doku, ekran dışında kapanma, titreşim, pil tasarrufu), **gerçek kısım** (1-1'de en fazla 4 açık ışık), **efekt katmanı**, **fps göstergesi**.
 - **`tests/feel_test.tscn`** (46 kontrol): **olay kanalı** (düşmana vuruş, kritik ve ağır vuruş, hasar alma, ölüm, dash, zıplama, iniş, savurma; olay hasar hesaplandıktan sonra), **dünya donması** (süreler, bütün dünya donup geri akıyor, çifte donma yok, düşmanın vuruşu ve duraklatılmış oyun dondurmuyor), **kamera sarsıntısı** (sarsılıp yerine dönme, güç sırası), **hasar sayıları** (konum, kritik büyük ve altın, süzülme, silinme), **parçacıklar** (kıvılcım, toz, dağılma, tek atım, silinme), **AudioManager** (yer tutucu sesler, perde aralığı, SFX kanalı, 30 ms kuralı, duraklatılmışken çalma, düğme tıklaması, olay sesleri).
 - **`tests/smoke_test.tscn`** (60 kontrol): hareket, kombo, isabet, savrulma, vururken milimlik adım (öne atılmamak), tapınakta E ile hemen dinlenme ve ardından menü,
@@ -275,7 +302,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   nadirliğinin şansıyla; sahip olunan eşya da düşebiliyor); düşmanda **yanma ve zehir**, Alev Cini'nin bağışıklığı;
   **kalkan** (tam zamanında blok, gerçek düşmana karşı önden yarı blok,
   arkadan blok yok); oyuncuda **zırh, zehir ve zehir direnci**.
-- **`tests/rpg_test.tscn`** (215 kontrol): **eşya kataloğu** (her yuvada
+- **`tests/rpg_test.tscn`** (218 kontrol): **eşya kataloğu** (her yuvada
   seçenek, nadirlik kuralları, fiyat sırası, efsanevilerin satılmaması, her
   eşyanın elde edilebilmesi), **ganimet oranları** (10 000 zarda tablonun
   ±%1'i), **harita** (kamp ve 12 kısım: yol geçilebilir, kimlikler tekil,
@@ -298,7 +325,7 @@ anındaki bir `SCRIPT ERROR` da paketi düşürüyor. Tek paket için:
   **"satın al, oyunu kapat, altın geri gelmesin"**, ölüm ve dinlenme, bozuk
   ya da yeni sürüm kayıt dosyası, zırh ve kritik formülleri, sahnedeki
   kalıcı kimliklerin tekilliği.
-- **`tests/world_test.tscn`** (159 kontrol): **bıçak kalkanı geçiyor**, **düşen platformdan düşme** (son sabit zemine dönüş), **kilitli arena ve kısım çıkışı** (kapanma, açılma, kalıcılık, arenada ölme, eski kayıt), **küçük düzeltmeler** (kukla, sahne geçişi kuyruğu, uzak düşmanlar), **ayarlar** (dosya, bozuk dosya, kırpma, kalite, ses, tuş boyutu), **tuş düzenleyici**, **oyun menüsü** (başlıklar, tek menü, geri tuşu, yazı ölçeği, konsol), **Ayarlar başlığı**, **harita** (keşif bayrakları, sapak, çizim, yeni oyun), **harita geometrisi** (zehirli su basılan zemine taşmıyor, platformdaki her düşman platformunda devriye geziyor), **geliştirici konsolu** (5 dokunuş, şifre, komutlar), **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
+- **`tests/world_test.tscn`** (165 kontrol): **bıçak kalkanı geçiyor**, **düşen platformdan düşme** (son sabit zemine dönüş), **kilitli arena ve kısım çıkışı** (kapanma, açılma, kalıcılık, arenada ölme, eski kayıt), **küçük düzeltmeler** (kukla, sahne geçişi kuyruğu, uzak düşmanlar), **ayarlar** (dosya, bozuk dosya, kırpma, kalite, ses, tuş boyutu), **tuş düzenleyici**, **oyun menüsü** (başlıklar, tek menü, geri tuşu, yazı ölçeği, konsol), **Ayarlar başlığı**, **harita** (keşif bayrakları, sapak, çizim, yeni oyun), **harita geometrisi** (zehirli su basılan zemine taşmıyor, platformdaki her düşman platformunda devriye geziyor), **geliştirici konsolu** (5 dokunuş, şifre, komutlar), **tek uzunlukta dash** (basılı tutmak uzatmıyor), **yazı tipi** (hiçbir arayüz ve dünya yazısında yazı tipinde olmayan karakter yok), **telefon yazıları** (tuşsuz bilgi yazısı, envanter ipucu, gizli Tuşlar), **joystick** (yön, ölü bölge, bırakma, Saldır'a kayan parmak, oyun durunca bırakma), **Saldır'ın etkileşimi** (sandıkta "Aç", düşman yakınken vurma, ölü düşman, basılı parmak), **pause** (oyun ve saat duruyor, envanterde ve portalda açılmıyor), **menü tabanı** (tek menü, Esc ve geri tuşu menüyü kapatıyor, pause açmıyor), **olay kanalı** ve **tezgâh** (E dükkân isteğini stokla yayıyor), **sahnelerde arayüz** (13 sahnede menüler, tezgâhlar tuzakla çakışmıyor), **HUD** (sahne, TextureProgressBar, `_process` yok, can izi, sayaçlar oyun dururken de, maks. can, saat, olay satırı), **portal** (içine yürüyünce
   yolculuk, varış portalının geri fırlatmaması, geçişte kilit,
   dokunulmazlık ve yanma/zehir tikinin işlememesi, hiçbir şey yazmaması, öldürülen düşmanın geri gelmemesi,
   kapalı boss çıkışı), eski kontrol noktasının doğru kısma yönlenmesi, kısım
@@ -350,15 +377,17 @@ scripts/
                       düşen ve hareketli platform (TimedTrap, TrapDamage)
   ui/                 UiEvents, MenuPanel, HUD, Tapınak ve Dükkân menüsü,
                       oyun menüsü (Envanter, Harita, Ayarlar, Oyun), dokunmatik
-  levels/             ölüm alanı, kısım saati
+  levels/             ölüm alanı, kısım saati, eğitim bölümü
+  story/              hikaye metni, kartlar, Story autoload, giriş sahnesi
   feel/               FeelEvents, GameFeel, vuruş donması, sarsıntı, hasar
                       sayıları, parçacıklar, ses bağlantıları
   audio/              AudioManager, yer tutucu sesler
-  visual/             Atmosphere, ZoneLook, paralaks dokuları
+  visual/             Atmosphere, ZoneLook, paralaks dokuları, karakter ve
+                      tuzak görselleri (SkinCatalog, SkinRig, TrapSkins)
 data/                 stat tablosu, eşyalar, düşmanlar, bölgeler (.tres)
 resources/            vuruşlar ve animasyonlar
 scenes/               player, enemies, world, traps, levels (kamp), levels/zones (kısımlar)
-tests/                yedi test paketi ve ortak TestKit
+tests/                sekiz test paketi, ortak TestKit, preview/ önizlemeleri
 tools/                veri ve sahne üreticileri
 ```
 
@@ -370,15 +399,22 @@ Neden böyle:
 
 ## Durum
 
-Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Dört test paketinin
-360 kontrolü geçiyor.
+Godot 4.7.2'de içe aktarılıyor ve çalışıyor, hata yok. Sekiz test paketinin
+668 kontrolü geçiyor. APK ve web derlemesi çalışıyor; birlikte oynarken
+bulunan eksikler [docs/oyun-notlari.md](docs/oyun-notlari.md)'de.
+
+Görselleri incelemek için pencere açan önizlemeler (`tests/preview/`):
+`section_tour` 12 kısmı ve boss'ları, `focus_shots` okçu, ok atar ve
+heykeli, `story_shots` giriş, eğitim, menü ve kampı çekiyor:
+`godot --path . res://tests/preview/section_tour.tscn -- <klasör>`.
 
 Kısım süreleri şimdilik bir **tahmin** (`rpg_test`'teki formül); oyunda
 ölçülen `[Kısım]` satırlarıyla ayarlanacak.
 
-Henüz olmayanlar: 7 saatlik içerik (yeni bölgeler, düşman türleri ve
-boss'lar, grafiklerden sonra), boss'a özel saldırı desenleri, menzilli
-düşmanlar, kalkan için ayrı bir animasyon (şimdilik kolda bir dikdörtgen).
+Henüz olmayanlar: daha uzun içerik (yeni bölgeler, düşman türleri ve
+boss'lar), boss'a özel saldırı desenleri, kalkan için ayrı bir animasyon
+(şimdilik kolda bir dikdörtgen), düşen/hareketli platformlara özel görsel,
+iki yaratığın gerçek saldırı kareleri.
 Ayrıntısı [docs/rpg-mimari.md](docs/rpg-mimari.md) ve
 [docs/dusmanlar.md](docs/dusmanlar.md) sonunda.
 
@@ -394,6 +430,7 @@ betiklerinde: `python tools/gen_items.py .` gibi, proje kökünü vererek
 | `gen_map.py` | kamp |
 | `gen_sections.py` | 12 kısım, tapınak dizini, `data/world/sections.json` |
 | `gen_enemies.py` | düşmanlar ve bölgeler; düşman sayısını `sections.json`'dan okuyup düşman başına ödülü gelir hedefine göre ölçekliyor |
+| `prepare_extra_assets.py` | indirilen paketlerden ikinci tur görsel ve sesleri hazırlar (kesme, saydamlaştırma, döşeme, okçu kareleri); paket klasörünü argüman alır |
 
 Sıra önemli: önce `gen_sections.py`, sonra `gen_enemies.py`. Ortak `.tscn`
 yazıcısı `tools/scene_kit.py`. Üretilen

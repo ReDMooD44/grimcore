@@ -12,8 +12,8 @@
 | Boğulmuş Kral | [Medieval King Pack](https://luizmelo.itch.io/medieval-king-pack) | LuizMelo | CC0 | `art/enemies/medieval_king/` |
 | Kül Muhafızı (Burning Ghoul), Kül Büyücüsü (Wizard), ateş topu, düşman ölümü | [GothicVania Church](https://opengameart.org/content/gothicvania-church-pack) | Luis Zuno (ansimuz) | CC0 | `art/enemies/gothicvania/` |
 | Batık Ruh (Ghost), Alev Cini (Fire Skull) | [Gothicvania Patreon's Collection](https://opengameart.org/content/gothicvania-patreons-collection) | Luis Zuno (ansimuz) | CC0 | `art/enemies/gothicvania/` |
-| Mahzen Bekçisi | [Boss: Undead Executioner](https://darkpixel-kronovi.itch.io/undead-executioner) | Kronovi- | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (git'e girmiyor) |
-| Kül Lordu | [NightBorne Warrior](https://creativekind.itch.io/nightborne-warrior) | CreativeKind | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (git'e girmiyor) |
+| Mahzen Bekçisi | [Boss: Undead Executioner](https://darkpixel-kronovi.itch.io/undead-executioner) | Kronovi- | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (aşağıdaki nota bakın) |
+| Kül Lordu | [NightBorne Warrior](https://creativekind.itch.io/nightborne-warrior) | CreativeKind | kullanım serbest, **yeniden dağıtım yasak** | `art/_ozel/` (aşağıdaki nota bakın) |
 
 | Tapınak kristali | [Free Dark Crystal Shrine](https://frakassets.itch.io/free-dark-crystal-shrine) | **Frakassets** | CC-BY 4.0 (jenerikte ad şart) | `art/world/shrine_crystal.png` |
 | Sandıklar | [Pixel Chest Pack](https://karsiori.itch.io/pixel-art-chest-pack-animated) | karsiori | CC0 | `art/world/chest_*.png` |
@@ -70,10 +70,12 @@ Oyunun içindeki jenerik: ana menü › Jenerik (`scenes/ui/credits.tscn`).
 
 ## `art/_ozel/` hakkında
 
-Mahzen Bekçisi ve Kül Lordu'nun görselleri oyunda kullanılabilir ama
-lisansları ham dosyaların yeniden dağıtılmasını yasaklıyor; bu yüzden
-depoda değiller. Oyunun APK ve web sürümüne derlenirken girerler. Depodan
-derleyen biri bu klasörü kendisi doldurmazsa o iki boss yer tutucu
-çokgeniyle görünür. Dosyalar itch.io'daki sayfalarından ücretsiz
-indirilip `art/_ozel/undead_executioner/` (attacking, death, idle, idle2,
-skill1 .png) ve `art/_ozel/nightborne/nightborne.png` olarak konur.
+Mahzen Bekçisi (Kronovi-) ve Kül Lordu'nun (CreativeKind) görselleri bu
+klasörde. İkisinin de itch.io sayfasındaki lisans oyunda kullanmaya izin
+veriyor ama **ham dosyaların yeniden dağıtılmasını yasaklıyor**. Depo
+sahibi bu dosyaları depoya kendi kararıyla ekledi. Depoyu herkese açık
+yapmadan ya da paylaşmadan önce bu iki paketin lisansını yeniden okuyun;
+gerekirse klasörü `.gitignore`'a geri alın (oyun o zaman bu iki boss'u yer
+tutucu çokgeniyle gösterir). Kaynaklar:
+[Boss: Undead Executioner](https://darkpixel-kronovi.itch.io/undead-executioner),
+[NightBorne Warrior](https://creativekind.itch.io/nightborne-warrior).
