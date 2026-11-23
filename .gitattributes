@@ -5,3 +5,6 @@
 *.png binary
 *.ogg binary
 *.wav binary
+*.ttf binary
+*.otf binary
+*.jpg binary

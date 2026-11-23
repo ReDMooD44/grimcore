@@ -241,7 +241,7 @@ gelen ateşi ve oku karşılıyor.
 - `scripts/dev/dev_console.gd`, autoload `DevConsole`. Oyunla bağı:
   `UiEvents.hud_timer_tapped` (HUD zamanlayıcısı) ve `GameState`'teki
   `dev_invulnerable` / `dev_infinite_potions` (`## GELİŞTİRME`). Kaldırma
-  adımları README'de "Yayından önce".
+  adımları docs/GELISTIRME.md'de "Yayından önce".
 
 ## Menüler ve HUD
 

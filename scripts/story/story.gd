@@ -17,6 +17,11 @@ const HOLD := 3.5
 const FADE := 0.5
 const ENDING_DELAY := 2.5
 const POLL := 0.2
+## Boss sözü (altyazı) kutusunun yatay sınırları (ekran oranı): sağ alttaki
+## dokunmatik tuş kümesi (İksir ~0.67'den başlıyor) ve sol alttaki joystick
+## dışında kalıyor.
+const SUBTITLE_LEFT := 0.24
+const SUBTITLE_RIGHT := 0.64
 
 var _scene: Node = null
 var _banner: CanvasLayer = null
@@ -193,9 +198,15 @@ func _next_banner() -> void:
 		box_place.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		box_place.offset_top = 96.0
 	else:
+		# Ekranın en altında, ortada ve dar: karakterlerin hizasında kalıp
+		# dövüşü kapatmasın, köşelerdeki dokunmatik tuşlara da değmesin.
 		box_place.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		box_place.offset_top = -250.0
-		box_place.offset_bottom = -190.0
+		box_place.anchor_left = SUBTITLE_LEFT
+		box_place.anchor_right = SUBTITLE_RIGHT
+		box_place.offset_left = 0.0
+		box_place.offset_right = 0.0
+		box_place.offset_top = -96.0
+		box_place.offset_bottom = -24.0
 	_line.text = entry[1]
 	_banner.visible = true
 	var box := _title.get_parent() as Control

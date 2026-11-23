@@ -124,8 +124,11 @@ func _test_story_triggers() -> void:
 	var line := Story.banner_text()
 	_check("boss düşünce sözü görünüyor", line.contains("Kül Lordu"), line)
 	var line_box := Story._line.get_parent() as Control
-	_check("başlıksız söz altyazı gibi altta (boss tabelasıyla çakışmıyor)",
-		is_equal_approx(line_box.anchor_top, 1.0), "çapa %.1f" % line_box.anchor_top)
+	_check("başlıksız söz altyazı gibi en altta, ortada ve dokunmatik tuşların arasında",
+		is_equal_approx(line_box.anchor_top, 1.0) and line_box.offset_top >= -100.0
+			and line_box.anchor_left > 0.2 and line_box.anchor_right < 0.66,
+		"çapa %.1f, üst %.0f, yatay %.2f–%.2f" % [line_box.anchor_top, line_box.offset_top,
+			line_box.anchor_left, line_box.anchor_right])
 	await get_tree().create_timer(Story.ENDING_DELAY + 0.3, true).timeout
 	var cards := Story.cards()
 	_check("son boss düşünce son kartları açılıyor, oyun duruyor",
